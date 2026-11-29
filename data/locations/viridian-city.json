@@ -161,7 +161,8 @@
     0,
     1
    ],
-   "lbl": "2"
+   "lbl": "2",
+   "forced": "scene"
   },
   {
    "id": "item-gym-tm26",
@@ -183,7 +184,8 @@
    "id": "item-mart-oak-s-parcel",
    "name": "Oak's Parcel",
    "from": "Mart clerk",
-   "where": "Mart"
+   "where": "Mart",
+   "forced": "scene"
   }
  ],
  "trainers": [

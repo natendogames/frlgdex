@@ -249,13 +249,15 @@
    "id": "mon-professor-oaks-lab-starter-pok-mon-bulbasaur-charmander-or-squirtle",
    "name": "Starter Pokémon (Bulbasaur, Charmander or Squirtle)",
    "from": "Professor Oak",
-   "where": "Professor Oaks Lab"
+   "where": "Professor Oaks Lab",
+   "forced": "story"
   },
   {
    "id": "item-professor-oaks-lab-pok-dex",
    "name": "Pokédex",
    "from": "Professor Oak (after delivering Oak's Parcel)",
-   "where": "Professor Oaks Lab"
+   "where": "Professor Oaks Lab",
+   "forced": "story"
   },
   {
    "id": "item-players-house-2f-potion-in-your-pc",
