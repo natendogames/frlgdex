@@ -196,10 +196,18 @@ function stepSplit(text, locId) {
 // (gifts that only come later in the story are left out)
 // gifts with a condition in brackets (after a battle, a trade-in, enough Pokédex entries) are covered by the walkthrough instead
 const LATER_GIFT = /\(|Prize clerk|Pick one fossil/;
+// Gifts that need something you won't have on a first visit (a Pokémon to show or trade, a puzzle, a prize, a phrase),
+// or that wait for you (the bedroom PC, items lying on the ground) aren't "easy to miss" either.
+const COND_GIFT = /show him|lead Pokémon with high|secret phrase|Pinball points|\(give |trade (a|an|the|him|volcanic)|\(trade|bring \d|symbols|Trick House puzzle|Game Corner prize|Prize clerk|tell her|bedroom PC|On the ground|Scuba Safari/i;
+// A gift you could walk past: not later in the story, not part of a scene the game plays by itself or a gift the story
+// can't go on without (build marks those 'forced' from the game's scripts: scripts/scenes.py), not a trade or conditional one
+function missableGift(g) {
+  return !g.later && !g.after && !g.forced && !LATER_GIFT.test(g.from || '') && !COND_GIFT.test(`${g.name} ${g.from || ''}`) && !/^Trade/.test(g.name);
+}
 // Gifts that are easy to walk past (hidden items have their own section, with checkboxes and map buttons)
 function beforeYouLeave(loc) {
   const s = cur();
-  const gifts = locView(loc).gifts.filter(g => !g.later && !g.after && !LATER_GIFT.test(g.from || '') && !/^Trade/.test(g.name) && !s.checks[`${loc.id}:gift:${g.id}`]);
+  const gifts = locView(loc).gifts.filter(g => missableGift(g) && !s.checks[`${loc.id}:gift:${g.id}`]);
   if (!gifts.length) return '';
   const parts = [];
   if (gifts.length) parts.push(gifts.map(g => `<b>${esc(g.name)}</b> (${esc(g.from || 'gift')}${g.where && g.where !== 'Outside' ? `, ${esc(g.where)}` : ''})`).join(', '));

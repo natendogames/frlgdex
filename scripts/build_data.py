@@ -850,6 +850,32 @@ _tpos = {k: (v[0], [p[:2] for l in v[1] for p in scripts_at.positions(v[0], labe
 _gp = lambda ps: [p[:2] for p in ps if p[3] == 'object_events'] or [p[:2] for p in ps]
 _gpos = {k: (v[0], _gp(scripts_at.positions(v[0], label=v[1]))) for k, v in gift_pos.items()}
 print('item maps', mapdraw.write(world, item_pos, locs, OUT, {n: (loc_id(m['region_map_section']), area_name(n, m['region_map_section'])) for n, m in maps.items() if m['region_map_section'] not in SKIP}, _tpos, _gpos))
+# ---------- gifts you can't walk past ----------
+# A gift handed over in a scene the game runs by itself (a coord event you step on, a map script: scripts/scenes.py),
+# or one the story can't go on without, is marked 'forced' so the Before you leave card doesn't call it easy to miss.
+import scenes
+SCENES = scenes.scene_labels(SRC)
+STORY_GIFTS = {
+    ('pallet-town', 'Starter Pokémon (Bulbasaur, Charmander or Squirtle)'): 'Professor Oak has you pick one',
+    ('pallet-town', 'Pokédex'): 'Professor Oak gives it when you bring the parcel',
+    ('pewter-city', 'Running Shoes'): "Oak's aide stops you as you head east",
+    ('route-25', 'S.S. Ticket'): 'Bill gives it after you help him; the story needs it',
+    ('rocket-hideout', 'Silph Scope'): 'Giovanni drops it; the story needs it',
+    ('rocket-hideout', 'Lift Key'): 'You need it to reach Giovanni',
+    ('safari-zone', 'HM03'): 'The Secret House is the way to Surf, which the story needs',
+    ('mt-ember', 'Ruby'): 'The story sends you for it',
+}
+_story_hit = set()
+for lid, loc in locs.items():
+    for g in loc.get('gifts', []):
+        pos = gift_pos.get((lid, g['id']))
+        if (lid, g['name']) in STORY_GIFTS:
+            g['forced'] = 'story'; _story_hit.add((lid, g['name']))
+        elif pos and pos[1] in SCENES.get(pos[0], ()):
+            g['forced'] = 'scene'
+assert _story_hit == set(STORY_GIFTS), f'STORY_GIFTS names no gift: {set(STORY_GIFTS) - _story_hit}'
+print('forced gifts:', sum(1 for l in locs.values() for g in l.get('gifts', []) if g.get('forced')))
+
 for loc in locs.values():
     json.dump(loc, open(os.path.join(OUT, 'locations', loc['id'] + '.json'), 'w'), ensure_ascii=False, indent=1)
 

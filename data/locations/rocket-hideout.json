@@ -207,7 +207,8 @@
     3,
     3
    ],
-   "lbl": "4"
+   "lbl": "4",
+   "forced": "story"
   },
   {
    "id": "item-b4f-lift-key",
@@ -219,7 +220,8 @@
     3,
     2
    ],
-   "lbl": "3"
+   "lbl": "3",
+   "forced": "story"
   }
  ],
  "trainers": [

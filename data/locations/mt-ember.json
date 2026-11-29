@@ -595,7 +595,8 @@
    "id": "item-ruby-path-b3f-ruby",
    "name": "Ruby",
    "from": "Pick it up at the end of Ruby Path",
-   "where": "Ruby Path B3F"
+   "where": "Ruby Path B3F",
+   "forced": "story"
   }
  ],
  "trainers": [

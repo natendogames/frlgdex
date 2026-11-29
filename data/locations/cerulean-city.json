@@ -175,7 +175,8 @@
     0,
     0
    ],
-   "lbl": "1"
+   "lbl": "1",
+   "forced": "scene"
   },
   {
    "id": "item-outside-tm28",
@@ -187,7 +188,8 @@
     0,
     1
    ],
-   "lbl": "2"
+   "lbl": "2",
+   "forced": "scene"
   },
   {
    "id": "item-bike-shop-bicycle",

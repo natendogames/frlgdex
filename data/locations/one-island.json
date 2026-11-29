@@ -164,19 +164,22 @@
    "id": "item-pok-mon-center-1f-meteorite",
    "name": "Meteorite",
    "from": "Bill and Celio",
-   "where": "Pokémon Center 1F"
+   "where": "Pokémon Center 1F",
+   "forced": "scene"
   },
   {
    "id": "item-pok-mon-center-1f-tri-pass",
    "name": "Tri-pass",
    "from": "Bill and Celio",
-   "where": "Pokémon Center 1F"
+   "where": "Pokémon Center 1F",
+   "forced": "scene"
   },
   {
    "id": "item-pok-mon-center-1f-town-map",
    "name": "Town Map",
    "from": "Celio (only if you never got Daisy's)",
-   "where": "Pokémon Center 1F"
+   "where": "Pokémon Center 1F",
+   "forced": "scene"
   },
   {
    "id": "item-pok-mon-center-1f-rainbow-pass",
