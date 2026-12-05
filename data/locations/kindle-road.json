@@ -502,9 +502,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Crush Girl",
@@ -572,9 +572,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "B"
+   "lbl": "C"
   },
   {
    "class": "Camper",

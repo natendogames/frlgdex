@@ -67,8 +67,8 @@ function spotSvg(m, loc, target, checks) {
   for (const tr of L.trainers) {
     const id = 'trainer:' + tr.id, t = trainers.find(x => x.id === tr.id);
     const done = t && checks[tk(locId, t)], cx = tr.x * T + 4, cy = tr.y * T + 4;
-    r += `<a href="${spotHref(locId, id)}"><title>${esc(tr.name)}${done ? ' (beaten)' : ''}</title><rect x="${tr.x * T - 4}" y="${tr.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, done ? 'var(--map-done)' : 'var(--map-trainer)', true)}</a>`;
-    badges += `<a href="${spotHref(locId, id)}">${spotBadge(cx, cy, W, tr.label, done ? 'var(--map-done)' : 'var(--map-trainer)', tr.later)}</a>`;
+    r += `<a href="${spotHref(locId, id)}" data-trainer="${esc(tr.id)}"><title>${esc(tr.name)}${done ? ' (beaten)' : ''}</title><rect x="${tr.x * T - 4}" y="${tr.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, done ? 'var(--map-done)' : 'var(--map-trainer)', true)}</a>`;
+    badges += `<a href="${spotHref(locId, id)}" data-trainer="${esc(tr.id)}">${spotBadge(cx, cy, W, tr.label, done ? 'var(--map-done)' : 'var(--map-trainer)', tr.later)}</a>`;
   }
   for (const it of L.items) {
     const cx = it.x * T + 4, cy = it.y * T + 4, done = checks[`${locId}:item:${it.id}`];
@@ -160,7 +160,7 @@ async function renderSpot(locId, target) {
   if (target?.startsWith('trainer:')) {
     const t = (loc.trainers || []).find(x => 'trainer:' + x.id === target);
     // the map first, then the full trainer card (team, counters) under it
-    if (t) after = trainerCard(t, battleStage(t, locId), { loc: locId, open: false }).replace(/<a class="tag catchlink spotlink"[^>]*>Show on map<\/a>/, '');
+    if (t) after = trainerCard(t, battleStage(t, locId), { loc: locId, open: true }).replace(/<a class="tag catchlink spotlink"[^>]*>Show on map<\/a>/, '');
     html += `<div class="card"><div class="spothead"><b>${esc(t0?.name || 'Trainer')}</b></div>${m0 && t0 ? `<p class="note">${esc(m0.where)} · ${spotWords(m0, t0)}</p>` : ''}</div>`;
   } else if (target?.startsWith('gift:')) {
     const g = (loc.gifts || []).find(x => 'gift:' + x.id === target);
@@ -181,11 +181,16 @@ async function renderSpot(locId, target) {
   } else {
     const ni = d.maps.reduce((a, m) => a + m.items.filter(i => !s.checks[`${locId}:item:${i.id}`]).length, 0), nt = d.maps.reduce((a, m) => a + (m.trainers || []).length, 0);
     const ng = d.maps.reduce((a, m) => a + (m.gifts || []).filter(g => !s.checks[`${locId}:gift:${g.id}`]).length, 0);
-    html += `<div class="card"><p class="note">${ni} item${ni === 1 ? '' : 's'} left to find, ${ng ? `${ng} gift${ng === 1 ? '' : 's'} to collect, ` : ''}and ${nt} trainer${nt === 1 ? '' : 's'} here. Numbers are things to collect and letters are trainers, in the order the ${esc(loc.name)} page lists them. Things you tick off disappear from the map. Tap any marker for details.</p></div>`;
+    html += `<div class="card"><p class="note">${ni} item${ni === 1 ? '' : 's'} left to find, ${ng ? `${ng} gift${ng === 1 ? '' : 's'} to collect, ` : ''}and ${nt} trainer${nt === 1 ? '' : 's'} here. Numbers are things to collect and letters are trainers, in the order the ${esc(loc.name)} page lists them. Things you tick off disappear from the map. Tap a trainer to see their card right here, or any other marker for details.</p></div>`;
   }
   for (const m of maps) html += `${maps.length > 1 || !target ? `<h2>${esc(m.where)}</h2>` : ''}<div class="card spotcard">${spotSvg(m, loc, target, s.checks)}</div>`;
   html += after + SPOT_LEGEND + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
+  // a trainer card you opened on the map stays open when the page redraws (ticking them off as beaten)
+  if (!target && spotPicked?.startsWith(locId + ':')) {
+    const a = view.querySelector?.(`a[data-trainer="${spotPicked.slice(locId.length + 1)}"]`), t = (loc.trainers || []).find(x => locId + ':' + x.id === spotPicked);
+    if (a && t) { const div = document.createElement('div'); div.className = 'spotpick'; div.innerHTML = spotPickHtml(locId, t); a.closest('.spotcard').after(div); }
+  } else if (target) spotPicked = null;
   // a big map scrolls inside its box: centre the selected marker there, and keep the page itself at the top
   const wrap = view.querySelector?.('.spotwrap'), svg = wrap?.querySelector('svg');
   if (wrap && svg && t0) {
@@ -194,6 +199,35 @@ async function renderSpot(locId, target) {
     wrap.scrollTop = (t0.y * 8 + 4) * k - wrap.clientHeight / 2;
   }
 }
+// Tap a trainer on a map: their card (team, counters, beaten box), the same as on the place page, opens right under
+// that map, so you can check them without leaving the map
+let spotPicked = null;
+window.addEventListener('hashchange', () => { spotPicked = null; });
+function spotTrainerTap(e) {
+  const a = e.target.closest?.('a[data-trainer]');
+  if (!a) return;
+  const m = location.hash.match(/^#\/spot\/([^/]+)/), loc = m && state.locations[m[1]];
+  const t = loc && (loc.trainers || []).find(x => x.id === a.dataset.trainer);
+  if (!t) return;
+  e.preventDefault();
+  spotPicked = loc.id + ':' + t.id;
+  const card = a.closest('.spotcard');
+  view.querySelectorAll('.spotpick').forEach(x => x.remove());
+  const div = document.createElement('div');
+  div.className = 'spotpick';
+  div.innerHTML = spotPickHtml(loc.id, t);
+  card.after(div);
+  div.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+}
+function spotPickHtml(locId, t) {
+  return `<div class="spotpickhead"><button class="chip" data-unpick aria-label="Close">✕ Close</button></div>` +
+    trainerCard(t, battleStage(t, locId), { loc: locId, open: true }).replace(/<a class="tag catchlink spotlink"[^>]*>Show on map<\/a>/, '');
+}
+view.addEventListener('click', e => {
+  if (!location.hash.startsWith('#/spot/')) return;
+  if (e.target.closest?.('[data-unpick]')) { e.target.closest('.spotpick')?.remove(); spotPicked = null; return; }
+  spotTrainerTap(e);
+});
 Object.assign(PAGES, { spot: renderSpot });
 // ticking something off on a map page redraws it, so a found item disappears and a beaten trainer turns grey
 view.addEventListener('change', e => {

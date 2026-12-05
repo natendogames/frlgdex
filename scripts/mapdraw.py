@@ -28,58 +28,106 @@ def _classes(world):
 def letter(i):
     return (letter(i // 26 - 1) if i >= 26 else '') + chr(65 + i % 26)
 
-def walk_key(world, name):
-    """How a player walks a map on a first visit: in at the entrance (the first tile the reach walk stands on), along
-    the main route to the exit that leads on in the story, stepping into each side branch (a dead end, or a part that
-    doesn't lead to the exit) as you pass it, before carrying on. Returns a sort key for a spot (x, y): where along the
-    main route you'd turn off for it, side branches before the main route at the same point, then steps from there."""
+def place_walk(world, names, place_of):
+    """How a player walks a place (all its maps: a route and its houses, a cave's floors) on a first visit: in at the
+    entrance (the first tile the reach walk stands on), along the main route to the exit that leads on in the story,
+    through whatever doors, stairs and ladders that takes, stepping into each side branch (a dead end, a house, a floor
+    that doesn't lead on) as you pass it, before carrying on.
+
+    A place can be walked in parts, on separate trips: Route 104's south half on the way to Petalburg Woods, its north
+    half after coming out of the woods; a Rock Smash or Surf area on a later visit. Each part is the connected stretch
+    of tiles first reachable at the same story point, entered where the reach walk first stands in it. Parts go in the
+    order you first set foot in them (story point, then the walk), and each part is walked as above.
+
+    names: the place's maps. place_of(map) -> the place a map belongs to (None if none).
+    Returns a sort key for a spot (map, x, y): its part, where along that part's main route you'd turn off for it,
+    side branches before the main route at the same point, then steps from there."""
     order, best = getattr(world, 'order', {}), getattr(world, 'best', {})
-    tiles = {(x, y): o for (n, x, y), o in order.items() if n == name}
-    if not tiles: return lambda x, y: (float('inf'), 1, 0)
-    ent = min(tiles, key=tiles.get)
-    st0 = best.get((name, *ent), (0,))[0]
-    region = {p for p in tiles if best.get((name, *p), (0,))[0] == st0}  # what's open on the first visit
-    nb = lambda p: [(p[0] + dx, p[1] + dy) for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)) if (p[0] + dx, p[1] + dy) in region]
-    def bfs(srcs):
-        dist, prev, q = {p: 0 for p in srcs}, {}, collections.deque(srcs)
+    names = [n for n in names if n in world.maps and world.grid(n)]
+    tiles = {k: o for k, o in order.items() if k[0] in set(names)}
+    inf = (float('inf'), float('inf'), 1, 0, 0)
+    if not tiles: return lambda n, x, y: inf
+    stage = {k: best.get(k, (0,))[0] for k in tiles}
+    jumps = getattr(world, 'jump', {})
+    by_const = world.by_const
+    warp_to, conns = {}, {}
+    for n in names:
+        m = world.maps[n]
+        for e in m.get('warp_events') or []:
+            dn = by_const.get(e.get('dest_map'))
+            wid = str(e.get('dest_warp_id'))
+            if dn in world.maps and wid.isdigit():
+                ws = world.maps[dn].get('warp_events') or []
+                if int(wid) < len(ws): warp_to[(n, e['x'], e['y'])] = (dn, ws[int(wid)]['x'], ws[int(wid)]['y'])
+        conns[n] = [(c['direction'], by_const.get(c.get('map')), c.get('offset', 0)) for c in m.get('connections') or []]
+    def links(k):
+        """Every tile you can step to from k, in this place or out of it."""
+        n, x, y = k
+        w, h, cells = world.grid(n)
+        out = []
+        for dname, (dx, dy) in (('S', (0, 1)), ('N', (0, -1)), ('E', (1, 0)), ('W', (-1, 0))):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h:
+                out.append((n, nx, ny))
+                if cells[ny * w + nx][2] in jumps: out.append((n, nx + dx, ny + dy))  # across a ledge
+                continue
+            for d, dm, off in conns[n]:
+                if {'up': 'N', 'down': 'S', 'right': 'E', 'left': 'W'}.get(d) != dname or not dm or not world.grid(dm): continue
+                dw, dh, _ = world.grid(dm)
+                out.append((dm,) + {'N': (x - off, dh - 1), 'S': (x - off, 0), 'E': (0, y - off), 'W': (dw - 1, y - off)}[dname])
+        if k in warp_to: out.append(warp_to[k])
+        return out
+    # the parts: same story point, connected
+    part, parts = {}, []
+    for k in sorted(tiles, key=tiles.get):
+        if k in part: continue
+        i = len(parts); part[k] = i; comp = [k]; q = collections.deque([k])
         while q:
-            p = q.popleft()
-            for n2 in nb(p):
-                if n2 not in dist: dist[n2], prev[n2] = dist[p] + 1, p; q.append(n2)
-        return dist, prev
-    dist, prev = bfs([ent])
-    # the exit: a door or map edge you can reach that leads on (to a place later in the story if there is one, else
-    # the one furthest from where you came in)
-    m, g = world.maps[name], world.grid(name)
-    w, h = g[0], g[1]
-    exits = []
-    for e in m.get('warp_events') or []:
-        dn = world.by_const.get(e.get('dest_map'))
-        if (e.get('x'), e.get('y')) in dist and dn: exits.append(((e['x'], e['y']), dn))
-    for c in m.get('connections') or []:
-        dn = world.by_const.get(c.get('map'))
-        side = {'up': lambda p: p[1] == 0, 'down': lambda p: p[1] == h - 1, 'left': lambda p: p[0] == 0, 'right': lambda p: p[0] == w - 1}.get(c.get('direction'))
-        if side and dn: exits += [(p, dn) for p in dist if side(p)]
-    here = world.stage_of_map(name) or 0
-    far = [e for e in exits if dist[e[0]] > 6]  # not the doorway you came in by
-    ahead = [e for e in far if (world.stage_of_map(e[1]) or 0) > here]
-    pick = max(ahead or far, key=lambda e: dist[e[0]], default=None) if (ahead or far) else None
-    if not pick: return lambda x, y: (min((dist[q] for q in [(x, y)] + [(x + a, y + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))] if q in dist), default=float('inf')), 1, 0)
-    path, p = [], pick[0]
-    while p != ent: path.append(p); p = prev[p]
-    path.append(ent); path.reverse()
-    on = {q: i for i, q in enumerate(path)}
-    # for every tile, where along the main route you turn off for it and how far in it is
-    anchor, q = {q: (i, 0) for q, i in on.items()}, collections.deque(path)
+            c = q.popleft()
+            for n2 in links(c):
+                if n2 in tiles and n2 not in part and stage[n2] == stage[k]: part[n2] = i; comp.append(n2); q.append(n2)
+        parts.append(comp)
+    here = min((world.stage_of_map(n) or 0) for n in names)
+    keys = [_part_key(world, comp[0], set(comp), links, place_of, here) for comp in parts]
+    def key(n, x, y):
+        c = [(part[q],) + keys[part[q]](q) for q in [(n, x, y)] + [(n, x + a, y + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))] if q in part]
+        return min(c) if c else inf
+    return key
+
+def _part_key(world, ent, region, links, place_of, here):
+    """Walk order inside one part of a place, entered at ent: (main-route index, 0 for a side branch / 1 on the route,
+    steps from the route to the map the tile is on, steps from the route) for a tile of the part."""
+    lid = place_of(ent[0])
+    dist, prev, q, exits = {ent: 0}, {}, collections.deque([ent]), []
     while q:
         p = q.popleft()
-        for n2 in nb(p):
-            if n2 not in anchor: anchor[n2] = (anchor[p][0], anchor[p][1] + 1); q.append(n2)
-    def key(x, y):
-        c = [anchor[q] for q in [(x, y)] + [(x + a, y + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))] if q in anchor]
-        if not c: return (float('inf'), 1, 0)
-        i, d = min(c)
-        return (i, 0 if d else 1, d)  # a side branch before the main route at the same point
+        for n2 in links(p):
+            if n2 in region:
+                if n2 not in dist: dist[n2], prev[n2] = dist[p] + 1, p; q.append(n2)
+            elif n2[0] in world.maps and place_of(n2[0]) != lid:
+                exits.append((p, n2[0]))  # a door or map edge out of the place
+    # the exit: one that leads on (to a place later in the story if there is one, else the one furthest from where you
+    # came in), not the doorway you came in by
+    far = [e for e in exits if dist[e[0]] > 6]
+    ahead = [e for e in far if (world.stage_of_map(e[1]) or 0) > here]
+    pick = max(ahead or far, key=lambda e: dist[e[0]], default=None)
+    path, p = [], pick[0] if pick else ent  # a dead end (a house, a tower): it all branches off the way in
+    while p != ent: path.append(p); p = prev[p]
+    path.append(ent); path.reverse()
+    # for every tile, where along the main route you turn off for it and how far in it is
+    # (and, for a branch through a door or ladder, how far in you step onto each map: you see one floor or house
+    # through before the next)
+    anchor, q = {p: (i, 0, 0) for i, p in enumerate(path)}, collections.deque(path)
+    while q:
+        p = q.popleft()
+        i, d, e = anchor[p]
+        for n2 in links(p):
+            if n2 in region and n2 not in anchor:
+                anchor[n2] = (i, d + 1, d + 1 if n2[0] != p[0] else e); q.append(n2)
+    def key(p):
+        if p not in anchor: return (float('inf'), 1, 0, 0)
+        i, d, e = anchor[p]
+        return (i, 0 if d else 1, e, d)  # a side branch before the main route at the same point
     return key
 
 def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
@@ -100,6 +148,16 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
         for x, y in spots: trainers_on.setdefault(name, []).append((lid, tid, x, y))
     obst = getattr(world, 'obstacles', {})
     files = {}
+    def stage_num(st):
+        """A thing's stage: a story stage number, or a place id (a trainer you fight when the story reaches there)."""
+        if isinstance(st, (int, float)): return st
+        return min((world.stage_of_map(n) or 0 for n, (l, a) in place_maps.items() if l == st), default=0) if st else 0
+    walks = {}
+    place_of = lambda n: place_maps.get(n, (None,))[0]
+    def place_key(name, x, y):
+        lid = place_of(name)
+        if lid not in walks: walks[lid] = place_walk(world, [n for n in place_maps if place_of(n) == lid], place_of)
+        return walks[lid](name, x, y)
     for name in sorted(place_maps):
         lid, area = place_maps[name]
         if lid not in locs or name not in world.maps: continue
@@ -130,25 +188,15 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
             kind = obst.get(ev.get('graphics_id'))
             if kind in ('cut', 'rock-smash', 'strength'): objs.append([ev['x'], ev['y'], kind])
             elif ev.get('trainer_type', 'TRAINER_TYPE_NONE') in ('TRAINER_TYPE_NONE', '0'): objs.append([ev['x'], ev['y'], 'person'])
-        # number things in the order you'd come across them walking through on a first visit (see walk_key); things
-        # you can only reach later (Cut, Surf, a later story point) come after, and the app lists them in their own
-        # "come back later" group
-        key = walk_key(world, name)
+        # number things in the order you'd come across them walking through on a first visit (see place_walk); things you can only reach later (Cut, Surf, a later story point) come after, and the app lists
+        # them in their own "come back later" group. The numbering runs across all the maps of a place (a house's
+        # things come where you'd step in through its door), so it is done below, once every map is drawn.
         for group, src in ((items, names), (trainers, tnames), (gifts, gnames)):
             for t in group:
                 if src[t['id']].get('later'): t['later'] = True
-        srt = lambda t: (bool(t.get('later')), key(t['x'], t['y']), t['y'], t['x'])
-        trainers.sort(key=srt)
-        for i, t in enumerate(trainers): t['o'], t['lbl'] = i, letter(i)
-        # items and gift givers share the numbers; everything one person gives you shares that person's number
-        got = sorted(items + gifts, key=lambda t: srt(t) + (t['id'] in gnames and t not in items,))
-        n, at = 0, {}
-        for t in got:
-            p = (t['x'], t['y']) if t in gifts else None
-            if p in at: t['o'], t['lbl'] = at[p]; continue
-            t['o'], t['lbl'] = n, str(n + 1); n += 1
-            if p: at[p] = (t['o'], t['lbl'])
-        items.sort(key=lambda t: t['o']); gifts.sort(key=lambda t: t['o'])
+                t['_k'] = place_key(name, t['x'], t['y'])
+                # come-back-later things: by when you can come back for them, then the walk
+                t['_s'] = stage_num(src[t['id']].get('stage')) if t.get('later') else 0
         for i in items: names[i['id']]['map'] = True
         for t in trainers: tnames[t['id']]['map'] = True
         for g in gifts: gnames[g['id']]['map'] = True
@@ -158,19 +206,37 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
             'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs,
             'doors': [list(d) for d in sorted({(e['x'], e['y']) for e in m.get('warp_events') or [] if isinstance(e.get('x'), int)})],
             'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})]})
+    for lid, ms in files.items():
+        srt = lambda t: (bool(t.get('later')), t['_s'], t['_k'], t['y'], t['x'])
+        trainers = sorted((t for m in ms for t in m['trainers']), key=srt)
+        for i, t in enumerate(trainers): t['o'], t['lbl'] = i, letter(i)
+        # items and gift givers share the numbers; everything one person gives you shares that person's number
+        got = sorted(((m['map'], t, t in m['gifts']) for m in ms for t in m['items'] + m['gifts']), key=lambda e: srt(e[1]) + (e[2],))
+        n, at = 0, {}
+        for mp, t, gift in got:
+            p = (mp, t['x'], t['y']) if gift else None
+            if p in at: t['o'], t['lbl'] = at[p]; continue
+            t['o'], t['lbl'] = n, str(n + 1); n += 1
+            if p: at[p] = (t['o'], t['lbl'])
+        for m in ms:
+            m['_k'] = min((t['_k'] for t in m['items'] + m['trainers'] + m['gifts']), default=(float('inf'),))
+            for kind in ('items', 'trainers', 'gifts'):
+                m[kind].sort(key=lambda t: t['o'])
+                for t in m[kind]: del t['_k'], t['_s']
     d = os.path.join(out, 'itemmaps')
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d):
         if f.endswith('.json') and f[:-5] not in files: os.remove(os.path.join(d, f))
     for lid, ms in files.items():
-        ms.sort(key=lambda x: (x['where'] != 'Outside', x['where'], x['map']))
-        # the place page lists things in map order: which map (as the map page shows them), then the label order
+        # maps in the order you first step into them
+        ms.sort(key=lambda x: (x.pop('_k'), x['where'] != 'Outside', x['where'], x['map']))
+        # the place page lists things in walk order, the same as their numbers and letters
         src = {'items': {i['id']: i for i in locs[lid]['items']}, 'trainers': {t['id']: t for t in locs[lid].get('trainers') or []},
                'gifts': {g['id']: g for g in locs[lid].get('gifts') or []}}
         for mi, m in enumerate(ms):
             for kind in ('items', 'trainers', 'gifts'):
                 for t in m[kind]:
                     dst = src[kind][t['id']]
-                    if 'mo' not in dst: dst['mo'], dst['lbl'] = [mi, t['o']], t['lbl']
+                    if 'mo' not in dst: dst['mo'], dst['lbl'] = [0, t['o']], t['lbl']
         json.dump({'maps': ms}, open(os.path.join(d, lid + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     return sum(len(v) for v in files.values())

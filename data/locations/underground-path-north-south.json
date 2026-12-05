@@ -29,10 +29,10 @@
    "where": "North South Tunnel",
    "map": true,
    "mo": [
-    1,
-    3
+    0,
+    4
    ],
-   "lbl": "4"
+   "lbl": "5"
   },
   {
    "id": "hidden-north-south-tunnel-antidote",
@@ -41,10 +41,10 @@
    "where": "North South Tunnel",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "hidden-north-south-tunnel-burn-heal",
@@ -53,10 +53,10 @@
    "where": "North South Tunnel",
    "map": true,
    "mo": [
-    1,
-    6
+    0,
+    7
    ],
-   "lbl": "7"
+   "lbl": "8"
   },
   {
    "id": "hidden-north-south-tunnel-awakening",
@@ -65,10 +65,10 @@
    "where": "North South Tunnel",
    "map": true,
    "mo": [
-    1,
-    2
+    0,
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   },
   {
    "id": "hidden-north-south-tunnel-ice-heal",
@@ -77,10 +77,10 @@
    "where": "North South Tunnel",
    "map": true,
    "mo": [
-    1,
-    5
+    0,
+    6
    ],
-   "lbl": "6"
+   "lbl": "7"
   },
   {
    "id": "hidden-north-south-tunnel-parlyz-heal",
@@ -89,10 +89,10 @@
    "where": "North South Tunnel",
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   },
   {
    "id": "hidden-north-south-tunnel-ether",
@@ -101,10 +101,10 @@
    "where": "North South Tunnel",
    "map": true,
    "mo": [
-    1,
-    4
+    0,
+    5
    ],
-   "lbl": "5"
+   "lbl": "6"
   }
  ],
  "gifts": [

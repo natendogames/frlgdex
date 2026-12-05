@@ -77,9 +77,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "outside-parlyz-heal",
@@ -93,9 +93,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   }
  ],
  "gifts": [
@@ -110,10 +110,10 @@
    "stage": 17.5,
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "trade-house-trade-give-abra-get-mr-mime-mimien",
@@ -126,10 +126,10 @@
    "stage": 17.5,
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    3
    ],
-   "lbl": "1"
+   "lbl": "4"
   }
  ],
  "trainers": [],

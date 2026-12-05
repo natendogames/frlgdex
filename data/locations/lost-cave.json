@@ -991,10 +991,10 @@
    "where": "Lost Cave Room 10",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "lost-cave-room-11-lax-incense",
@@ -1003,7 +1003,7 @@
    "where": "Lost Cave Room 11",
    "map": true,
    "mo": [
-    2,
+    0,
     0
    ],
    "lbl": "1"
@@ -1015,10 +1015,10 @@
    "where": "Lost Cave Room 12",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "lost-cave-room-13-max-revive",
@@ -1027,10 +1027,10 @@
    "where": "Lost Cave Room 13",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "lost-cave-room-14-rare-candy",
@@ -1039,10 +1039,10 @@
    "where": "Lost Cave Room 14",
    "map": true,
    "mo": [
-    5,
-    0
+    0,
+    3
    ],
-   "lbl": "1"
+   "lbl": "4"
   }
  ],
  "gifts": [],
@@ -1299,10 +1299,10 @@
    "area": "Lost Cave Room 4",
    "map": true,
    "mo": [
-    6,
-    0
+    0,
+    1
    ],
-   "lbl": "A"
+   "lbl": "B"
   }
  ],
  "verified": true,

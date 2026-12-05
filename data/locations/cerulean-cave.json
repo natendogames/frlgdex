@@ -684,9 +684,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   },
   {
    "id": "1f-full-restore",
@@ -720,9 +720,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "4"
+   "lbl": "3"
   },
   {
    "id": "2f-pp-up",
@@ -731,10 +731,10 @@
    "where": "2F",
    "map": true,
    "mo": [
-    1,
-    2
+    0,
+    6
    ],
-   "lbl": "3"
+   "lbl": "7"
   },
   {
    "id": "2f-ultra-ball",
@@ -743,10 +743,10 @@
    "where": "2F",
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    4
    ],
-   "lbl": "2"
+   "lbl": "5"
   },
   {
    "id": "2f-full-restore",
@@ -755,10 +755,10 @@
    "where": "2F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    5
    ],
-   "lbl": "1"
+   "lbl": "6"
   },
   {
    "id": "b1f-ultra-ball",
@@ -767,10 +767,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    7
    ],
-   "lbl": "1"
+   "lbl": "8"
   },
   {
    "id": "b1f-max-revive",
@@ -779,10 +779,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    8
    ],
-   "lbl": "2"
+   "lbl": "9"
   }
  ],
  "gifts": [],

@@ -150,10 +150,10 @@
    "area": "Loreleis Room",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    2
    ],
-   "lbl": "A"
+   "lbl": "C"
   },
   {
    "class": "Elite Four",
@@ -303,10 +303,10 @@
    "area": "Brunos Room",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    1
    ],
-   "lbl": "A"
+   "lbl": "B"
   },
   {
    "class": "Elite Four",
@@ -601,10 +601,10 @@
    "area": "Lances Room",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    3
    ],
-   "lbl": "A"
+   "lbl": "D"
   },
   {
    "class": "Champion",

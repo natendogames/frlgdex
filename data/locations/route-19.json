@@ -1013,9 +1013,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    9
    ],
-   "lbl": "K"
+   "lbl": "J"
   },
   {
    "class": "Swimmer",
@@ -1081,9 +1081,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    10
    ],
-   "lbl": "J"
+   "lbl": "K"
   },
   {
    "class": "Swimmer",
