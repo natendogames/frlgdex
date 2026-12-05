@@ -17,7 +17,7 @@ const fails = [], fail = m => fails.push(m);
     if (!loc) { fail(`${lid}: map data for an unknown place`); continue; }
     let stars = 0, soil = 0, bands = 0;
     for (const m of ms) {
-      if (!Array.isArray(m.special) || !Array.isArray(m.zones)) { fail(`${lid} ${m.map}: no special/zones lists`); continue; }
+      if (!Array.isArray(m.special) || !Array.isArray(m.ground)) { fail(`${lid} ${m.map}: no special/ground lists`); continue; }
       for (const s of m.special) {
         if (!(s.x >= 0 && s.y >= 0 && s.x < m.w && s.y < m.h)) fail(`${lid} ${m.map}: special spot ${s.name} is off the map`);
         if (m.tiles[s.y * m.w + s.x] === '#' && s.k === 'mon' && !/Kecleon/.test(s.name)) { /* sprites can stand on drawn walls (statues); fine */ }
@@ -27,7 +27,7 @@ const fails = [], fail = m => fails.push(m);
         if (s.k === 'mon') { battles++; stars++; seen.add(s.name.split(' (')[0]); if (!s.dex) fail(`${lid}: ${s.name} has no dex number`); }
         else if (s.k === 'berry') { berries++; soil++; } else fail(`${lid} ${m.map}: unknown special kind ${s.k}`);
       }
-      for (const [x, y, n, k] of m.zones) {
+      for (const [x, y, n, k] of m.ground) {
         zones++; bands++;
         if (!'dmr'.includes(k) || x < 0 || n < 1 || x + n > m.w || y < 0 || y >= m.h) fail(`${lid} ${m.map}: bad zone ${[x, y, n, k]}`);
       }
