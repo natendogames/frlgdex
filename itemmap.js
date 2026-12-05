@@ -427,7 +427,7 @@ function spotZoomInit(w) {
   w.addEventListener('touchmove', e => {
     const p = w._pinch;
     if (!p || e.touches.length !== 2) return;
-    e.preventDefault();  // no page zoom or scroll while pinching the map
+    if (e.cancelable) e.preventDefault();  // no page zoom or scroll while pinching the map (a pan the browser already started can't be cancelled)
     const lo = Math.min(1, spotFitZoom(w));
     p.s = Math.min(SPOT_ZMAX, Math.max(lo, p.z0 * dist(e.touches) / p.d0)) / p.z0;
     [p.mx, p.my] = mid(e.touches);
