@@ -26,6 +26,8 @@ function spotOptsHtml(o) {
 // the parts of a map you can't reach on a first visit: hatched, with a label saying what they need (or fogged over
 // with First visit only on)
 const SPOT_ZC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+// a hatched area opens once your game progress meets what it needs (Surf, a badge, a story point...)
+const spotZoneOpen = n => !!n && typeof needMet === 'function' && needMet(n[1]);
 function spotZones(m, first) {
   const z = m.zones;
   if (!z) return { under: '', over: '' };
@@ -37,7 +39,7 @@ function spotZones(m, first) {
       const c = z.t[y * m.w + x];
       let e = x + 1;
       while (e < m.w && z.t[y * m.w + e] === c) e++;
-      if (c !== '.') {
+      if (c !== '.' && !spotZoneOpen(z.n[SPOT_ZC.indexOf(c)])) {
         const n = z.n[SPOT_ZC.indexOf(c)];
         under += `<rect class="spotzone" x="${x * T}" y="${y * T}" width="${(e - x) * T}" height="${T}" fill="${first ? 'var(--map-fog)' : 'url(#sp-later)'}"><title>Come back later: ${esc(n ? n[1] : '')}</title></rect>`;
       }
@@ -45,6 +47,7 @@ function spotZones(m, first) {
     }
   }
   if (!first) for (const [x, y, i] of z.l) {
+    if (spotZoneOpen(z.n[i])) continue;
     const n = z.n[i], text = n[0], wd = 8 + text.length * 4.3, W = m.w * T, H = m.h * T;
     const cx = Math.min(Math.max(x * T + 4, wd / 2 + 1), W - wd / 2 - 1), cy = Math.min(Math.max(y * T + 4, 6), H - 6);
     over += `<g class="spotzonelbl"><title>Come back later: ${esc(n[1])}</title><rect x="${cx - wd / 2}" y="${cy - 5}" width="${wd}" height="10" rx="5" fill="var(--map-badge)" stroke="var(--map-later)" stroke-width="1" stroke-dasharray="2 1.5"/><text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7" font-weight="700" fill="var(--map-later)">${esc(text)}</text></g>`;
@@ -67,8 +70,9 @@ function spotRoute(m) {
 function spotZoneList(m, first, routeOn) {
   const z = m.zones;
   const nr = m.noroute && routeOn ? `<p class="note spotnoroute"><b>No route line on this map.</b> Part of it is behind a puzzle (switches, gates or tides) that the walk can't solve, so the way to ${m.noroute.length} thing${m.noroute.length === 1 ? '' : 's'} here isn't drawn.</p>` : '';
-  if (!z || !z.n.length) return nr;
-  return nr + `<div class="spotzones"><b>${first ? 'Hidden for now' : 'Hatched: come back later'}</b>${z.n.map(([a, b]) => `<div class="note"><span class="zonetag">${esc(a)}</span> ${esc(b)}</div>`).join('')}</div>`;
+  const shut = z && z.n.filter(n => !spotZoneOpen(n));
+  if (!z || !shut.length) return nr;
+  return nr + `<div class="spotzones"><b>${first ? 'Hidden for now' : 'Hatched: come back later'}</b>${shut.map(([a, b]) => `<div class="note"><span class="zonetag">${esc(a)}</span> ${esc(b)}</div>`).join('')}</div>`;
 }
 const SPOT_ZONE = { d: ['var(--map-dive)', 'Deep water: Dive here'], m: ['var(--map-mach)', 'Mach Bike slope'], r: ['var(--map-acro)', 'Acro Bike rail or bumpy slope'] };
 const spotSpecialText = sp => `${sp.name}${sp.later ? ` (come back later: ${sp.need})` : sp.need ? ` (needs ${sp.need})` : ''} · ${sp.note}`;
@@ -398,6 +402,25 @@ const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var
     <span data-sp="mon"><i class="star"></i>One-off battle (legendary, hidden or disguised Pokémon)</span><span data-sp="berry"><i class="dot" style="background:var(--map-berry)"></i>Berry tree or soft soil</span>
     <span data-sp="d"><i style="background:var(--map-dive)"></i>Dive spot (deep water)</span><span data-sp="m"><i style="background:var(--map-mach)"></i>Mach Bike slope</span><span data-sp="r"><i style="background:var(--map-acro)"></i>Acro Bike rail or slope</span>
     <span><i class="hatch"></i>Come back later (the label says what it needs)</span><span><i class="route"></i>The way through on a first visit</span></div>`;
+// Things on the map follow your game progress: what the page lists as later (applyProgress) is what the map shows as
+// later, and one-off battles and berry trees open once their need is met.
+function spotSync(d, loc) {
+  const by = {};
+  for (const k of ['items', 'gifts', 'trainers']) for (const x of loc[k] || []) by[k + ':' + x.id] = x;
+  for (const m of d.maps) {
+    for (const k of ['items', 'gifts', 'trainers']) for (const x of m[k] || []) {
+      if (x.later0 === undefined) x.later0 = !!x.later;
+      const t = by[k + ':' + x.id];
+      if (t) x.later = t.later ? true : undefined; else if (x.later0 && typeof needMet === 'function' && x.need && needMet(x.need)) x.later = undefined;
+      if (!x.later) delete x.later;
+    }
+    for (const sp of m.special || []) {
+      if (sp.later0 === undefined) sp.later0 = !!sp.later;
+      sp.later = sp.later0 && !(typeof needMet === 'function' && needMet(sp.need, sp.after)) ? true : undefined;
+      if (!sp.later) delete sp.later;
+    }
+  }
+}
 async function renderSpot(locId, target) {
   const loc = state.locations[locId];
   if (!loc) return renderHome();
@@ -406,6 +429,7 @@ async function renderSpot(locId, target) {
   let d;
   try { d = await spotData(locId); } catch (e) { view.innerHTML = '<div class="card"><p class="note">This map isn\'t available offline yet. Open it once while online.</p></div>'; return; }
   if (!location.hash.startsWith(`#/spot/${locId}`)) return;  // moved on while it loaded
+  spotSync(d, loc);
   if (target === 'all') target = null;
   const s = cur();
   const [mapT, cameFrom] = target?.startsWith('map:') ? target.slice(4).split('~') : [];
