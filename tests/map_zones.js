@@ -11,7 +11,7 @@ const fails = [], fail = m => fails.push(m);
   const app = await loadApp(FILES);
   const { state } = app, g = app.get, renderSpot = g('renderSpot');
   const dir = path.join(__dirname, '..', 'data', 'itemmaps');
-  let total = 0, off = 0; const offs = [];
+  let total = 0; const noroute = [];
   let maps = 0, zoned = 0, routed = 0, spurs = 0;
   for (const f of fs.readdirSync(dir)) {
     const lid = f.slice(0, -5), ms = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).maps, loc = state.locations[lid];
@@ -41,16 +41,25 @@ const fails = [], fail = m => fails.push(m);
           if (!r.main.length || r.main.some(p => !inb(p))) fail(`${at}: bad route`);
           for (const sp of r.spurs) { spurs++; if (sp.some(p => !inb(p))) fail(`${at}: bad spur`); }
         }
-        // every first-visit thing placed on the map has a spur or sits on the route
+        // every first-visit thing placed on the map has a spur or sits on or beside the route line
         const lines = m.route.flatMap(r => [r.main, ...r.spurs]);
         const near = (t) => lines.some(l => l.some((p, i) => { const q = l[i + 1] || p; const x0 = Math.min(p[0], q[0]) - 1, x1 = Math.max(p[0], q[0]) + 1, y0 = Math.min(p[1], q[1]) - 1, y1 = Math.max(p[1], q[1]) + 1; return t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1; }));
         for (const kind of ['items', 'trainers', 'gifts']) for (const t of m[kind] || []) {
-          if (t.later || !m.route.length) continue;
+          if (t.later) continue;
           if (m.zones && m.zones.t[t.y * m.w + t.x] !== '.') continue;
           total++;
-          if (!near(t)) { off++; offs.push(`${at}: ${kind} ${t.id} at ${t.x},${t.y}`); }
+          if (!near(t)) fail(`${at}: ${kind} ${t.id} at ${t.x},${t.y} isn't on or beside the route line`);
+        }
+        // the line ends at the way on, not further along the map edge: its last tile is the nearest tile of that exit
+        for (const r of m.route) {
+          const [x, y] = r.main[r.main.length - 1], onEdge = x === 0 || y === 0 || x === m.w - 1 || y === m.h - 1;
+          if (onEdge && r.main.length > 2 && !m.doors.some(([dx, dy]) => Math.abs(dx - x) + Math.abs(dy - y) <= 1)) {
+            const [px, py] = r.main[r.main.length - 2];
+            if ((px === x && (x === 0 || x === m.w - 1) && Math.abs(py - y) >= 4) || (py === y && (y === 0 || y === m.h - 1) && Math.abs(px - x) >= 4)) fail(`${at}: the route runs along the map edge to ${x},${y}`);
+          }
         }
       }
+      if (m.noroute) { noroute.push(m.map); if (m.route) fail(`${at}: has both a route and a noroute list`); }
     }
     // the page: hatch + labels, switch hides the later things, route line drawn
     app.ctx.localStorage?.removeItem?.('spot-first');
@@ -79,9 +88,10 @@ const fails = [], fail = m => fails.push(m);
   h = app.view.innerHTML || '';
   if (!h.includes('class="spotzonelbl"')) fail('zone labels missing with the switch off');
   console.log(`${maps} maps, ${zoned} with come-back-later areas, ${routed} with a route line (${spurs} spurs)`);
-  // a few things sit behind puzzles the walk can't solve (gym switches, Shoal Cave's tides): allow 5%
-  console.log(`${total - off}/${total} first-visit things are on or beside the route line`);
-  if (off > total * 0.05) { offs.slice(0, 25).forEach(fail); fail(`${off}/${total} things are off the route line`); }
+  // maps left without a route line (a puzzle the walk can't solve) are listed by hand, so a new one is noticed
+  const known = JSON.parse(fs.readFileSync(path.join(__dirname, 'map_zones_puzzles.json'), 'utf8')).sort();
+  if (JSON.stringify(noroute.sort()) !== JSON.stringify(known)) fail(`maps without a route line changed: now ${noroute.join(', ')}; listed ${known.join(', ')}`);
+  console.log(`${total} first-visit things on or beside the route line; ${noroute.length} puzzle maps left without one`);
   if (zoned < 20) fail(`only ${zoned} maps have hatched areas`);
   if (routed < maps * 0.5) fail(`only ${routed}/${maps} maps have a route`);
   if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
