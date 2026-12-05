@@ -127,19 +127,15 @@ function spotExitList(m) {
     .map(e => { const h = spotExitHref(e, m.map); return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(spotExitName(e))}</a>` : `<span class="tag exitlink">${esc(spotExitName(e))}</span>`; });
   return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>`;
 }
-// Layers: chips over the map turn each kind of marker on or off. Kept on this device (not synced).
+// Layers: chips over the map turn each kind of marker on or off. Saved with your progress and synced.
 const SPOT_LAYERS = [['items', 'Items'], ['hidden', 'Hidden items'], ['trainers', 'Trainers'], ['gifts', 'Gifts'], ['sight', 'Sight lines'],
   ['wild', 'Wild Pokémon areas'], ['done', 'Show done']];
 const SPOT_LAYER_ON = { items: true, hidden: true, trainers: true, gifts: true, sight: true, wild: false, later: true, done: false };
-const SPOT_LAYER_KEY = (typeof STORE_KEY === 'string' ? STORE_KEY : 'dex') + ':maplayers';
 function spotLayers() {
-  let o = {};
-  try { o = JSON.parse(localStorage.getItem(SPOT_LAYER_KEY)) || {}; } catch (e) { /* storage blocked */ }
-  return { ...SPOT_LAYER_ON, ...o };
+  return { ...SPOT_LAYER_ON, ...pref('layers', {}) };
 }
 function spotLayerSet(k, on) {
-  const o = spotLayers(); o[k] = on;
-  try { localStorage.setItem(SPOT_LAYER_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked */ }
+  setPref('layers', { ...pref('layers', {}), [k]: on });
 }
 const spotLayerChips = lay => `<div class="chips spotlayers" role="group" aria-label="Show on the map">${SPOT_LAYERS.map(([k, n]) =>
   `<button type="button" class="chip${lay[k] ? ' on' : ''}" data-layer="${k}" aria-pressed="${lay[k] ? 'true' : 'false'}">${n}</button>`).join('')}</div>`;
