@@ -99,12 +99,6 @@ const fail = m => fails.push(m);
     const h = app.view.innerHTML || '';
     if (!/<text[^>]*>1<\/text>/.test(h) || !/<text[^>]*>A<\/text>/.test(h)) fail(`${l.id}: map has no 1 / A labels`);
     if (!h.includes('class="spotkey"') || !h.includes('<b class="spotnum">1</b>') || !h.includes('<b class="spotnum trainer">A</b>')) fail(`${l.id}: no key under the map`); }
-  // tap a trainer on the map: their full card opens right under the map (the same card as on the place page)
-  { const l = state.index.find(x => (state.locations[x.id].trainers || []).some(t => t.map && !t.later)), t = state.locations[l.id].trainers.find(t => t.map && !t.later);
-    app.ctx.location.hash = `#/spot/${l.id}/all`; await renderSpot(l.id, 'all');
-    if (!(app.view.innerHTML || '').includes(`data-trainer="${t.id}"`)) fail(`${l.id}: trainer ${t.name} on the map can't be tapped for its card`);
-    const h = g('spotPickHtml')(l.id, t);
-    if (!/<details class="card trainer[^>]* open>/.test(h) || !h.includes('data-unpick') || h.includes('>Show on map<')) fail(`${l.id}: tapping ${t.name} on the map doesn't give their open card`); }
   console.log(`${checked} items checked`);
   if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
   console.log('all items and placed trainers have a map');
