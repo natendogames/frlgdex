@@ -215,6 +215,9 @@ def solve_all(world, name, items, order_start=None, people=()):
     """The puzzles on one map: a list of {kind, title, from, to, path, steps, ...}. `items`: [{'x','y','name'}]."""
     g = world.grid(name)
     if not g: return []
+    # Sky Pillar loads its clean layout on a first visit: with that layout missing from the data (Seaglass, whose ROM
+    # dump only holds the layouts maps point at) the tiles here would be the wrong floor, so no route is drawn
+    if name.startswith('SkyPillar') and f'LAYOUT_SKY_PILLAR_{name[10:].upper()}_CLEAN' not in world.layouts: return []
     f = Floor(world, name)
     kinds = {f.kind(x, y) for y in range(f.h) for x in range(f.w)}
     if not kinds & {'ice', 'spin', 'thin', 'cracked'}: return []
