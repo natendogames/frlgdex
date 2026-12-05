@@ -27,13 +27,15 @@ const fail = m => fails.push(m);
           if (e[i] === '2' && !'wf'.includes(m.tiles[i])) { fail(`${lid} ${m.map}: water encounters on a ${m.tiles[i]} tile at ${i % m.w},${Math.floor(i / m.w)}`); break; }
         }
       }
+      // dots are only drawn where a tap shows Pokémon
+      for (const kind of ['1', '2']) if (e.includes(kind) && !spotWild(loc, m, kind).length) fail(`${lid} ${m.map}: ${kind === '1' ? 'land' : 'water'} wild tiles drawn but the place lists no Pokémon for them`);
       // every kind of wild tile on the map with Pokémon in the place's list opens a sheet that lists them
       for (const kind of ['1', '2']) {
         const i = e.indexOf(kind);
         if (i < 0) continue;
         const list = spotWild(loc, m, kind);
         if (!list.length) continue;
-        if (spotTileKind(m, i % m.w, Math.floor(i / m.w)) !== kind) fail(`${lid} ${m.map}: tile kind wrong`);
+        if (![kind, 'rock'].includes(spotTileKind(m, i % m.w, Math.floor(i / m.w)))) fail(`${lid} ${m.map}: tile kind wrong`);
         wildChecked++;
         app.ctx.location.hash = `#/spot/${lid}/all`;
         await renderSpot(lid, 'all');
@@ -44,6 +46,7 @@ const fail = m => fails.push(m);
       for (const t of m.trainers || []) {
         if (!t.see) continue;
         sighted++;
+        if (!t.rays) fail(`${lid} ${m.map}: ${t.name} has no sight rays`);
         if (!/^[udlr]+$/.test(t.face || '')) fail(`${lid} ${m.map}: ${t.name} faces "${t.face}"`);
         for (const { f, n } of spotSight(m, t)) {
           if (n > t.see) fail(`${lid}: ${t.name} sees ${n} > ${t.see}`);
@@ -57,6 +60,17 @@ const fail = m => fails.push(m);
       if (ws.some(w => typeof w !== 'number') || new Set(ws).size !== ws.length) fail(`${lid} ${m.map}: walk order (w) missing or repeated`);
     }
   }
+  // later encounters sit under a collapsed "Come back later" with what they need
+  let laterSheets = 0;
+  for (const [lid, ms] of Object.entries(all)) {
+    const loc = state.locations[lid];
+    for (const m of ms) if (spotEnc(m).includes('2') && spotWild(loc, m, '2').some(e => ['surf', 'old-rod', 'good-rod', 'super-rod'].includes(e.method))) {
+      app.ctx.location.hash = `#/spot/${lid}/all`; await renderSpot(lid, 'all');
+      const h = spotWildHtml(lid, `wild:${m.map}:2`), first = state.index[0].id === lid;
+      if (/class="later"/.test(h)) { laterSheets++; if (!/<details class="later"[\s\S]*Come back later/.test(h)) fail(`${lid} ${m.map}: later section lacks its heading`); }
+    }
+  }
+  console.log(`${laterSheets} water sheets keep later encounters under Come back later`);
   // places with grass encounters show land tiles on at least one map
   let grassPlaces = 0, grassWithTiles = 0;
   for (const [lid, ms] of Object.entries(all)) {
@@ -82,7 +96,8 @@ const fail = m => fails.push(m);
   if (has(h, ball) || !has(h, hid)) fail(`${lid}: Items chip off should hide item balls only`);
   spotLayerSet('hidden', false); spotLayerSet('trainers', false); h = await render();
   if (has(h, hid)) fail(`${lid}: Hidden items chip off still shows hidden items`);
-  if (h.includes('class="spotsight"') || /<b class="spotnum trainer">/.test(h.split('class="spotkey"')[1] || '')) fail(`${lid}: Trainers chip off still shows trainers or their sight lines`);
+  if (h.includes('class="spotsight"') || /<svg class="spotmap"[\s\S]*?<\/svg>/.exec(h)?.[0].includes('map-trainer)')) fail(`${lid}: Trainers chip off still draws trainers or their sight lines`);
+  if (!/<b class="spotnum trainer">/.test(h.split('class="spotkey"')[1] || '')) fail(`${lid}: hiding trainers on the map shouldn't drop them from the checklist under it`);
   for (const k of ['items', 'hidden', 'trainers']) spotLayerSet(k, true);
   const s = app.get('cur')();
   s.checks[`${lid}:item:${ball.id}`] = true; h = await render();

@@ -275,10 +275,11 @@ html.sheet-open body{overflow:hidden}
 .spotexits .exitlink{font-size:15px;padding:9px 12px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;margin:0}
 .spotexits a.exitlink{color:var(--map-exit);border-color:var(--map-exit)}
 .spotexits span.exitlink{color:var(--muted)}
+:root{--map-wild:#7a3fb8;--map-wild-water:#0b3d78}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--map-wild:#d7b4ff;--map-wild-water:#bfe0ff}}
 :root[data-theme="dark"]{--map-wild:#d7b4ff;--map-wild-water:#bfe0ff}
 .spotlayers{margin:4px 0 10px}
-.spotlayers .chip{min-height:40px;font-size:14px;cursor:pointer}
+.spotlayers .chip{min-height:44px;font-size:14px;cursor:pointer}
 .spotnext .nextbtn{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-size:16px;text-decoration:none}
 .spotlegend i.sight{background:color-mix(in srgb,var(--map-trainer) 25%,transparent);border:1px dashed var(--map-trainer)}
 .spotlegend i.wild{background:radial-gradient(circle,var(--map-wild) 1.5px,transparent 2px) 0 0/5px 5px}
