@@ -2,7 +2,8 @@
 // "Show on map": a drawing of the map an item or trainer is on, with a marker on its exact tile. The maps are drawn at build time
 // from the game's tile data (scripts/mapdraw.py writes data/itemmaps/<place>.json), not from its artwork. Shared by
 // the FireRed/LeafGreen, Emerald and Seaglass apps. Page: #/spot/<place id>/<item id | trainer:<id> | gift:<id> | all>.
-const SPOT_FILL = { '#': 'url(#sp-wall)', g: 'url(#sp-grass)', w: 'url(#sp-water)', f: 'url(#sp-fall)', s: 'url(#sp-sand)', i: 'var(--map-ice)', l: 'var(--map-ledge)' };
+const SPOT_FILL = { '#': 'url(#sp-wall)', g: 'url(#sp-grass)', w: 'url(#sp-water)', f: 'url(#sp-fall)', s: 'url(#sp-sand)', i: 'var(--map-ice)', l: 'var(--map-ledge)',
+  t: 'var(--map-thin)', x: 'var(--map-cracked-ice)', k: 'url(#sp-crack)', o: 'var(--map-hole)', S: 'var(--map-stop)', '→': 'var(--map-spin)', '←': 'var(--map-spin)', '↑': 'var(--map-spin)', '↓': 'var(--map-spin)' };
 // our own simple tile drawings: grass tufts, water ripples, sand specks, a rough wall
 const SPOT_DEFS = `<defs>
   <pattern id="sp-grass" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-grass)"/><path d="M1.5 6.5l1-3 1 3M4.5 7.5l1-3 1 3" fill="none" stroke="var(--map-grass-ink)" stroke-width=".9"/></pattern>
@@ -11,6 +12,7 @@ const SPOT_DEFS = `<defs>
   <pattern id="sp-sand" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-sand)"/><circle cx="2" cy="2" r=".6" fill="var(--map-sand-ink)"/><circle cx="6" cy="5" r=".6" fill="var(--map-sand-ink)"/></pattern>
   <pattern id="sp-wild1" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="var(--map-wild)" opacity=".75"/></pattern>
   <pattern id="sp-wild2" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="var(--map-wild-water)" opacity=".8"/></pattern>
+  <pattern id="sp-crack" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-crack)"/><path d="M1 1l3 3-1 3M7 0L5 4l2 4M4 4l-3 2" fill="none" stroke="var(--map-crack-ink)" stroke-width=".7"/></pattern>
   <pattern id="sp-wall" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-wall)"/><path d="M0 8L8 0" stroke="var(--map-wall-ink)" stroke-width=".6"/></pattern>
   <pattern id="sp-later" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--map-later-tint)"/><path d="M0 0v6" stroke="var(--map-later)" stroke-width="1.6"/></pattern>
   <marker id="sp-arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="var(--map-route)"/></marker>
@@ -257,6 +259,8 @@ function spotSvg(m, loc, target, checks, opts) {
       let e = x + 1;
       while (e < m.w && m.tiles[y * m.w + e] === c) e++;
       if (SPOT_FILL[c]) r += `<rect x="${x * T}" y="${y * T}" width="${(e - x) * T}" height="${T}" fill="${SPOT_FILL[c]}"/>`;
+      if ('→←↑↓'.includes(c)) for (let k = x; k < e; k++) r += `<text x="${k * T + 4}" y="${y * T + 6.5}" text-anchor="middle" font-size="7" font-weight="700" fill="var(--map-spin-ink)">${c}</text>`;
+      if (c === 'S') for (let k = x; k < e; k++) r += `<rect x="${k * T + 2}" y="${y * T + 2}" width="4" height="4" fill="var(--map-spin-ink)"/>`;
       if (c === 'l') for (let k = x; k < e; k++) r += `<path d="M${k * T + 1} ${y * T + 2}l3 4l3-4" fill="none" stroke="var(--map-ink)" stroke-width="1"/>`;
       x = e;
     }
@@ -335,6 +339,9 @@ function spotSvg(m, loc, target, checks, opts) {
   }
   badges = Z.over + badges;
   for (const e of m.exits || []) badges += spotExitLabel(e, W, H, m.map);
+  // a puzzle's route (pz:<map>:<n>): the line you follow, with numbered stops where you slide or change direction
+  const pz = target?.startsWith('pz:') && target.split(':')[1] === m.map ? (m.puzzles || [])[+target.split(':')[2]] : null;
+  if (pz) badges += spotPuzzleRoute(pz, T);
   // came here through a door or edge: circle the way back
   const back = target?.startsWith('map:') && target.split('~')[1];
   const t = spotFind(m, target) || (back && (m.exits || []).find(e => e.map === back));
@@ -347,7 +354,7 @@ function spotSvg(m, loc, target, checks, opts) {
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
   const minW = Math.min(m.w * 7, 2000);
   return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" data-map="${esc(m.map)}" viewBox="0 0 ${W} ${H}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
-    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotZoneList(m, o.first, o.route)}${spotKey(m, loc, target, checks, o)}`;
+    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotPuzzleList(m, locId, target)}${spotZoneList(m, o.first, o.route)}${spotKey(m, loc, target, checks, o)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
 function spotKey(m, loc, target, checks, opts) {
@@ -381,7 +388,61 @@ function spotKey(m, loc, target, checks, opts) {
     ? first ? `<p class="note spotlater">${laterRows.length} more to come back for later: switch off First visit only to see them.</p>`
       : `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
 }
-const spotFind = (m, target) => !target || target.startsWith('map:') ? null : target.startsWith('trainer:') ? (m.trainers || []).find(t => 'trainer:' + t.id === target)
+// ---- puzzle solutions (scripts/puzzles.py): ice you slide on, thin ice, cracked floors, spin tiles
+const PZ_KIND = { ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor' };
+const PZ_ARROW = { U: '↑', D: '↓', L: '←', R: '→' };
+// what a puzzle gets you to, in words: the item, or the place the nearest way out leads
+function spotPzGoal(m, p) {
+  if (p.name) return p.name;
+  if (p.goal === 'stairs') return 'the stairs up';
+  const e = (m.exits || []).find(x => Math.abs(x.x - p.to[0]) + Math.abs(x.y - p.to[1]) <= 1);
+  return e ? e.to : 'the way out';
+}
+function spotPzFrom(m, p) {
+  const e = (m.exits || []).find(x => Math.abs(x.x - p.from[0]) + Math.abs(x.y - p.from[1]) <= 1);
+  return e ? e.to : 'where you come in';
+}
+const spotPzTitle = (m, p) => `${PZ_KIND[p.kind] || 'Puzzle'}: from ${spotPzFrom(m, p)} to ${spotPzGoal(m, p)}`;
+function spotPuzzleList(m, locId, target) {
+  const ps = m.puzzles || [];
+  if (!ps.length) return '';
+  return `<div class="spotpuzzles"><b>Puzzle solutions</b> <span class="note">· tap one to draw its route</span><div>${ps.map((p, i) => {
+    const t = `pz:${m.map}:${i}`;
+    return `<a class="tag catchlink pzlink${target === t ? ' on' : ''}" href="${spotHref(locId, t)}">${esc(spotPzTitle(m, p))}</a>`;
+  }).join(' ')}</div></div>`;
+}
+// the route as a line with an arrowhead on each leg; numbered dots where a slide stops
+function spotPuzzleRoute(p, T) {
+  const c = q => [q[0] * T + 4, q[1] * T + 4];
+  const pts = p.path.map(c), slide = !!p.stops, stops = slide ? [0, ...p.marks] : pts.map((_, i) => i).filter(i => i === 0 || i === pts.length - 1);
+  let r = `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="var(--map-puzzle)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
+  const arrow = (a, q) => {
+    const dx = Math.sign(q[0] - a[0]), dy = Math.sign(q[1] - a[1]);
+    return `<path d="M${q[0]} ${q[1]}l${-dy * 2.6 - dx * 3.6} ${dx * 2.6 - dy * 3.6}M${q[0]} ${q[1]}l${dy * 2.6 - dx * 3.6} ${-dx * 2.6 - dy * 3.6}" stroke="var(--map-puzzle)" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+  };
+  // arrowheads along the way (every few tiles on a long walk)
+  for (let i = 1; i < pts.length; i++) if (i % (slide ? 3 : 4) === 0 && !stops.includes(i)) r += arrow(pts[i - 1], pts[i]);
+  stops.forEach((i, n) => {
+    const q = pts[i];
+    if (i === 0) { r += `<circle cx="${q[0]}" cy="${q[1]}" r="4.2" fill="var(--map-puzzle)" stroke="#fff" stroke-width="1"/><text x="${q[0]}" y="${q[1] + 2.4}" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">S</text>`; return; }
+    if (i > 0) r += arrow(pts[i - 1], q);
+    const last = i === pts.length - 1;
+    r += `<circle cx="${q[0]}" cy="${q[1]}" r="3.8" fill="var(--map-puzzle)" stroke="#fff" stroke-width=".8"/><text x="${q[0]}" y="${q[1] + 2.3}" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">${last ? '★' : n}</text>`;
+  });
+  return r;
+}
+// the written steps for a puzzle, under its map
+function spotPuzzleCard(m, p) {
+  const how = {
+    ice: 'Ice keeps you sliding the way you stepped until something stops you. Press one direction and let go: you stop at each numbered dot.',
+    spin: 'The arrows push you along until a stop square or a wall. Step on one and let it carry you: you stop at each numbered dot.',
+    thin: 'Each thin ice square cracks when you step on it and breaks the second time: walk every square of a patch exactly once, never back over one. The stairs only appear once enough ice has been walked (the next patch up opens after each full patch).',
+    cracked: 'Each cracked floor square breaks after you step on it, and only the Mach Bike at top speed (hold B) gets you across without dropping through. Never ride back over a square, and keep off the holes already in the floor.'
+  }[p.kind] || '';
+  return `<div class="card spotpuzzle"><div class="spothead"><b>${esc(spotPzTitle(m, p))}</b></div><p class="note">${esc(how)}</p>
+    <ol class="pzsteps">${p.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>`;
+}
+const spotFind = (m, target) => !target || target.startsWith('map:') || target.startsWith('pz:') ? null : target.startsWith('trainer:') ? (m.trainers || []).find(t => 'trainer:' + t.id === target)
   : target.startsWith('gift:') ? (m.gifts || []).find(g => 'gift:' + g.id === target) : m.items.find(i => i.id === target);
 // where it is in words, from the nearest door or sign
 function spotWords(m, t) {
@@ -398,7 +459,7 @@ const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var
     <span><i style="background:var(--map-grass)"></i>Tall grass</span><span><i style="background:var(--map-water)"></i>Water</span><span><i style="background:var(--map-wall)"></i>Wall, tree or rock</span>
     <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (jump down)</span>
     <span><i class="sight"></i>Trainer can see you here</span><span><i class="wild"></i>Wild Pokémon (tap to see which)</span>
-    <span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span>
+    <span data-sp="puzzle"><i style="background:var(--map-puzzle)"></i>Puzzle route</span><span data-sp="thin"><i style="background:var(--map-thin)"></i>Thin ice</span><span data-sp="crackedfloor"><i style="background:var(--map-crack)"></i>Cracked floor</span><span data-sp="hole"><i style="background:var(--map-hole)"></i>Hole</span><span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span>
     <span data-sp="mon"><i class="star"></i>One-off battle (legendary, hidden or disguised Pokémon)</span><span data-sp="berry"><i class="dot" style="background:var(--map-berry)"></i>Berry tree or soft soil</span>
     <span data-sp="d"><i style="background:var(--map-dive)"></i>Dive spot (deep water)</span><span data-sp="m"><i style="background:var(--map-mach)"></i>Mach Bike slope</span><span data-sp="r"><i style="background:var(--map-acro)"></i>Acro Bike rail or slope</span>
     <span><i class="hatch"></i>Come back later (the label says what it needs)</span><span><i class="route"></i>The way through on a first visit</span></div>`;
@@ -432,14 +493,16 @@ async function renderSpot(locId, target) {
   spotSync(d, loc);
   if (target === 'all') target = null;
   const s = cur();
-  const [mapT, cameFrom] = target?.startsWith('map:') ? target.slice(4).split('~') : [];
+  const [mapT, cameFrom] = target?.startsWith('map:') ? target.slice(4).split('~') : target?.startsWith('pz:') ? [target.split(':')[1]] : [];
   const one = mapT ? d.maps.find(m => m.map === mapT) : null;
-  if (target?.startsWith('map:') && !one) target = null;  // a map that isn't drawn any more: show them all
+  if ((target?.startsWith('map:') || target?.startsWith('pz:')) && !one) target = null;  // a map that isn't drawn any more: show them all
   const maps = one ? [one] : target ? d.maps.filter(m => spotFind(m, target)) : d.maps;
   const m0 = maps[0], t0 = one ? (one.exits || []).find(e => e.map === cameFrom) : m0 && spotFind(m0, target);
   let html = '', after = '';
   if (one) {
     html += `<div class="card"><div class="spothead"><b>${esc(one.where === 'Outside' ? loc.name : `${loc.name}: ${one.where}`)}</b></div><p class="note">Numbers are things to collect and letters are trainers. Labels at the edges and doors say where each way out leads: tap one to go there. Tap grass, water or cave floor to see the wild Pokémon there.</p></div>`;
+    const pzi = target?.startsWith('pz:') ? (one.puzzles || [])[+target.split(':')[2]] : null;
+    if (pzi) after = spotPuzzleCard(one, pzi);
   } else if (target?.startsWith('trainer:')) {
     const t = (loc.trainers || []).find(x => 'trainer:' + x.id === target);
     // the map first, then the full trainer card (team, counters) under it
@@ -472,7 +535,7 @@ async function renderSpot(locId, target) {
   const opts = spotOpts();
   if (maps.some(m => m.zones || m.route)) html += spotOptsHtml(opts);
   for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
-  const has = new Set(d.maps.flatMap(m => [...(m.special || []).map(x => x.k), ...(m.ground || []).map(z => z[3])]));  // only what these maps show
+  const has = new Set(d.maps.flatMap(m => [...(m.special || []).map(x => x.k), ...(m.ground || []).map(z => z[3]), ...(m.puzzles || []).length ? ['puzzle'] : [], ...m.tiles.includes('t') ? ['thin'] : [], ...m.tiles.includes('k') ? ['crackedfloor'] : [], ...m.tiles.includes('o') ? ['hole'] : []]));  // only what these maps show
   html += after + SPOT_LEGEND.replace(/<span data-sp="(\w+)">.*?<\/span>/g, (all, k) => has.has(k) ? all : '') + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
   // a big map scrolls inside its box: centre the selected marker there, and keep the page itself at the top

@@ -12,15 +12,24 @@ Special spots (special, ground): one-off wild battles (legendaries, Kecleon, Pok
 berry trees come from the build as markers; Dive spots and Mach/Acro Bike tiles are worked out here from tile
 behaviour, as runs along a row ([x, y, length, kind], kind d dive, m Mach Bike, r Acro Bike), drawn over the tiles.
 
-Tile letters: # blocked (walls, trees, rocks, buildings), . walkable, g tall grass, w water, f waterfall, s sand,
+Puzzles: puzzles.solve() adds step-by-step routes for ice, spin, thin-ice and cracked-floor floors (see puzzles.py).
+
+Tile letters: t thin ice, x cracked ice, k cracked floor, o hole (you fall), arrows spin tiles, S spin stop. # blocked (walls, trees, rocks, buildings), . walkable, g tall grass, w water, f waterfall, s sand,
 i ice, l ledge (jump down).
 """
 import collections, heapq, json, os
+import puzzles
 
 def _classes(world):
     names = {v: k for k, v in world.mb.items()}
     def cls(coll, beh):
         n = names.get(beh, '')
+        if n == 'MB_THIN_ICE': return 't'
+        if n == 'MB_CRACKED_ICE': return 'x'
+        if n == 'MB_CRACKED_FLOOR': return 'k'
+        if n in ('MB_CRACKED_FLOOR_HOLE', 'MB_FALL_WARP', 'MB_MT_PYRE_HOLE'): return 'o'
+        if n.startswith('MB_SPIN_'): return {'RIGHT': '→', 'LEFT': '←', 'UP': '↑', 'DOWN': '↓'}[n[8:]]
+        if n == 'MB_STOP_SPINNING': return 'S'
         if beh in world.waterfall: return 'f'
         if beh in world.surfable: return 'w'
         if beh in world.jump: return 'l'
@@ -395,10 +404,14 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         g = world.grid(name)
         if not g: continue
         w, h, cells = g
+        order = {(x, y): o for (n, x, y), o in getattr(world, 'order', {}).items() if n == name}
+        ent = min(order, key=order.get) if order else None
+        pz = puzzles.solve(world, name, [{'x': i['x'], 'y': i['y'], 'name': i['name']} for i in items], ent,
+                         [{'x': t['x'], 'y': t['y'], 'name': t['name']} for t in trainers])
         ground = zones(world, cells, w, h, zk, dive_ok(world, name))
         # a map with nothing to find or fight is left out (Pokémon Centers, Marts, plain houses), except the outdoors
         # (and a map with a Dive spot, a bike slope or rails on it)
-        if not items and not trainers and not gifts and not special and not ground and not has_wild and area != 'Outside': continue
+        if not items and not trainers and not gifts and not special and not ground and not has_wild and not pz and area != 'Outside': continue
         m = world.maps[name]
         spots = {(i['x'], i['y']) for i in items} | {(t['x'], t['y']) for t in trainers} | {(g['x'], g['y']) for g in gifts} | {(s['x'], s['y']) for s in special}
         objs = []
@@ -422,7 +435,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         loc['mapCount'] = loc.get('mapCount', 0) + 1
         files.setdefault(lid, []).append({
             'map': name, 'where': area, 'w': w, 'h': h, 'tiles': ''.join(cls(c[0], c[2]) for c in cells),
-            'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs, 'enc': enc,
+            'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs, **({'puzzles': pz} if pz else {}), 'enc': enc,
             'doors': [list(d) for d in sorted({(e['x'], e['y']) for e in m.get('warp_events') or [] if isinstance(e.get('x'), int)})],
             'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})],
             'special': sorted(special, key=lambda s: (bool(s.get('later')), s['y'], s['x'])), 'ground': ground,
