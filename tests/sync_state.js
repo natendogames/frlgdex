@@ -105,6 +105,13 @@ const HAS_LAYERS_SRC = fs.existsSync(path.join(ROOT, 'itemmap.js')) && /function
   if (g('mergeProgress')(D(0, () => {}), lg).version !== lg.version) fail('version not taken from the newer save');
   if (!(() => { g('setPref')('x', 1); return state.progress.updatedAt > 0; })()) fail('save() does not stamp progress.updatedAt');
 
+  // an empty list never beats a non-empty one (a device that never set a team can't wipe the cloud team), both orders
+  for (const swap of [false, true]) {
+    const withTeam = D(1000, s => { s.team = [7, 16]; }), noTeam = D(2000, () => {});
+    const m = swap ? g('mergeProgress')(withTeam, noTeam) : g('mergeProgress')(noTeam, withTeam);
+    if (m.saves[v].team.join() !== '7,16') fail('empty team wiped a non-empty one' + (swap ? ' (swapped)' : ''));
+  }
+
   if (fails.length) { console.error(fails.join('\n')); process.exit(1); }
   console.log('sync state OK: only synced progress and the sync login are stored; map prefs sync; merge keeps both sides');
 })().catch(e => { console.error(e); process.exit(1); });

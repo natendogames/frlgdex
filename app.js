@@ -154,7 +154,7 @@ function mergeVal(n, o, path) {
     const out = n.map(h => { const x = by.get(h.dex); by.delete(h.dex); return x ? { ...h, count: Math.max(h.count || 0, x.count || 0), found: h.found || x.found } : h; });
     return out.concat([...by.values()]);
   }
-  if (Array.isArray(n) || Array.isArray(o)) return n;
+  if (Array.isArray(n) || Array.isArray(o)) return Array.isArray(n) && (n.length || !Array.isArray(o)) ? n : o;
   if (typeof n === 'object' && typeof o === 'object') {
     const r = {};
     for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) r[k] = mergeVal(n[k], o[k], path ? path + '.' + k : k);
