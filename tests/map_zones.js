@@ -62,7 +62,7 @@ const fails = [], fail = m => fails.push(m);
       if (m.noroute) { noroute.push(m.map); if (m.route) fail(`${at}: has both a route and a noroute list`); }
     }
     // the page: hatch + labels, switch hides the later things, route line drawn
-    app.ctx.localStorage?.removeItem?.('spot-first');
+    app.get('setPref')('spot-first', false);
     app.ctx.location.hash = `#/spot/${lid}/all`;
     await renderSpot(lid, 'all');
     const h = app.view.innerHTML || '';
@@ -75,7 +75,7 @@ const fails = [], fail = m => fails.push(m);
   // First visit only: hatched areas fogged, come-back-later markers gone
   // a place with hatched areas and a come-back-later item on a map
   const lid = fs.readdirSync(dir).map(f => f.slice(0, -5)).find(l => JSON.parse(fs.readFileSync(path.join(dir, l + '.json'), 'utf8')).maps.some(m => m.zones) && (state.locations[l].items || []).some(i => i.later && i.map));
-  app.ctx.localStorage.setItem('spot-first', '1');
+  app.get('setPref')('spot-first', true);
   app.ctx.location.hash = `#/spot/${lid}/all`;
   await renderSpot(lid, 'all');
   let h = app.view.innerHTML || '';
@@ -83,7 +83,7 @@ const fails = [], fail = m => fails.push(m);
   if (!h.includes('var(--map-fog)')) fail('First visit only does not fog the hatched areas');
   const loc = state.locations[lid], later = (loc.items || []).filter(i => i.later && i.map);
   for (const i of later) if (h.includes(`href="#/spot/${lid}/${encodeURIComponent(i.id)}"><title>`)) fail(`First visit only still draws ${i.name}`);
-  app.ctx.localStorage.setItem('spot-first', '0');
+  app.get('setPref')('spot-first', false);
   await renderSpot(lid, 'all');
   h = app.view.innerHTML || '';
   if (!h.includes('class="spotzonelbl"')) fail('zone labels missing with the switch off');

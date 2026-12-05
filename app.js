@@ -114,14 +114,57 @@ function normaliseProgress(p) {
     delete p.saves[v].starter;
   }
   if (!['FR', 'LG'].includes(p.version)) p.version = 'FR';
+  if (!p.prefs || typeof p.prefs !== 'object') p.prefs = {};
   return p;
+}
+// Preferences that follow the player (map layer chips, "First visit only" / "Route line"): kept in progress.prefs,
+// so they are saved with the rest of the progress and sync with it. Older builds kept them in their own localStorage
+// keys; load() folds those in once and removes them. The only localStorage keys left outside progress are
+// SYNC_KEY (which email this device syncs as: device-only) and STORE_KEY itself (tests/sync_state.js checks this).
+const pref = (k, dflt) => { const v = state.progress.prefs?.[k]; return v === undefined ? dflt : v; };
+function setPref(k, v) { (state.progress.prefs ||= {})[k] = v; save(); }
+function migratePrefs(p) {
+  p.prefs = p.prefs && typeof p.prefs === 'object' ? p.prefs : {};
+  try {
+    for (const k of ['first', 'route']) {
+      const v = localStorage.getItem('spot-' + k);
+      if (v !== null) { if (p.prefs['spot-' + k] === undefined) p.prefs['spot-' + k] = v === '1'; localStorage.removeItem('spot-' + k); }
+    }
+    const l = localStorage.getItem(STORE_KEY + ':maplayers');
+    if (l !== null) { if (!p.prefs.layers) { try { p.prefs.layers = JSON.parse(l) || {}; } catch (e) { /* ignore */ } } localStorage.removeItem(STORE_KEY + ':maplayers'); }
+  } catch (e) { /* storage blocked */ }
+  return p;
+}
+// Merge two progress files without losing a tick from either side (used when this device and the cloud both changed,
+// and when signing in on a device that already has progress). Generic on purpose: new state added later is covered
+// without listing it. Objects are merged key by key; two booleans become true if either is; a list or value present on
+// both sides keeps this device's (an emptier side loses); anything on one side only is kept.
+function mergeVal(a, b) {
+  if (a === undefined || a === null) return b;
+  if (b === undefined || b === null) return a;
+  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && a.length ? a : (Array.isArray(b) && b.length ? b : a);
+  if (typeof a === 'object' && typeof b === 'object') {
+    const o = {};
+    for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) o[k] = mergeVal(a[k], b[k]);
+    return o;
+  }
+  if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
+  return a === false || a === '' || a === 0 ? b : a;
+}
+function mergeProgress(local, remote) {
+  const l = normaliseProgress(JSON.parse(JSON.stringify(local))), r = normaliseProgress(JSON.parse(JSON.stringify(remote)));
+  if (!l) return r;
+  if (!r) return l;
+  const m = mergeVal(l, r);
+  m.version = l.version;
+  return normaliseProgress(m);
 }
 function loadProgress() {
   try {
     const p = normaliseProgress(JSON.parse(localStorage.getItem(STORE_KEY)));
-    if (p) return p;
+    if (p) return migratePrefs(p);
   } catch (e) { /* fall through to a fresh save */ }
-  return { version: 'FR', hideDone: false, saves: { FR: freshSave(), LG: freshSave() } };
+  return migratePrefs({ version: 'FR', hideDone: false, saves: { FR: freshSave(), LG: freshSave() } });
 }
 function writeLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state.progress)); } catch (e) { /* storage blocked */ } }
 function save() { writeLocal(); sync.changed(); }
@@ -1319,8 +1362,8 @@ const sync = {
     finally { this.busy = false; }
     if (!r.progress) return this.push();
     if (r.updatedAt === this.cfg.syncedAt) { if (this.cfg.dirty) this.push(); else this.setStatus('Cloud save is up to date.'); return; }
-    if (!this.cfg.dirty || confirm('Your cloud save was changed on another device, and this device also has changes that were not uploaded.\n\nOK: load the cloud save (this device\'s new changes are lost).\nCancel: keep this device and overwrite the cloud save.')) this.apply(r.progress, r.updatedAt);
-    else this.push();
+    if (!this.cfg.dirty) this.apply(r.progress, r.updatedAt);
+    else { this.apply(mergeProgress(state.progress, r.progress), r.updatedAt); this.setStatus('Merged this device with the cloud save.'); await this.push(); }
   },
   async signIn(email) {
     email = email.trim().toLowerCase();
@@ -1330,9 +1373,10 @@ const sync = {
     try { r = await this.call('/load', { email }); }
     catch (err) { this.setStatus(''); alert('Could not reach the sync server: ' + err.message); return; }
     this.cfg = { email, syncedAt: null, dirty: false };
-    if (r.progress && confirm(`Found a cloud save for ${email} from ${new Date(r.updatedAt).toLocaleString()}.\n\nOK: load it onto this device (replaces this device's progress).\nCancel: upload this device's progress over it.`)) {
-      this.store(); this.apply(r.progress, r.updatedAt);
-    } else { this.store(); await this.push(); }
+    this.store();
+    // a cloud save for this email already exists: merge it with this device's progress (nothing ticked on either side is lost)
+    if (r.progress) this.apply(mergeProgress(state.progress, r.progress), r.updatedAt);
+    await this.push();
     if (location.hash.startsWith('#/settings')) renderSettings();
   },
   signOut() {

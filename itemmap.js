@@ -13,9 +13,9 @@ const SPOT_DEFS = `<defs>
   <pattern id="sp-later" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--map-later-tint)"/><path d="M0 0v6" stroke="var(--map-later)" stroke-width="1.6"/></pattern>
   <marker id="sp-arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="var(--map-route)"/></marker>
 </defs>`;
-// Map options (kept on this device): "First visit only" hides the parts you can't reach yet and what's in them;
+// Map options (saved with your progress and synced): "First visit only" hides the parts you can't reach yet and what's in them;
 // "Route line" draws the way through. Areas you can't reach yet are hatched and labelled with what they need.
-const spotOpt = (k, dflt) => { try { const v = localStorage.getItem('spot-' + k); return v === null ? dflt : v === '1'; } catch (e) { return dflt; } };
+const spotOpt = (k, dflt) => pref('spot-' + k, dflt);
 const spotOpts = () => ({ first: spotOpt('first', false), route: spotOpt('route', true) });
 function spotOptsHtml(o) {
   const box = (k, on, label, hint) => `<label class="spotopt"><input type="checkbox" data-spotopt="${k}"${on ? ' checked' : ''}> <b>${label}</b> <span class="note">${hint}</span></label>`;
@@ -382,7 +382,7 @@ view.addEventListener('change', e => {
   if (e.target.dataset?.key && location.hash.startsWith('#/spot/')) setTimeout(() => route(true), 0);
   const k = e.target.dataset?.spotopt;
   if (k && location.hash.startsWith('#/spot/')) {
-    try { localStorage.setItem('spot-' + k, e.target.checked ? '1' : '0'); } catch (err) { /* private mode: just this time */ }
+    setPref('spot-' + k, !!e.target.checked);
     setTimeout(() => route(true), 0);
   }
 });
