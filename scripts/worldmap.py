@@ -44,9 +44,9 @@ def layout(world, names):
     adj = collections.defaultdict(list)
     for (n, d), (m2, off) in decl.items():
         back = decl.get((m2, OPP[d]))
-        # two maps that disagree about their offset: FireRed's SaffronCity_Connection copies the padded city's 12 where
-        # its neighbour (Route 6) says 0, so the one that isn't a _Connection map is right
-        if back and back[0] == n and back[1] != -off and n.endswith('_Connection') and not m2.endswith('_Connection'): continue
+        # two maps that disagree about their offset: Route 6 says 0 to SaffronCity_Connection, but that map and Vermilion
+        # both say 12, so the _Connection map's own offset is right and the odd neighbour's is dropped
+        if back and back[0] == n and back[1] != -off and m2.endswith('_Connection') and not n.endswith('_Connection'): continue
         adj[n].append((d, off, m2))
         if not (back and back[0] == n and back[1] == -off): adj[m2].append((OPP[d], -off, n))
     links = lambda n: adj[n]
