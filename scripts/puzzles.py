@@ -98,6 +98,7 @@ def bfs_slide(f, start, goals):
     prev, q = {start: None}, collections.deque([start])
     while q:
         p = q.popleft()
+        if p in f.warps and p != start: continue  # you'd already be through the door
         for d in 'UDLR':
             r = move(f, p, d)
             if not r or r[0] in prev: continue
