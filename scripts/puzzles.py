@@ -22,6 +22,11 @@ import collections, sys
 DIRS = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
 WORD = {'U': 'up', 'D': 'down', 'L': 'left', 'R': 'right'}
 
+def wanders(ev):
+    """A person who walks about (so can't be counted on to block a tile)."""
+    mv = str(ev.get('movement_type', ''))
+    return 'WANDER' in mv or 'WALK_' in mv or 'RUN_' in mv or 'PACE' in mv or 'JOG' in mv
+
 class Floor:
     """Tile facts for one map, read from the behaviour names."""
     def __init__(self, world, name):
@@ -35,19 +40,29 @@ class Floor:
         # an arrow warp (a doorway) only fires when you press the way it points, so walking along it is fine; a ladder,
         # cave mouth or other warp fires as soon as you stand on it
         self.allwarps = allw
+        # warp pads: a warp that leads to another spot on this same map (Mossdeep Gym, Saffron Gym, Silph Co, Aqua Hideout panels);
+        # doors between rooms drawn on one map (Petalburg Gym, the Regi chambers) aren't pads
+        evs = m.get('warp_events') or []
+        self.pads = {}
+        for e in evs:
+            if not isinstance(e.get('x'), int) or e.get('dest_map') != m.get('id') or not self.inside(e['x'], e['y']): continue
+            d = e.get('dest_warp_id')
+            d = int(d) if str(d).isdigit() else None
+            if d is not None and d < len(evs) and isinstance(evs[d].get('x'), int) and any(k in self.beh(e['x'], e['y']) for k in ('GYM_WARP', 'HIDEOUT_WARP', 'REGULAR_WARP')):
+                self.pads[(e['x'], e['y'])] = (evs[d]['x'], evs[d]['y'])
         self.warps = {w for w in allw if 'ARROW_WARP' not in self.beh(*w)}
-        self.block = set()
+        self.block, self.boulders = set(), []
         for ev in m.get('object_events') or []:
             if not isinstance(ev.get('x'), int): continue
-            mv = str(ev.get('movement_type', ''))
-            if 'WANDER' in mv or 'WALK_' in mv or 'RUN_' in mv or 'PACE' in mv or 'JOG' in mv: continue  # they move off
+            if 'PUSHABLE_BOULDER' in str(ev.get('graphics_id')): self.boulders.append((ev['x'], ev['y']))
+            if wanders(ev): continue  # they move off
             self.block.add((ev['x'], ev['y']))
         self.surf = world.surfable | world.waterfall
 
     def inside(self, x, y): return 0 <= x < self.w and 0 <= y < self.h
     def kind(self, x, y):
         b = self.beh(x, y)
-        if b == 'MB_ICE': return 'ice'
+        if b in ('MB_ICE', 'MB_TRICK_HOUSE_PUZZLE_8_FLOOR'): return 'ice'  # (the Trick House's slippery floor works like ice)
         if b == 'MB_THIN_ICE': return 'thin'
         if b == 'MB_CRACKED_ICE': return 'crackedice'
         if b == 'MB_CRACKED_FLOOR': return 'cracked'
@@ -220,19 +235,22 @@ def solve_all(world, name, items, order_start=None, people=()):
     if name.startswith('SkyPillar') and f'LAYOUT_SKY_PILLAR_{name[10:].upper()}_CLEAN' not in world.layouts: return []
     f = Floor(world, name)
     kinds = {f.kind(x, y) for y in range(f.h) for x in range(f.w)}
-    if not kinds & {'ice', 'spin', 'thin', 'cracked'}: return []
+    if not kinds & {'ice', 'spin', 'thin', 'cracked'} and not f.boulders and not f.pads: return []
     out = []
     m = world.maps[name]
     warps = sorted(f.allwarps)
     starts = ([order_start] if order_start else []) + [w for w in warps if w != order_start]
     goals = []  # (label, stand tiles, kind)
-    for w in warps: goals.append(('the way out at', {w}, 'exit', w))
+    for w in warps:
+        if w not in f.pads: goals.append(('the way out at', {w}, 'exit', w))  # (a pad is a way across, not a way out)
     for it in items:
         st = {(it['x'] + dx, it['y'] + dy) for dx, dy in DIRS.values()}
         goals.append((it['name'], {t for t in st if f.inside(*t) and f.open(*t)}, 'item', (it['x'], it['y'])))
     for it in people:  # trainers stand still, so you stop next to them
         st = {(it['x'] + dx, it['y'] + dy) for dx, dy in DIRS.values()}
         goals.append((it['name'], {t for t in st if f.inside(*t) and f.open(*t)}, 'trainer', (it['x'], it['y'])))
+    if f.boulders: out += boulder_puzzles(world, name, f, starts, goals)
+    out += pad_puzzles(world, name, f, starts, goals)
     if kinds & {'ice', 'spin'}:
         kind = 'ice' if 'ice' in kinds else 'spin'
         for s in starts[:6]:  # from where you come in first, then the other doors
@@ -300,3 +318,160 @@ def thin_ice(world, name, f, starts):
     steps = [f"{len(h)} thin-ice tiles in this patch, each one once: " + ', '.join(walk_runs(h)) for h in parts]
     return [{'kind': 'thin', 'from': list(s), 'to': list(here), 'goal': 'stairs', 'name': None, 'path': pts, 'steps': steps,
              'parts': [[list(t) for t in h] for h in parts]}]
+
+# ---------- Strength boulders ----------
+def switch_tiles(world, name, f):
+    """FireRed/LeafGreen floor switches: pushing a boulder onto a MB_STRENGTH_BUTTON tile runs that tile's coord-event
+    script, which opens barrier tiles with `setmetatile x, y, ..., 0` (collision off). {button tile: [opened tiles]}."""
+    import os, re
+    out = {}
+    file = world.P('data/maps', name, 'scripts.inc')
+    text = open(file, encoding='utf-8').read() if os.path.exists(file) else ''
+    for e in world.maps[name].get('coord_events') or []:
+        if not isinstance(e.get('x'), int) or f.beh(e['x'], e['y']) != 'MB_STRENGTH_BUTTON': continue
+        m = re.search(r'^' + re.escape(str(e.get('script'))) + r':+\n(.*?)(?=^\w+:|\Z)', text, re.S | re.M)
+        body = m.group(1) if m else ''
+        out[(e['x'], e['y'])] = [(int(a), int(b)) for a, b in re.findall(r'setmetatile\s+(\d+),\s*(\d+),\s*\w+,\s*0\b', body)]
+    return out
+
+def boulder_puzzles(world, name, f, starts, goals, cap=2500):
+    """Shortest push sequences to reach what you can't walk to. A boulder moves one tile when you walk into it, if the
+    tile beyond is free (a wall, another boulder, a person, a door or a ledge stops it); in FireRed/LeafGreen one pushed
+    into a hole (MB_FALL_WARP) drops out of the room, and one pushed onto a floor switch opens its barrier."""
+    if len(f.boulders) > 9: return []
+    sw = switch_tiles(world, name, f)
+    walls = lambda x, y: not f.inside(x, y) or f.coll(x, y) or (x, y) in f.block - set(f.boulders)
+    def elev(x, y): return f.cells[y * f.w + x][1]
+    def can(a, b):  # a step from tile a to tile b: the elevations must agree (0 and 15 go with anything)
+        ea, eb = elev(*a), elev(*b)
+        return ea in (0, 15) or eb in (0, 15) or ea == eb
+    barrier = {t for ts in sw.values() for t in ts}  # shut by the map's on-load script until a switch opens them
+    def floor_ok(x, y, opened):
+        if not f.inside(x, y): return False
+        if (x, y) in opened: return True
+        if (x, y) in barrier: return False
+        if f.coll(x, y) or (x, y) in f.block - set(f.boulders): return False
+        c = f.cells[y * f.w + x][2]
+        return c not in f.surf and c not in f.world.jump
+    out = []
+    for s in starts[:6]:
+        init = (frozenset(f.boulders), frozenset())
+        def region(state, src):
+            bl, opened = state
+            seen, st = {src}, [src]
+            while st:
+                p = st.pop()
+                for dx, dy in DIRS.values():
+                    n = (p[0] + dx, p[1] + dy)
+                    if n in seen or n in bl or not floor_ok(*n, opened) or not can(p, n): continue
+                    if f.kind(*n) == 'hole' or n in f.warps: continue
+                    seen.add(n); st.append(n)
+            return seen
+        def canon(reg): return min(reg)
+        r0 = region(init, s)
+        parent, key0 = {}, (init, canon(r0))
+        parent[key0] = None
+        q, found, n = collections.deque([(init, s, r0)]), {}, 0
+        for label, stand, gk, gp in goals:  # what you can already walk to needs no pushing: no route for it
+            if any(t in r0 for t in stand | ({gp} if gk == 'exit' else set())): found[gp] = None
+        while q and n < cap:
+            state, pos, reg = q.popleft(); n += 1
+            k = (state, canon(reg))
+            for label, stand, gk, gp in goals:
+                if gp in found or gp == s: continue
+                hit = [t for t in stand | ({gp} if gk == 'exit' else set()) if t in reg]
+                if hit: found[gp] = (k, label, gk, hit[0])
+            if len(found) == len(goals): break
+            bl, opened = state
+            for b in bl:
+                for d, (dx, dy) in DIRS.items():
+                    stand = (b[0] - dx, b[1] - dy); dest = (b[0] + dx, b[1] + dy)
+                    if stand not in reg or not f.inside(*dest): continue
+                    hole = f.kind(*dest) == 'hole' and f.world.game == 'frlg'
+                    if not hole and (not floor_ok(*dest, opened) or dest in bl or dest in f.warps or f.kind(*dest) == 'hole' or not can(b, dest)): continue
+                    if hole and (dest in bl or not can(b, dest)): continue
+                    nb = (bl - {b}) | (set() if hole else {dest})
+                    nop = opened | frozenset(sw.get(dest, ())) if dest in sw and not hole else opened
+                    ns = (frozenset(nb), frozenset(nop))
+                    nreg = region(ns, b)  # you end up where the boulder was
+                    k2 = (ns, canon(nreg))
+                    if k2 in parent: continue
+                    parent[k2] = (k, (b, d, stand, dest, hole))
+                    q.append((ns, b, nreg))
+        for gp, got in found.items():
+            if got is None: continue
+            k, label, gk, end = got
+            steps = []
+            while parent[k]:
+                k, push = parent[k][0], parent[k][1]
+                steps.append(push)
+            steps.reverse()
+            if not steps: continue
+            if any(o['to'] == list(gp) for o in out): continue
+            out.append({'kind': 'boulder', 'from': list(s), 'to': list(gp), 'goal': gk, 'name': label if gk != 'exit' else None,
+                        'pushes': [{'boulder': list(b), 'dir': d, 'by': list(st), 'to': list(de), 'hole': h,
+                                   **({'opens': [list(t) for t in sw[de]]} if de in sw and not h else {})} for b, d, st, de, h in steps],
+                        'path': [list(s), list(end)], 'steps': push_text(steps),
+                        **({'shut': sorted(list(t) for t in barrier)} if barrier else {}),
+                        'elev': ''.join('%x' % (f.cells[i][1] & 15) for i in range(f.w * f.h))})
+    return out[:6]
+
+def push_text(steps):
+    """Merge pushes of one boulder in one direction: 'Boulder at x,y: push it right 3 tiles'."""
+    out, i = [], 0
+    while i < len(steps):
+        b, d, st, de, h = steps[i]
+        j, n = i, 1
+        while j + 1 < len(steps) and steps[j + 1][1] == d and steps[j + 1][0] == steps[j][3] and not steps[j][4]: j += 1; n += 1
+        last = steps[j]
+        out.append(f"Stand at {st[0]},{st[1]} and push the boulder at {b[0]},{b[1]} {WORD[d]} {n} tile{'s' if n != 1 else ''}" + (' into the hole' if last[4] else ''))
+        i = j + 1
+    return out
+
+# ---------- warp pads ----------
+def pad_puzzles(world, name, f, starts, goals):
+    """Rooms joined by warp pads on the same map: stepping onto a pad puts you on its partner (src/field_control_avatar.c
+    runs the warp event at that tile; the pairs are the map's warp_events). The walk that reaches a goal you can't walk
+    to, as tiles with the jump marked (`jumps`: indexes into `path` of each pad stepped on, the next tile being where
+    you land)."""
+    if not f.pads: return []
+    out = []
+    for s in starts[:6]:
+        prev, q = {s: None}, collections.deque([s])  # prev[tile] = (from tile, stepped onto pad?)
+        while q:
+            p = q.popleft()
+            for dx, dy in DIRS.values():
+                n = (p[0] + dx, p[1] + dy)
+                if not f.open(*n) or f.kind(*n) in ('thin', 'crackedice', 'ice', 'spin') or (n in f.allwarps and n not in f.pads):
+                    continue
+                land = f.pads.get(n)
+                dest = land if land else n
+                if dest in prev or (land and not f.open(*land) and land not in f.allwarps): continue
+                prev[dest] = (p, n if land else None); q.append(dest)
+        plain = walk_bfs(f, s)
+        for label, stand, gk, pos in goals:
+            if pos == s or any(o['to'] == list(pos) for o in out): continue
+            hit = [t for t in stand | ({pos} if gk == 'exit' else set()) if t in prev]
+            if not hit or any(t in plain for t in hit): continue  # reachable on foot: no puzzle
+            end = min(hit, key=lambda t: len(trace({k: (v[0] if v else None) for k, v in prev.items()}, t)))
+            seq, t = [], end
+            while prev[t]:
+                p0, pad = prev[t]; seq.append((p0, pad, t)); t = p0
+            seq.reverse()
+            path, jumps = [list(s)], []
+            for p0, pad, t in seq:
+                if pad:  # walk onto the pad, then appear at its partner
+                    path.append(list(pad)); jumps.append(len(path) - 1); path.append(list(t))
+                else: path.append(list(t))
+            steps, run = [], [path[0]]
+            for k in range(1, len(path)):
+                if k - 1 in jumps:
+                    if len(run) > 1: steps.append('Walk ' + ', '.join(w.lower() for w in walk_runs(run)))
+                    steps.append(f"Step on the warp pad at {path[k - 1][0]},{path[k - 1][1]}: you appear at {path[k][0]},{path[k][1]}")
+                    run = [path[k]]
+                elif k - 1 in [j + 1 for j in jumps]: run = [path[k - 1], path[k]]
+                else: run.append(path[k])
+            if len(run) > 1: steps.append('Walk ' + ', '.join(w.lower() for w in walk_runs(run)))
+            out.append({'kind': 'warp', 'from': list(s), 'to': list(pos), 'goal': gk, 'name': label if gk != 'exit' else None,
+                        'path': path, 'jumps': jumps, 'steps': steps})
+    return out[:12]

@@ -23,11 +23,72 @@ const ARROW = { '→': 'R', '←': 'L', '↑': 'U', '↓': 'D' };
         kinds[p.kind] = (kinds[p.kind] || 0) + 1; found.push([lid, m, i]);
         const T = (x, y) => (x < 0 || y < 0 || x >= m.w || y >= m.h) ? '#' : m.tiles[y * m.w + x];
         const door = (x, y) => (p.warps || []).some(([a, b]) => a === x && b === y);  // warps that fire as soon as you stand on them
-        const person = (x, y) => (m.objects || []).some(o => o[0] === x && o[1] === y && o[2] !== 'person') || m.items.some(i => i.x === x && i.y === y);
-        const open = (x, y) => !'#wflo'.includes(T(x, y)) && !person(x, y) && T(x, y) !== 'x';
+        // what stands in the way (people who walk about don't count): objects, trainers, gift givers, item balls
+        const person = (x, y, boulders) => (m.objects || []).some(o => o[0] === x && o[1] === y && o[2] !== 'wander' && !(boulders && o[2] === 'strength'))
+          || m.items.some(i => !i.hidden && i.x === x && i.y === y) || (m.trainers || []).some(t => t.x === x && t.y === y) || (m.gifts || []).some(g => g.x === x && g.y === y && !g.w && !/^On the ground/.test(g.from || ''));
+        const open = (x, y, b) => !'#wflo'.includes(T(x, y)) && !person(x, y, b) && T(x, y) !== 'x';
         if (!p.steps.length) fail(`${tag}: no written steps`);
         const P = p.path;
         if (P[0][0] !== p.from[0] || P[0][1] !== p.from[1]) fail(`${tag}: route doesn't start at the way in`);
+        if (p.kind === 'warp') {
+          // each jump: you stand on a warp tile and the next point is another warp tile; every other step is one open tile
+          const J = new Set(p.jumps || []), isDoor = (q) => m.doors.some(([a, b]) => a === q[0] && b === q[1]);
+          if (!J.size) fail(`${tag}: no jumps`);
+          for (let k = 1; k < P.length; k++) {
+            const a = P[k - 1], b = P[k];
+            if (J.has(k - 1)) { if (!isDoor(a) || !isDoor(b)) fail(`${tag}: jump ${k} isn't between two warp tiles`); continue; }
+            if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) !== 1) fail(`${tag}: step ${k} isn't one tile`);
+            if ('#wflo'.includes(T(b[0], b[1]))) fail(`${tag}: step ${k} is on ${T(b[0], b[1])}`);
+            if (isDoor(b) && !J.has(k) && k < P.length - 1 && !(p.warps || []).every(([x, y]) => x !== b[0] || y !== b[1])) fail(`${tag}: step ${k} walks onto a warp pad at ${b} without using it`);
+          }
+          const e = P[P.length - 1];
+          if (p.goal === 'exit' ? (e[0] !== p.to[0] || e[1] !== p.to[1]) : Math.abs(e[0] - p.to[0]) + Math.abs(e[1] - p.to[1]) !== 1) fail(`${tag}: doesn't finish at the goal`);
+          if (!p.steps.length) fail(`${tag}: no written steps`);
+          return;
+        }
+        if (p.kind === 'boulder') {
+          // replay the pushes on the drawn tiles: you must be able to walk to the pushing square, the boulder is there,
+          // and the square beyond is free
+          let rocks = new Set((m.objects || []).filter(o => o[2] === 'strength').map(o => o.slice(0, 2).join(',')));
+          const shut = new Set((p.shut || []).map(t => t.join(',')));  // barrier tiles a floor switch opens
+          const el = (x, y) => parseInt(p.elev[y * m.w + x], 16);  // steps between different heights are blocked (0 and 15 go with anything)
+          const level = (x, y, nx, ny) => { const a = el(x, y), b = el(nx, ny); return a === 0 || a === 15 || b === 0 || b === 15 || a === b; };
+          const walk = (from) => {
+            const seen = new Set([from.join(',')]), st = [from];
+            while (st.length) {
+              const [x, y] = st.pop();
+              for (const [dx, dy] of Object.values(DIR)) {
+                const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+                if (seen.has(k) || rocks.has(k) || shut.has(k) || !level(x, y, nx, ny) || !open(nx, ny, true) || door(nx, ny)) continue;
+                seen.add(k); st.push([nx, ny]);
+              }
+            }
+            return seen;
+          };
+          let at = p.from;
+          if (!p.pushes.length) fail(`${tag}: no pushes`);
+          {  // the goal must not be reachable with no pushes at all
+            const r0 = walk(at), g0 = p.to.join(','), nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => (p.to[0] + a) + ',' + (p.to[1] + b));
+            if (p.goal === 'exit' ? r0.has(g0) : nb.some(k => r0.has(k))) fail(`${tag}: ${p.to} can be reached without pushing anything`);
+          }
+          p.pushes.forEach((u, j) => {
+            const reg = walk(at), bk = u.boulder.join(',');
+            if (!rocks.has(bk)) { fail(`${tag}: push ${j + 1}: no boulder at ${bk}`); return; }
+            if (!reg.has(u.by.join(','))) fail(`${tag}: push ${j + 1}: can't walk to ${u.by}`);
+            const [dx, dy] = DIR[u.dir];
+            if (u.by[0] + dx !== u.boulder[0] || u.by[1] + dy !== u.boulder[1] || u.boulder[0] + dx !== u.to[0] || u.boulder[1] + dy !== u.to[1]) fail(`${tag}: push ${j + 1}: not a one-square push in line`);
+            const hole = T(u.to[0], u.to[1]) === 'o';
+            if (!hole && (!open(u.to[0], u.to[1], true) || rocks.has(u.to.join(',')) || door(u.to[0], u.to[1]))) fail(`${tag}: push ${j + 1}: the boulder can't move to ${u.to}`);
+            rocks.delete(bk); if (!hole) rocks.add(u.to.join(','));
+            for (const t of u.opens || []) shut.delete(t.join(','));  // a boulder on the floor switch opens its barrier
+            at = u.boulder;  // you step into the boulder's square
+          });
+          const reg = walk(at), gp = p.to.join(',');
+          const stand = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => (p.to[0] + a) + ',' + (p.to[1] + b));
+          if (!(p.goal === 'exit' ? reg.has(gp) || door(p.to[0], p.to[1]) && stand.some(k => reg.has(k)) : stand.some(k => reg.has(k)))) fail(`${tag}: after the pushes ${p.to} still can't be reached`);
+          if (!p.steps.length) fail(`${tag}: no written steps`);
+          return;
+        }
         if (p.kind === 'ice' || p.kind === 'spin') {
           // slide from each stop pressing the leg's direction, with the rules rebuilt from the tiles
           const S = p.stops, D = p.dirs;

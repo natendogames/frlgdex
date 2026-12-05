@@ -24,6 +24,7 @@ def _classes(world):
     names = {v: k for k, v in world.mb.items()}
     def cls(coll, beh):
         n = names.get(beh, '')
+        if n == 'MB_TRICK_HOUSE_PUZZLE_8_FLOOR': return 'i'
         if n == 'MB_THIN_ICE': return 't'
         if n == 'MB_CRACKED_ICE': return 'x'
         if n == 'MB_CRACKED_FLOOR': return 'k'
@@ -419,7 +420,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             if not isinstance(ev.get('x'), int) or (ev['x'], ev['y']) in spots: continue
             kind = obst.get(ev.get('graphics_id'))
             if kind in ('cut', 'rock-smash', 'strength'): objs.append([ev['x'], ev['y'], kind])
-            elif ev.get('trainer_type', 'TRAINER_TYPE_NONE') in ('TRAINER_TYPE_NONE', '0'): objs.append([ev['x'], ev['y'], 'person'])
+            elif ev.get('trainer_type', 'TRAINER_TYPE_NONE') in ('TRAINER_TYPE_NONE', '0'): objs.append([ev['x'], ev['y'], 'wander' if puzzles.wanders(ev) else 'person'])
         # number things in the order you'd come across them walking through on a first visit (see place_walk); things you can only reach later (Cut, Surf, a later story point) come after, and the app lists
         # them in their own "come back later" group. The numbering runs across all the maps of a place (a house's
         # things come where you'd step in through its door), so it is done below, once every map is drawn.
