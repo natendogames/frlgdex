@@ -866,14 +866,20 @@ for name in sorted(maps):
         done.add(mm.group(1))
         sp, lvl = mon('SPECIES_' + mm.group(1)), mm.group(2)
         ball = any(o.get('graphics_id', '').endswith('_BALL') for o in objs if (o['x'], o['y']) in {p[:2] for p in spots})
+        if mm.group(1) == 'MAROWAK': spots = spots[:1]  # (two trigger tiles start the same battle: one marker)
         for x, y, *rest in spots:
             sprite_here = any((o['x'], o['y']) == (x, y) and looks(o) for o in objs)
             spot = {'x': x, 'y': y, 'k': 'mon', 'name': f"{sp['name']} (Lv {lvl})", 'dex': sp['dex'],
                     'note': ('Looks like an item ball: it attacks when you check it. ' if ball else
                              'Asleep and blocking the way: wake it with the Poké Flute. ' if mm.group(1) == 'SNORLAX' else
                              'One-off battle. ' if sprite_here else 'The battle starts when you step on this tile. ') + 'Save first.'}
+            # what the battle needs first, even where that is already in hand by the time you get here
+            if mm.group(1) == 'SNORLAX': spot['need'] = 'the Poké Flute (Mr. Fuji gives it in Lavender Town after Pokémon Tower)'
+            if mm.group(1) == 'MAROWAK':
+                spot.update({'name': f"Ghost Marowak (Lv {lvl})", 'need': 'the Silph Scope (from the Rocket Hideout) to see it',
+                             'note': "The Ghost: you can't see it, fight it or catch it until you have the Silph Scope, and even then it can't be caught. Needed to reach the top of the Tower."})
             tmp = {}
-            if mark_later(loc, tmp, time_thing(loc, name, [(x, y, *rest)])): spot.update({'later': True, 'need': tmp['need']})
+            if mark_later(loc, tmp, time_thing(loc, name, [(x, y, *rest)])): spot.update({'later': True, 'need': spot.get('need') or tmp['need']})
             special_pos.setdefault(name, []).append(spot)
 print('special spots:', sum(len(v) for v in special_pos.values()), 'one-off battles')
 # Drawn maps with every item's spot (data/itemmaps) for the app's "Show on map" button; marks those items map: true
