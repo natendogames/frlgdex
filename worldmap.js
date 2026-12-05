@@ -33,7 +33,7 @@ function worldHit(reg, x, y, r = 3) {
   for (const p of reg.pins || []) { const d = (p.x + .5 - x) ** 2 + (p.y + .5 - y) ** 2; if (d <= bd) { bd = d; best = p; } }
   if (best) return { loc: best.loc, pin: best };
   const m = reg.maps.find(m => x >= m.x && y >= m.y && x < m.x + m.w && y < m.y + m.h);
-  return m ? { loc: m.loc, map: m.map } : null;
+  return m ? { loc: m.loc, map: m.open } : null;
 }
 // the card under the map for the place you tapped
 function worldPanel(hit) {
@@ -92,7 +92,7 @@ function worldDraw(cv, reg) {
   const here = state.index[currentStage()].id;
   const vs = (state.worldView ||= {});
   let v = vs[reg.name];
-  const size = () => { const W = wrap.clientWidth, H = Math.round(Math.min(window.innerHeight * .68, Math.max(260, W * 1.1))); cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; return [W, H]; };
+  const size = () => { const W = wrap.clientWidth, H = Math.round(Math.min(window.innerHeight * .68, Math.max(240, W * reg.h / reg.w + 60))); cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; return [W, H]; };
   let [W, H] = size();
   const fitS = () => Math.min(W / reg.w, H / reg.h);
   const fit = () => { const s = fitS(); return { s, ox: (W - reg.w * s) / 2, oy: (H - reg.h * s) / 2 }; };
@@ -154,42 +154,55 @@ function worldDraw(cv, reg) {
   };
   const sel = () => state.worldSel && state.worldSel.region === reg.name ? state.worldSel : null;
   draw();
-  // drag, pinch, wheel and tap
-  const pts = new Map();
-  let moved = 0, pinch = null;
-  const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  // Drag, pinch, wheel and tap. A mouse drags with the pointer; on a touch screen one finger scrolls the page unless the
+  // map is zoomed in (then it moves the map), and two fingers pinch and move the map, so the page can always be scrolled.
+  const at = (e, t = e) => { const b = cv.getBoundingClientRect(); return [t.clientX - b.left, t.clientY - b.top]; };
   const zoomAt = (k, sx, sy) => { const s0 = v.s; v.s *= k; clamp(); const k2 = v.s / s0; v.ox = sx - (sx - v.ox) * k2; v.oy = sy - (sy - v.oy) * k2; clamp(); draw(); };
-  cv.onpointerdown = e => { cv.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, at(e)); moved = 0; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } };
-  cv.onpointermove = e => {
-    if (!pts.has(e.pointerId)) return;
-    const [x, y] = at(e), [px, py] = pts.get(e.pointerId);
-    pts.set(e.pointerId, [x, y]);
-    if (pts.size === 1) { moved += Math.abs(x - px) + Math.abs(y - py); v.ox += x - px; v.oy += y - py; clamp(); draw(); }
-    else if (pts.size === 2) {
-      moved += 99;
-      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-      pinch = d;
-    }
-  };
-  const up = e => {
-    if (!pts.has(e.pointerId)) return;
-    pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
-    if (e.type !== 'pointerup' || pts.size || moved > 8) return;
-    const [x, y] = at(e), hit = worldHit(reg, (x - v.ox) / v.s, (y - v.oy) / v.s, Math.max(1.5, 12 / v.s));
+  const tapAt = (x, y) => {
+    const hit = worldHit(reg, (x - v.ox) / v.s, (y - v.oy) / v.s, Math.max(1.5, 12 / v.s));
     state.worldSel = hit ? { region: reg.name, ...hit } : null;
     document.getElementById('worldSel').innerHTML = hit ? worldPanel(hit) : '';
     draw();
   };
-  cv.onpointerup = up; cv.onpointercancel = up;
+  let drag = null;
+  cv.onpointerdown = e => { if (e.pointerType === 'touch') return; cv.setPointerCapture?.(e.pointerId); drag = { x: e.clientX, y: e.clientY, moved: 0 }; };
+  cv.onpointermove = e => {
+    if (!drag || e.pointerType === 'touch') return;
+    drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y);
+    v.ox += e.clientX - drag.x; v.oy += e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; clamp(); draw();
+  };
+  cv.onpointerup = e => { if (!drag || e.pointerType === 'touch') return; const d = drag; drag = null; if (d.moved <= 8) tapAt(...at(e)); };
+  cv.onpointercancel = () => { drag = null; };
+  let tc = null;  // touch: {n fingers, last positions, moved, started}
+  const mid = ts => [(ts[0].clientX + ts[ts.length - 1].clientX) / 2, (ts[0].clientY + ts[ts.length - 1].clientY) / 2];
+  const dist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+  cv.ontouchstart = e => { tc = { m: mid(e.touches), d: e.touches.length > 1 ? dist(e.touches) : 0, moved: 0, n: e.touches.length, t: Date.now() }; };
+  cv.addEventListener('touchmove', e => {
+    if (!tc) return;
+    const m = mid(e.touches), zoomed = v.s > fitS() * 1.05;
+    if (e.touches.length > 1 || zoomed) {
+      e.preventDefault();
+      if (e.touches.length > 1 && tc.d) { const d = dist(e.touches), b = cv.getBoundingClientRect(); zoomAt(d / tc.d, m[0] - b.left, m[1] - b.top); tc.d = d; }
+      v.ox += m[0] - tc.m[0]; v.oy += m[1] - tc.m[1]; clamp(); draw();
+    }
+    tc.moved += Math.abs(m[0] - tc.m[0]) + Math.abs(m[1] - tc.m[1]); tc.m = m; if (e.touches.length > 1) tc.n = 2;
+  }, { passive: false });
+  cv.ontouchend = e => {
+    if (!tc) return;
+    const t = tc; if (!e.touches.length) tc = null; else { tc.m = mid(e.touches); tc.d = e.touches.length > 1 ? dist(e.touches) : 0; }
+    if (!e.touches.length && t.n === 1 && t.moved <= 8 && Date.now() - t.t < 600) { e.preventDefault(); tapAt(...at(e, e.changedTouches[0])); }
+  };
+  cv.ontouchcancel = () => { tc = null; };
   cv.onwheel = e => { e.preventDefault(); const [x, y] = at(e); zoomAt(Math.exp(-e.deltaY * .0015), x, y); };
   view.querySelectorAll('[data-wz]').forEach(b => b.onclick = () => {
     const k = b.dataset.wz;
     if (k === 'in' || k === 'out') zoomAt(k === 'in' ? 1.6 : 1 / 1.6, W / 2, H / 2);
     else { if (k === 'fit' || !centerOn(here, Math.max(v.s, fitS() * 2.5, 2))) Object.assign(v, fit()); draw(); }
   });
-  const onResize = () => { if (!cv.isConnected) return window.removeEventListener('resize', onResize); [W, H] = size(); clamp(); draw(); };
-  window.addEventListener('resize', onResize);
+  // one resize listener for the page, replaced on each draw (not piled up across renders)
+  if (state.worldResize) window.removeEventListener('resize', state.worldResize);
+  state.worldResize = () => { if (cv.isConnected) { [W, H] = size(); clamp(); draw(); } };
+  window.addEventListener('resize', state.worldResize);
 }
 Object.assign(PAGES, { world: renderWorld });
 TOOLS.push({ id: '#/world', title: 'World map', desc: 'Every route and town joined into one zoomable map, shaded by how much of each place you have done' });

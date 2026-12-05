@@ -106,7 +106,7 @@ class World:
     def grid(self, name):
         """(width, height, cells) where a cell is (collision, elevation, behaviour)."""
         if name in self.grids: return self.grids[name]
-        lay = self.layouts.get(self.layout_always(name) or self.maps[name]['layout'])
+        lay = self.layouts.get(self.layout_always(name)) or self.layouts.get(self.maps[name]['layout'])  # (a swapped-in layout the dump doesn't have: the map's own)
         if not lay: self.grids[name] = None; return None
         w, h = lay['width'], lay['height']
         raw = open(self.P(lay['blockdata_filepath']), 'rb').read()
