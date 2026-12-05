@@ -302,7 +302,7 @@ html.map-full,html.map-full body{overflow:hidden}
 html.map-full .totop{display:none}
 /* World map (worldmap.js) */
 .worldwrap{position:relative;margin:-4px -4px 0}
-canvas.worldmap{display:block;width:100%;touch-action:none;border-radius:8px;cursor:grab}
+canvas.worldmap{display:block;width:100%;border-radius:8px;cursor:grab}
 .worldzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .worldbtns{margin-top:10px}.worldbtns .btn{min-height:44px}
 .worldzoom .btn{min-width:44px;min-height:44px;font-size:16px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
