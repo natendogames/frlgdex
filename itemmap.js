@@ -385,7 +385,7 @@ function spotKey(m, loc, target, checks, opts) {
       : `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
 }
 // ---- puzzle solutions (scripts/puzzles.py): ice you slide on, thin ice, cracked floors, spin tiles
-const PZ_KIND = { warp: 'Warp pads', boulder: 'Boulders', ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor' };
+const PZ_KIND = { warp: 'Warp pads', boulder: 'Boulders', ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor', entry: 'Other way in' };
 const PZ_ARROW = { U: '↑', D: '↓', L: '←', R: '→' };
 // what a puzzle gets you to, in words: the item, or the place the nearest way out leads
 function spotPzGoal(m, p) {
@@ -460,6 +460,7 @@ function spotPuzzleCard(m, p) {
     spin: 'The arrows push you along until a stop square or a wall. Step on one and let it carry you: you stop at each numbered dot.',
     thin: 'Each thin ice square cracks when you step on it and breaks the second time: walk every square of a patch exactly once, never back over one. The stairs only appear once enough ice has been walked (the next patch up opens after each full patch).',
     boulder: 'Walk into a boulder to push it one square (Strength). Each numbered arrow shows where a boulder starts and where it ends up; do them in order. A boulder never moves into a wall, another boulder or a doorway, so push it only the way shown.',
+    entry: 'Part of this floor has no walkable way in from the stairs. Take the warp from the other floor named in the first step; the line is the walk from where it lands you.',
     cracked: 'Each cracked floor square breaks after you step on it, and only the Mach Bike at top speed (hold B) gets you across without dropping through. Never ride back over a square, and keep off the holes already in the floor.'
   }[p.kind] || '';
   return `<div class="card spotpuzzle"><div class="spothead"><b>${esc(spotPzTitle(m, p))}</b></div><p class="note">${esc(how)}</p>

@@ -17,7 +17,7 @@ code, not typed in:
 A route is a list of [x, y] tiles walked (for slides, also `stops`: which of them you stop on, and `dirs`: the way you
 press at each stop) plus short text steps.
 """
-import collections, sys
+import collections, re, sys
 
 DIRS = {'U': (0, -1), 'D': (0, 1), 'L': (-1, 0), 'R': (1, 0)}
 WORD = {'U': 'up', 'D': 'down', 'L': 'left', 'R': 'right'}
@@ -219,14 +219,14 @@ def thin_sections(f):
         out.append(comp)
     return out
 
-def solve(world, name, items, order_start=None, people=()):
-    out = solve_all(world, name, items, order_start, people)
+def solve(world, name, items, order_start=None, people=(), gifts=()):
+    out = solve_all(world, name, items, order_start, people, gifts)
     if out:
         f = Floor(world, name)
         for p in out: p['warps'] = sorted([list(w) for w in f.warps])  # the warp tiles that fire as soon as you step on them
     return out
 
-def solve_all(world, name, items, order_start=None, people=()):
+def solve_all(world, name, items, order_start=None, people=(), gifts=()):
     """The puzzles on one map: a list of {kind, title, from, to, path, steps, ...}. `items`: [{'x','y','name'}]."""
     g = world.grid(name)
     if not g: return []
@@ -235,11 +235,17 @@ def solve_all(world, name, items, order_start=None, people=()):
     if name.startswith('SkyPillar') and f'LAYOUT_SKY_PILLAR_{name[10:].upper()}_CLEAN' not in world.layouts: return []
     f = Floor(world, name)
     kinds = {f.kind(x, y) for y in range(f.h) for x in range(f.w)}
-    if not kinds & {'ice', 'spin', 'thin', 'cracked'} and not f.boulders and not f.pads: return []
-    out = []
     m = world.maps[name]
     warps = sorted(f.allwarps)
     starts = ([order_start] if order_start else []) + [w for w in warps if w != order_start]
+    if not kinds & {'ice', 'spin', 'thin', 'cracked'} and not f.boulders and not f.pads:
+        out = []
+        goals = []
+        for it in items + list(people) + list(gifts):  # (a person stands still: you stop beside them)
+            st = {(it['x'] + dx, it['y'] + dy) for dx, dy in DIRS.values()}
+            goals.append((it['name'], {t for t in st if f.inside(*t) and f.open(*t)}, 'item', (it['x'], it['y'])))
+        return entry_puzzles(world, name, f, starts, goals, out)
+    out = []
     goals = []  # (label, stand tiles, kind)
     for w in warps:
         if w not in f.pads: goals.append(('the way out at', {w}, 'exit', w))  # (a pad is a way across, not a way out)
@@ -283,7 +289,42 @@ def solve_all(world, name, items, order_start=None, people=()):
                 if any(o['from'] == list(pos) and o['to'] == list(s) for o in out) and gk == 'exit': continue  # same trip the other way
                 out.append({'kind': 'cracked', 'from': list(s), 'to': list(pos), 'goal': gk, 'name': label if gk != 'exit' else None,
                             'path': [list(t) for t in p], 'steps': ['Ride the Mach Bike and hold B the whole way (a slower step drops you through the floor)'] + walk_runs(p)})
+    out += entry_puzzles(world, name, f, starts, goals, out)
     return out[:8]
+
+def entry_puzzles(world, name, f, starts, goals, done):
+    """Parts of a floor you can only walk to from another way in: a warp on another map (Silph Co's 7F pad lands in 11F's
+    walled-off west half). The route starts at that warp's landing tile and says where the warp is."""
+    # Silph Co's Card Key doors are drawn shut here, which would make most of a floor look cut off; with them counted as open
+    # (checked floor by floor against the warp events) 11F's west half is the one part with no other way in
+    if name != 'SilphCo_11F' or len(starts) < 2 or f.boulders or f.pads: return []
+    # the way up from the floor below is the map's first warp: that is the part of the floor you walk into
+    evs = world.maps[name].get('warp_events') or []
+    first = next(((e['x'], e['y']) for e in evs[:1] if isinstance(e.get('x'), int)), starts[0])
+    main = walk_bfs(f, first)
+    out = []
+    for s in [t for t in starts if t != first]:
+        reg = walk_bfs(f, s)
+        if s in main: continue  # the same part of the floor
+        ev = next((e for e in world.maps[name].get('warp_events') or [] if (e.get('x'), e.get('y')) == s), None)
+        dest = str((ev or {}).get('dest_map', '')).replace('MAP_', '')
+        dm = next((v for v in world.maps.values() if v.get('id') == (ev or {}).get('dest_map')), None)
+        dn = next((k for k, v in world.maps.items() if v is dm), '')
+        dest = re.sub(r'(?<=[a-z])(?=[A-Z0-9])', ' ', dn.replace('_', ' ')).replace('Silph Co', 'Silph Co.')
+        pad = None
+        if dm:
+            wi = str((ev or {}).get('dest_warp_id', ''))
+            dw = dm.get('warp_events') or []
+            if wi.isdigit() and int(wi) < len(dw): pad = (dw[int(wi)]['x'], dw[int(wi)]['y'])
+        for label, stand, gk, pos in goals:
+            if gk == 'exit' or pos == s or pos in main or any(t in main for t in stand) or any(o['to'] == list(pos) for o in done + out): continue
+            hit = [t for t in stand if t in reg]
+            if not hit: continue
+            end = min(hit, key=lambda t: len(trace(reg, t)))
+            pth = trace(reg, end)
+            out.append({'kind': 'entry', 'from': list(s), 'to': list(pos), 'goal': gk, 'name': label, 'path': [list(t) for t in pth],
+                        'steps': [f"You can't walk here from the stairs: take the warp on {dest}{f' at {pad[0]},{pad[1]}' if pad else ''}, which lands you at {s[0]},{s[1]} on this floor"] + walk_runs(pth)})
+    return out
 
 def thin_ice(world, name, f, starts):
     """Sootopolis Gym: cover each patch of thin ice once, patch by patch, from where you come in towards the stairs."""
