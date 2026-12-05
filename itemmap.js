@@ -10,7 +10,63 @@ const SPOT_DEFS = `<defs>
   <pattern id="sp-fall" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-water)"/><path d="M2 0v8M6 0v8" stroke="var(--map-water-ink)" stroke-width="1"/></pattern>
   <pattern id="sp-sand" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-sand)"/><circle cx="2" cy="2" r=".6" fill="var(--map-sand-ink)"/><circle cx="6" cy="5" r=".6" fill="var(--map-sand-ink)"/></pattern>
   <pattern id="sp-wall" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-wall)"/><path d="M0 8L8 0" stroke="var(--map-wall-ink)" stroke-width=".6"/></pattern>
+  <pattern id="sp-later" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--map-later-tint)"/><path d="M0 0v6" stroke="var(--map-later)" stroke-width="1.6"/></pattern>
+  <marker id="sp-arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="var(--map-route)"/></marker>
 </defs>`;
+// Map options (kept on this device): "First visit only" hides the parts you can't reach yet and what's in them;
+// "Route line" draws the way through. Areas you can't reach yet are hatched and labelled with what they need.
+const spotOpt = (k, dflt) => { try { const v = localStorage.getItem('spot-' + k); return v === null ? dflt : v === '1'; } catch (e) { return dflt; } };
+const spotOpts = () => ({ first: spotOpt('first', false), route: spotOpt('route', true) });
+function spotOptsHtml(o) {
+  const box = (k, on, label, hint) => `<label class="spotopt"><input type="checkbox" data-spotopt="${k}"${on ? ' checked' : ''}> <b>${label}</b> <span class="note">${hint}</span></label>`;
+  return `<div class="card spotopts">${box('first', o.first, 'First visit only', 'hide the hatched areas you can only reach later, and what\'s in them')}${box('route', o.route, 'Route line', 'the way through, with a branch off to each thing')}</div>`;
+}
+// the parts of a map you can't reach on a first visit: hatched, with a label saying what they need (or fogged over
+// with First visit only on)
+const SPOT_ZC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function spotZones(m, first) {
+  const z = m.zones;
+  if (!z) return { under: '', over: '' };
+  const T = 8;
+  let under = '', over = '';
+  for (let y = 0; y < m.h; y++) {
+    let x = 0;
+    while (x < m.w) {
+      const c = z.t[y * m.w + x];
+      let e = x + 1;
+      while (e < m.w && z.t[y * m.w + e] === c) e++;
+      if (c !== '.') {
+        const n = z.n[SPOT_ZC.indexOf(c)];
+        under += `<rect class="spotzone" x="${x * T}" y="${y * T}" width="${(e - x) * T}" height="${T}" fill="${first ? 'var(--map-fog)' : 'url(#sp-later)'}"><title>Come back later: ${esc(n ? n[1] : '')}</title></rect>`;
+      }
+      x = e;
+    }
+  }
+  if (!first) for (const [x, y, i] of z.l) {
+    const n = z.n[i], text = n[0], wd = 8 + text.length * 4.3, W = m.w * T, H = m.h * T;
+    const cx = Math.min(Math.max(x * T + 4, wd / 2 + 1), W - wd / 2 - 1), cy = Math.min(Math.max(y * T + 4, 6), H - 6);
+    over += `<g class="spotzonelbl"><title>Come back later: ${esc(n[1])}</title><rect x="${cx - wd / 2}" y="${cy - 5}" width="${wd}" height="10" rx="5" fill="var(--map-badge)" stroke="var(--map-later)" stroke-width="1" stroke-dasharray="2 1.5"/><text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7" font-weight="700" fill="var(--map-later)">${esc(text)}</text></g>`;
+  }
+  return { under, over };
+}
+// the way through on a first visit: a dotted line from the way in to the way on, and a thinner one off to each thing
+function spotRoute(m) {
+  const T = 8, pts = p => p.map(([x, y]) => `${x * T + 4},${y * T + 4}`).join(' ');
+  let r = '';
+  for (const part of m.route || []) {
+    for (const sp of part.spurs) r += `<polyline class="spotspur" points="${pts(sp)}" fill="none" stroke="var(--map-route)" stroke-width="1.4" stroke-dasharray="1.5 2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`;
+    const [x0, y0] = part.main[0];
+    if (part.main.length > 1) r += `<polyline class="spotroute" points="${pts(part.main)}" fill="none" stroke="var(--map-route)" stroke-width="2.4" stroke-dasharray="2.5 3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sp-arrow)"/>`;
+    r += `<circle class="spotstart" cx="${x0 * T + 4}" cy="${y0 * T + 4}" r="3" fill="var(--map-route)"><title>Start here on your first visit</title></circle>`;
+  }
+  return r;
+}
+// what the hatched areas need, in full, under the map
+function spotZoneList(m, first) {
+  const z = m.zones;
+  if (!z || !z.n.length) return '';
+  return `<div class="spotzones"><b>${first ? 'Hidden for now' : 'Hatched: come back later'}</b>${z.n.map(([a, b]) => `<div class="note"><span class="zonetag">${esc(a)}</span> ${esc(b)}</div>`).join('')}</div>`;
+}
 const spotCache = {};
 const spotData = id => spotCache[id] ||= getJSON(`data/itemmaps/${id}.json`).catch(e => { delete spotCache[id]; throw e; });
 // the button on an item row or trainer card (a trainer's target is "trainer:<id>")
@@ -62,8 +118,10 @@ function spotExitList(m) {
     .map(e => { const h = spotExitHref(e, m.map); return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(spotExitName(e))}</a>` : `<span class="tag exitlink">${esc(spotExitName(e))}</span>`; });
   return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>`;
 }
-function spotSvg(m, loc, target, checks) {
-  const T = 8, W = m.w * T, H = m.h * T, locId = loc.id;
+function spotSvg(m, loc, target, checks, opts) {
+  const T = 8, W = m.w * T, H = m.h * T, locId = loc.id, o = opts || spotOpts(), Z = spotZones(m, o.first);
+  // with First visit only on, come-back-later things are left off (unless it's the one you opened)
+  const hide = t => o.first && t.later && t.id !== target && 'trainer:' + t.id !== target && 'gift:' + t.id !== target;
   let r = '';
   // one rectangle per run of the same tile along a row
   for (let y = 0; y < m.h; y++) {
@@ -77,6 +135,8 @@ function spotSvg(m, loc, target, checks) {
       x = e;
     }
   }
+  r += Z.under;
+  if (o.route) r += spotRoute(m);
   for (const [x, y] of m.doors) r += `<rect x="${x * T + 1}" y="${y * T + 1}" width="6" height="6" rx="1" fill="var(--map-door)"/>`;
   for (const [x, y] of m.signs) r += `<rect x="${x * T + 2}" y="${y * T + 2}" width="4" height="4" fill="var(--map-sign)"/>`;
   for (const [x, y, k] of m.objects) {
@@ -89,6 +149,7 @@ function spotSvg(m, loc, target, checks) {
   const L = spotLabels(m);
   let badges = '';
   for (const tr of L.trainers) {
+    if (hide(tr)) continue;
     const id = 'trainer:' + tr.id, t = trainers.find(x => x.id === tr.id);
     const done = t && checks[tk(locId, t)], cx = tr.x * T + 4, cy = tr.y * T + 4;
     r += `<a href="${spotHref(locId, id)}" data-sheet="${esc(id)}"><title>${esc(tr.name)}${done ? ' (beaten)' : ''}</title><rect x="${tr.x * T - 4}" y="${tr.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, done ? 'var(--map-done)' : 'var(--map-trainer)', true)}</a>`;
@@ -96,7 +157,7 @@ function spotSvg(m, loc, target, checks) {
   }
   for (const it of L.items) {
     const cx = it.x * T + 4, cy = it.y * T + 4, done = checks[`${locId}:item:${it.id}`];
-    if (done && it.id !== target) continue;  // found items disappear (unless it's the one you opened)
+    if (done && it.id !== target || hide(it)) continue;  // found items disappear (unless it's the one you opened)
     const col = 'var(--map-item)';
     r += `<a href="${spotHref(locId, it.id)}"><title>${esc(it.name)}${it.hidden ? ' (hidden)' : ''}${done ? ' (found)' : ''}</title><rect x="${it.x * T - 4}" y="${it.y * T - 4}" width="16" height="16" fill="transparent"/>` + (it.hidden
       ? `<rect x="${cx - 3}" y="${cy - 3}" width="6" height="6" transform="rotate(45 ${cx} ${cy})" fill="none" stroke="${col}" stroke-width="1.8"/>`
@@ -105,13 +166,14 @@ function spotSvg(m, loc, target, checks) {
   }
   // people who give you something: one marker each, gone once you have everything they give
   const givers = {};
-  for (const g of L.gifts) (givers[g.x + ',' + g.y] ||= []).push(g);
+  for (const g of L.gifts) if (!hide(g)) (givers[g.x + ',' + g.y] ||= []).push(g);
   for (const gs of Object.values(givers)) {
     const g = gs[0], cx = g.x * T + 4, cy = g.y * T + 4, id = 'gift:' + g.id;
     if (gs.every(x => checks[`${locId}:gift:${x.id}`]) && !gs.some(x => 'gift:' + x.id === target)) continue;
     r += `<a href="${spotHref(locId, id)}"><title>${esc(gs.map(x => x.name).join(', '))}${g.from ? ` (from ${esc(g.from)})` : ''}</title><rect x="${g.x * T - 4}" y="${g.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, 'var(--map-gift)', true)}${spotBall(cx + 4, cy + 3, 'var(--map-item)')}</a>`;
     if (g.label) badges += `<a href="${spotHref(locId, id)}">${spotBadge(cx, cy, W, g.label, 'var(--map-ink)', g.later)}</a>`;
   }
+  badges = Z.over + badges;
   for (const e of m.exits || []) badges += spotExitLabel(e, W, H, m.map);
   // came here through a door or edge: circle the way back
   const back = target?.startsWith('map:') && target.split('~')[1];
@@ -125,10 +187,11 @@ function spotSvg(m, loc, target, checks) {
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
   const minW = Math.min(m.w * 7, 2000);
   return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" viewBox="0 0 ${W} ${H}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
-    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotKey(m, loc, target, checks)}`;
+    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotZoneList(m, o.first)}${spotKey(m, loc, target, checks, o)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
-function spotKey(m, loc, target, checks) {
+function spotKey(m, loc, target, checks, opts) {
+  const first = opts?.first;
   const L = spotLabels(m), locId = loc.id, tk = typeof trainerKey === 'function' ? trainerKey : (l, t) => `${l}:trainer:${t.id}`;
   const rows = [], laterRows = [];
   // items and gifts together, in number order
@@ -153,7 +216,8 @@ function spotKey(m, loc, target, checks) {
   }
   const n = rows.length + laterRows.length;
   return n ? `<details class="spotkey"${target ? '' : ' open'}><summary>Key: ${n} on this map</summary>${rows.join('') || '<p class="note">Nothing left here on your first visit.</p>'}${laterRows.length
-    ? `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
+    ? first ? `<p class="note spotlater">${laterRows.length} more to come back for later: switch off First visit only to see them.</p>`
+      : `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
 }
 const spotFind = (m, target) => !target || target.startsWith('map:') ? null : target.startsWith('trainer:') ? (m.trainers || []).find(t => 'trainer:' + t.id === target)
   : target.startsWith('gift:') ? (m.gifts || []).find(g => 'gift:' + g.id === target) : m.items.find(i => i.id === target);
@@ -171,7 +235,8 @@ const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var
     <span><i class="dot" style="background:var(--map-gift)"></i>Gives you something</span><span><i class="dot" style="background:var(--map-trainer)"></i>Trainer</span><span><i class="dot" style="background:var(--map-done)"></i>Beaten trainer</span><span><i class="dot" style="background:var(--map-person)"></i>Other person</span>
     <span><i style="background:var(--map-grass)"></i>Tall grass</span><span><i style="background:var(--map-water)"></i>Water</span><span><i style="background:var(--map-wall)"></i>Wall, tree or rock</span>
     <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (jump down)</span>
-    <span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span></div>`;
+    <span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span>
+    <span><i class="hatch"></i>Come back later (the label says what it needs)</span><span><i class="route"></i>The way through on a first visit</span></div>`;
 async function renderSpot(locId, target) {
   const loc = state.locations[locId];
   if (!loc) return renderHome();
@@ -216,7 +281,9 @@ async function renderSpot(locId, target) {
     const ng = d.maps.reduce((a, m) => a + (m.gifts || []).filter(g => !s.checks[`${locId}:gift:${g.id}`]).length, 0);
     html += `<div class="card"><p class="note">${ni} item${ni === 1 ? '' : 's'} left to find, ${ng ? `${ng} gift${ng === 1 ? '' : 's'} to collect, ` : ''}and ${nt} trainer${nt === 1 ? '' : 's'} here. Numbers are things to collect and letters are trainers, in the order the ${esc(loc.name)} page lists them. Things you tick off disappear from the map. Tap any marker for details, or a label at a door or edge to go where it leads.</p></div>`;
   }
-  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks)}</div>`;
+  const opts = spotOpts();
+  if (maps.some(m => m.zones || m.route)) html += spotOptsHtml(opts);
+  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
   html += after + SPOT_LEGEND + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
   // a big map scrolls inside its box: centre the selected marker there, and keep the page itself at the top
@@ -297,6 +364,11 @@ Object.assign(PAGES, { spot: renderSpot });
 // ticking something off on a map page redraws it, so a found item disappears and a beaten trainer turns grey
 view.addEventListener('change', e => {
   if (e.target.dataset?.key && location.hash.startsWith('#/spot/')) setTimeout(() => route(true), 0);
+  const k = e.target.dataset?.spotopt;
+  if (k && location.hash.startsWith('#/spot/')) {
+    try { localStorage.setItem('spot-' + k, e.target.checked ? '1' : '0'); } catch (err) { /* private mode: just this time */ }
+    setTimeout(() => route(true), 0);
+  }
 });
 
 // Zoom and full screen. On a phone: pinch to zoom in on the spot under your fingers, drag with one finger to move around.
