@@ -385,7 +385,7 @@ function spotKey(m, loc, target, checks, opts) {
       : `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
 }
 // ---- puzzle solutions (scripts/puzzles.py): ice you slide on, thin ice, cracked floors, spin tiles
-const PZ_KIND = { ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor' };
+const PZ_KIND = { boulder: 'Boulders', ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor' };
 const PZ_ARROW = { U: '↑', D: '↓', L: '←', R: '→' };
 // what a puzzle gets you to, in words: the item, or the place the nearest way out leads
 function spotPzGoal(m, p) {
@@ -410,6 +410,20 @@ function spotPuzzleList(m, locId, target) {
 // the route as a line with an arrowhead on each leg; numbered dots where a slide stops
 function spotPuzzleRoute(p, T) {
   const c = q => [q[0] * T + 4, q[1] * T + 4];
+  if (p.pushes) {  // boulders: an arrow from where each one is to where it ends up, numbered in the order you push them
+    let r = '';
+    let grp = 0;
+    p.pushes.forEach((u, i) => {
+      const prev = p.pushes[i - 1], more = prev && prev.dir === u.dir && prev.to[0] === u.boulder[0] && prev.to[1] === u.boulder[1] && !prev.hole;  // one boulder, same way: one step in the list
+      if (!more) grp++;
+      const a = c(u.boulder), b = c(u.to), dx = Math.sign(b[0] - a[0]), dy = Math.sign(b[1] - a[1]);
+      r += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--map-puzzle)" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M${b[0]} ${b[1]}l${-dy * 2.8 - dx * 3.8} ${dx * 2.8 - dy * 3.8}M${b[0]} ${b[1]}l${dy * 2.8 - dx * 3.8} ${-dx * 2.8 - dy * 3.8}" stroke="var(--map-puzzle)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        ${more ? '' : `<circle cx="${a[0]}" cy="${a[1]}" r="3.6" fill="var(--map-puzzle)" stroke="#fff" stroke-width=".8"/><text x="${a[0]}" y="${a[1] + 2.2}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#fff">${grp}</text>`}`;
+    });
+    const s0 = c(p.from);
+    return r + `<circle cx="${s0[0]}" cy="${s0[1]}" r="4.2" fill="var(--map-puzzle)" stroke="#fff" stroke-width="1"/><text x="${s0[0]}" y="${s0[1] + 2.4}" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">S</text>`;
+  }
   const pts = p.path.map(c), slide = !!p.stops, stops = slide ? [0, ...p.marks] : pts.map((_, i) => i).filter(i => i === 0 || i === pts.length - 1);
   let r = `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="var(--map-puzzle)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
   const arrow = (a, q) => {
@@ -433,6 +447,7 @@ function spotPuzzleCard(m, p) {
     ice: 'Ice keeps you sliding the way you stepped until something stops you. Press one direction and let go: you stop at each numbered dot.',
     spin: 'The arrows push you along until a stop square or a wall. Step on one and let it carry you: you stop at each numbered dot.',
     thin: 'Each thin ice square cracks when you step on it and breaks the second time: walk every square of a patch exactly once, never back over one. The stairs only appear once enough ice has been walked (the next patch up opens after each full patch).',
+    boulder: 'Walk into a boulder to push it one square (Strength). Each numbered arrow shows where a boulder starts and where it ends up; do them in order. A boulder never moves into a wall, another boulder or a doorway, so push it only the way shown.',
     cracked: 'Each cracked floor square breaks after you step on it, and only the Mach Bike at top speed (hold B) gets you across without dropping through. Never ride back over a square, and keep off the holes already in the floor.'
   }[p.kind] || '';
   return `<div class="card spotpuzzle"><div class="spothead"><b>${esc(spotPzTitle(m, p))}</b></div><p class="note">${esc(how)}</p>

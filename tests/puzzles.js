@@ -23,11 +23,46 @@ const ARROW = { '→': 'R', '←': 'L', '↑': 'U', '↓': 'D' };
         kinds[p.kind] = (kinds[p.kind] || 0) + 1; found.push([lid, m, i]);
         const T = (x, y) => (x < 0 || y < 0 || x >= m.w || y >= m.h) ? '#' : m.tiles[y * m.w + x];
         const door = (x, y) => (p.warps || []).some(([a, b]) => a === x && b === y);  // warps that fire as soon as you stand on them
-        const person = (x, y) => (m.objects || []).some(o => o[0] === x && o[1] === y && o[2] !== 'person') || m.items.some(i => i.x === x && i.y === y);
-        const open = (x, y) => !'#wflo'.includes(T(x, y)) && !person(x, y) && T(x, y) !== 'x';
+        const person = (x, y, boulders) => (m.objects || []).some(o => o[0] === x && o[1] === y && o[2] !== 'person' && !(boulders && o[2] === 'strength')) || m.items.some(i => !i.hidden && i.x === x && i.y === y);
+        const open = (x, y, b) => !'#wflo'.includes(T(x, y)) && !person(x, y, b) && T(x, y) !== 'x';
         if (!p.steps.length) fail(`${tag}: no written steps`);
         const P = p.path;
         if (P[0][0] !== p.from[0] || P[0][1] !== p.from[1]) fail(`${tag}: route doesn't start at the way in`);
+        if (p.kind === 'boulder') {
+          // replay the pushes on the drawn tiles: you must be able to walk to the pushing square, the boulder is there,
+          // and the square beyond is free
+          let rocks = new Set((m.objects || []).filter(o => o[2] === 'strength').map(o => o.slice(0, 2).join(',')));
+          const walk = (from) => {
+            const seen = new Set([from.join(',')]), st = [from];
+            while (st.length) {
+              const [x, y] = st.pop();
+              for (const [dx, dy] of Object.values(DIR)) {
+                const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+                if (seen.has(k) || rocks.has(k) || !open(nx, ny, true) || door(nx, ny)) continue;
+                seen.add(k); st.push([nx, ny]);
+              }
+            }
+            return seen;
+          };
+          let at = p.from;
+          if (!p.pushes.length) fail(`${tag}: no pushes`);
+          p.pushes.forEach((u, j) => {
+            const reg = walk(at), bk = u.boulder.join(',');
+            if (!rocks.has(bk)) { fail(`${tag}: push ${j + 1}: no boulder at ${bk}`); return; }
+            if (!reg.has(u.by.join(','))) fail(`${tag}: push ${j + 1}: can't walk to ${u.by}`);
+            const [dx, dy] = DIR[u.dir];
+            if (u.by[0] + dx !== u.boulder[0] || u.by[1] + dy !== u.boulder[1] || u.boulder[0] + dx !== u.to[0] || u.boulder[1] + dy !== u.to[1]) fail(`${tag}: push ${j + 1}: not a one-square push in line`);
+            const hole = T(u.to[0], u.to[1]) === 'o';
+            if (!hole && (!open(u.to[0], u.to[1], true) || rocks.has(u.to.join(',')) || door(u.to[0], u.to[1]))) fail(`${tag}: push ${j + 1}: the boulder can't move to ${u.to}`);
+            rocks.delete(bk); if (!hole) rocks.add(u.to.join(','));
+            at = u.boulder;  // you step into the boulder's square
+          });
+          const reg = walk(at), gp = p.to.join(',');
+          const stand = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => (p.to[0] + a) + ',' + (p.to[1] + b));
+          if (!(p.goal === 'exit' ? reg.has(gp) || door(p.to[0], p.to[1]) && stand.some(k => reg.has(k)) : stand.some(k => reg.has(k)))) fail(`${tag}: after the pushes ${p.to} still can't be reached`);
+          if (!p.steps.length) fail(`${tag}: no written steps`);
+          return;
+        }
         if (p.kind === 'ice' || p.kind === 'spin') {
           // slide from each stop pressing the leg's direction, with the rules rebuilt from the tiles
           const S = p.stops, D = p.dirs;

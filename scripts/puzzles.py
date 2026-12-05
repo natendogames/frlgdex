@@ -36,9 +36,10 @@ class Floor:
         # cave mouth or other warp fires as soon as you stand on it
         self.allwarps = allw
         self.warps = {w for w in allw if 'ARROW_WARP' not in self.beh(*w)}
-        self.block = set()
+        self.block, self.boulders = set(), []
         for ev in m.get('object_events') or []:
             if not isinstance(ev.get('x'), int): continue
+            if 'PUSHABLE_BOULDER' in str(ev.get('graphics_id')): self.boulders.append((ev['x'], ev['y']))
             mv = str(ev.get('movement_type', ''))
             if 'WANDER' in mv or 'WALK_' in mv or 'RUN_' in mv or 'PACE' in mv or 'JOG' in mv: continue  # they move off
             self.block.add((ev['x'], ev['y']))
@@ -220,7 +221,7 @@ def solve_all(world, name, items, order_start=None, people=()):
     if name.startswith('SkyPillar') and f'LAYOUT_SKY_PILLAR_{name[10:].upper()}_CLEAN' not in world.layouts: return []
     f = Floor(world, name)
     kinds = {f.kind(x, y) for y in range(f.h) for x in range(f.w)}
-    if not kinds & {'ice', 'spin', 'thin', 'cracked'}: return []
+    if not kinds & {'ice', 'spin', 'thin', 'cracked'} and not f.boulders: return []
     out = []
     m = world.maps[name]
     warps = sorted(f.allwarps)
@@ -233,6 +234,7 @@ def solve_all(world, name, items, order_start=None, people=()):
     for it in people:  # trainers stand still, so you stop next to them
         st = {(it['x'] + dx, it['y'] + dy) for dx, dy in DIRS.values()}
         goals.append((it['name'], {t for t in st if f.inside(*t) and f.open(*t)}, 'trainer', (it['x'], it['y'])))
+    if f.boulders: out += boulder_puzzles(world, name, f, starts, goals)
     if kinds & {'ice', 'spin'}:
         kind = 'ice' if 'ice' in kinds else 'spin'
         for s in starts[:6]:  # from where you come in first, then the other doors
@@ -300,3 +302,107 @@ def thin_ice(world, name, f, starts):
     steps = [f"{len(h)} thin-ice tiles in this patch, each one once: " + ', '.join(walk_runs(h)) for h in parts]
     return [{'kind': 'thin', 'from': list(s), 'to': list(here), 'goal': 'stairs', 'name': None, 'path': pts, 'steps': steps,
              'parts': [[list(t) for t in h] for h in parts]}]
+
+# ---------- Strength boulders ----------
+def switch_tiles(world, name, f):
+    """FireRed/LeafGreen floor switches: pushing a boulder onto a MB_STRENGTH_BUTTON tile runs that tile's coord-event
+    script, which opens barrier tiles with `setmetatile x, y, ..., 0` (collision off). {button tile: [opened tiles]}."""
+    import os, re
+    out = {}
+    file = world.P('data/maps', name, 'scripts.inc')
+    text = open(file, encoding='utf-8').read() if os.path.exists(file) else ''
+    for e in world.maps[name].get('coord_events') or []:
+        if not isinstance(e.get('x'), int) or f.beh(e['x'], e['y']) != 'MB_STRENGTH_BUTTON': continue
+        m = re.search(r'^' + re.escape(str(e.get('script'))) + r':+\n(.*?)(?=^\w+:|\Z)', text, re.S | re.M)
+        body = m.group(1) if m else ''
+        out[(e['x'], e['y'])] = [(int(a), int(b)) for a, b in re.findall(r'setmetatile\s+(\d+),\s*(\d+),\s*\w+,\s*0\b', body)]
+    return out
+
+def boulder_puzzles(world, name, f, starts, goals, cap=2500):
+    """Shortest push sequences to reach what you can't walk to. A boulder moves one tile when you walk into it, if the
+    tile beyond is free (a wall, another boulder, a person, a door or a ledge stops it); in FireRed/LeafGreen one pushed
+    into a hole (MB_FALL_WARP) drops out of the room, and one pushed onto a floor switch opens its barrier."""
+    if len(f.boulders) > 9: return []
+    sw = switch_tiles(world, name, f)
+    walls = lambda x, y: not f.inside(x, y) or f.coll(x, y) or (x, y) in f.block - set(f.boulders)
+    def elev(x, y): return f.cells[y * f.w + x][1]
+    def can(a, b):  # a step from tile a to tile b: the elevations must agree (0 and 15 go with anything)
+        ea, eb = elev(*a), elev(*b)
+        return ea in (0, 15) or eb in (0, 15) or ea == eb
+    barrier = {t for ts in sw.values() for t in ts}  # shut by the map's on-load script until a switch opens them
+    def floor_ok(x, y, opened):
+        if not f.inside(x, y): return False
+        if (x, y) in opened: return True
+        if (x, y) in barrier: return False
+        if f.coll(x, y) or (x, y) in f.block - set(f.boulders): return False
+        c = f.cells[y * f.w + x][2]
+        return c not in f.surf and c not in f.world.jump
+    out = []
+    for s in starts[:6]:
+        init = (frozenset(f.boulders), frozenset())
+        def region(state, src):
+            bl, opened = state
+            seen, st = {src}, [src]
+            while st:
+                p = st.pop()
+                for dx, dy in DIRS.values():
+                    n = (p[0] + dx, p[1] + dy)
+                    if n in seen or n in bl or not floor_ok(*n, opened) or not can(p, n): continue
+                    if f.kind(*n) == 'hole' or n in f.warps: continue
+                    seen.add(n); st.append(n)
+            return seen
+        def canon(reg): return min(reg)
+        r0 = region(init, s)
+        parent, key0 = {}, (init, canon(r0))
+        parent[key0] = None
+        q, found, n = collections.deque([(init, s, r0)]), {}, 0
+        reached0 = {t for t in r0}
+        while q and n < cap:
+            state, pos, reg = q.popleft(); n += 1
+            k = (state, canon(reg))
+            for label, stand, gk, gp in goals:
+                if gp in found or gp == s: continue
+                hit = [t for t in stand | ({gp} if gk == 'exit' else set()) if t in reg]
+                if hit and (state[0] != init[0] or state[1]):  # needed a push
+                    found[gp] = (k, label, gk, hit[0])
+            if len(found) == len(goals): break
+            bl, opened = state
+            for b in bl:
+                for d, (dx, dy) in DIRS.items():
+                    stand = (b[0] - dx, b[1] - dy); dest = (b[0] + dx, b[1] + dy)
+                    if stand not in reg or not f.inside(*dest): continue
+                    hole = f.kind(*dest) == 'hole' and f.world.game == 'frlg'
+                    if not hole and (not floor_ok(*dest, opened) or dest in bl or dest in f.warps or f.kind(*dest) == 'hole' or not can(b, dest)): continue
+                    if hole and (dest in bl or not can(b, dest)): continue
+                    nb = (bl - {b}) | (set() if hole else {dest})
+                    nop = opened | frozenset(sw.get(dest, ())) if dest in sw and not hole else opened
+                    ns = (frozenset(nb), frozenset(nop))
+                    nreg = region(ns, b)  # you end up where the boulder was
+                    k2 = (ns, canon(nreg))
+                    if k2 in parent: continue
+                    parent[k2] = (k, (b, d, stand, dest, hole))
+                    q.append((ns, b, nreg))
+        for gp, (k, label, gk, end) in found.items():
+            steps = []
+            while parent[k]:
+                k, push = parent[k][0], parent[k][1]
+                steps.append(push)
+            steps.reverse()
+            if not steps: continue
+            if any(o['to'] == list(gp) for o in out): continue
+            out.append({'kind': 'boulder', 'from': list(s), 'to': list(gp), 'goal': gk, 'name': label if gk != 'exit' else None,
+                        'pushes': [{'boulder': list(b), 'dir': d, 'by': list(st), 'to': list(de), 'hole': h} for b, d, st, de, h in steps],
+                        'path': [list(s), list(end)], 'steps': push_text(steps)})
+    return out[:6]
+
+def push_text(steps):
+    """Merge pushes of one boulder in one direction: 'Boulder at x,y: push it right 3 tiles'."""
+    out, i = [], 0
+    while i < len(steps):
+        b, d, st, de, h = steps[i]
+        j, n = i, 1
+        while j + 1 < len(steps) and steps[j + 1][1] == d and steps[j + 1][0] == steps[j][3] and not steps[j][4]: j += 1; n += 1
+        last = steps[j]
+        out.append(f"Stand at {st[0]},{st[1]} and push the boulder at {b[0]},{b[1]} {WORD[d]} {n} tile{'s' if n != 1 else ''}" + (' into the hole' if last[4] else ''))
+        i = j + 1
+    return out
