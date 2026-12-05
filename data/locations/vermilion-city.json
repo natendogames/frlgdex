@@ -192,9 +192,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   }
  ],
  "gifts": [
@@ -209,10 +209,10 @@
    "stage": 17.5,
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "item-house-1-old-rod",
@@ -221,7 +221,7 @@
    "where": "House 1",
    "map": true,
    "mo": [
-    2,
+    0,
     0
    ],
    "lbl": "1"
@@ -233,10 +233,10 @@
    "where": "House 2",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "item-pok-mon-fan-club-bike-voucher",
@@ -245,10 +245,10 @@
    "where": "Pokémon Fan Club",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    3
    ],
-   "lbl": "1"
+   "lbl": "4"
   },
   {
    "id": "item-pok-mon-center-1f-vs-seeker",
@@ -323,7 +323,7 @@
    "reach": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "map": true,
    "mo": [
-    1,
+    0,
     0
    ],
    "lbl": "A"
@@ -394,7 +394,7 @@
    "reach": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "map": true,
    "mo": [
-    1,
+    0,
     1
    ],
    "lbl": "B"
@@ -438,7 +438,7 @@
    "reach": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "map": true,
    "mo": [
-    1,
+    0,
     2
    ],
    "lbl": "C"
@@ -543,7 +543,7 @@
    "reach": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "map": true,
    "mo": [
-    1,
+    0,
     3
    ],
    "lbl": "D"

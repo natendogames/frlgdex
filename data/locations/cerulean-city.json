@@ -159,9 +159,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    0
    ],
-   "lbl": "3"
+   "lbl": "1"
   }
  ],
  "gifts": [
@@ -173,9 +173,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    3
    ],
-   "lbl": "1",
+   "lbl": "4",
    "forced": "scene"
   },
   {
@@ -186,9 +186,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    5
    ],
-   "lbl": "2",
+   "lbl": "6",
    "forced": "scene"
   },
   {
@@ -198,10 +198,10 @@
    "where": "Bike Shop",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    6
    ],
-   "lbl": "1"
+   "lbl": "7"
   },
   {
    "id": "item-gym-tm03",
@@ -210,10 +210,10 @@
    "where": "Gym",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "trade-house-3-trade-give-poliwhirl-get-jynx-zynx",
@@ -222,10 +222,10 @@
    "where": "House 3",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "item-house-5-powder-jar",
@@ -234,10 +234,10 @@
    "where": "House 5",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   }
  ],
  "trainers": [
@@ -307,9 +307,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    3
    ],
-   "lbl": "A"
+   "lbl": "D"
   },
   {
    "class": "Rival",
@@ -645,7 +645,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    2,
+    0,
     0
    ],
    "lbl": "A"
@@ -685,7 +685,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    2,
+    0,
     2
    ],
    "lbl": "C"
@@ -760,7 +760,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    2,
+    0,
     1
    ],
    "lbl": "B"

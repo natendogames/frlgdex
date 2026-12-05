@@ -129,9 +129,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "hidden-gym-macho-brace",
@@ -144,10 +144,10 @@
    "stage": 58,
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   }
  ],
  "gifts": [
@@ -159,9 +159,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2",
+   "lbl": "1",
    "forced": "scene"
   },
   {
@@ -175,10 +175,10 @@
    "stage": 58,
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    3
    ],
-   "lbl": "2"
+   "lbl": "4"
   },
   {
    "id": "item-mart-oak-s-parcel",
@@ -258,7 +258,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     0
    ],
    "lbl": "A"
@@ -326,7 +326,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     1
    ],
    "lbl": "B"
@@ -481,7 +481,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     2
    ],
    "lbl": "C"
@@ -525,7 +525,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     4
    ],
    "lbl": "E"
@@ -678,7 +678,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     3
    ],
    "lbl": "D"
@@ -723,7 +723,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     5
    ],
    "lbl": "F"
@@ -824,7 +824,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     6
    ],
    "lbl": "G"
@@ -979,7 +979,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     7
    ],
    "lbl": "H"
@@ -1142,7 +1142,7 @@
    "later": true,
    "map": true,
    "mo": [
-    1,
+    0,
     8
    ],
    "lbl": "I"

@@ -203,10 +203,10 @@
    "where": "4F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "4f-awakening",
@@ -215,10 +215,10 @@
    "where": "4F",
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   },
   {
    "id": "4f-great-ball",
@@ -227,10 +227,10 @@
    "where": "4F",
    "map": true,
    "mo": [
-    1,
-    2
+    0,
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   },
   {
    "id": "5f-nugget",
@@ -239,10 +239,10 @@
    "where": "5F",
    "map": true,
    "mo": [
-    2,
-    2
+    0,
+    6
    ],
-   "lbl": "3"
+   "lbl": "7"
   },
   {
    "id": "5f-cleanse-tag",
@@ -251,10 +251,10 @@
    "where": "5F",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    5
    ],
-   "lbl": "2"
+   "lbl": "6"
   },
   {
    "id": "hidden-5f-big-mushroom",
@@ -263,10 +263,10 @@
    "where": "5F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "6f-rare-candy",
@@ -275,10 +275,10 @@
    "where": "6F",
    "map": true,
    "mo": [
-    3,
-    1
+    0,
+    8
    ],
-   "lbl": "2"
+   "lbl": "9"
   },
   {
    "id": "6f-x-accuracy",
@@ -287,10 +287,10 @@
    "where": "6F",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    7
    ],
-   "lbl": "1"
+   "lbl": "8"
   },
   {
    "id": "hidden-7f-soothe-bell",
@@ -299,10 +299,10 @@
    "where": "7F (underfoot)",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    9
    ],
-   "lbl": "1"
+   "lbl": "10"
   }
  ],
  "gifts": [],
@@ -726,9 +726,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    0
    ],
-   "lbl": "C"
+   "lbl": "A"
   },
   {
    "class": "Channeler",
@@ -766,9 +766,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "B"
+   "lbl": "C"
   },
   {
    "class": "Channeler",
@@ -806,9 +806,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "A"
+   "lbl": "B"
   },
   {
    "class": "Channeler",
@@ -845,10 +845,10 @@
    "area": "4F",
    "map": true,
    "mo": [
-    1,
-    2
+    0,
+    5
    ],
-   "lbl": "C"
+   "lbl": "F"
   },
   {
    "class": "Channeler",
@@ -885,10 +885,10 @@
    "area": "4F",
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    4
    ],
-   "lbl": "B"
+   "lbl": "E"
   },
   {
    "class": "Channeler",
@@ -950,10 +950,10 @@
    "area": "4F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    3
    ],
-   "lbl": "A"
+   "lbl": "D"
   },
   {
    "class": "Channeler",
@@ -990,10 +990,10 @@
    "area": "5F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    6
    ],
-   "lbl": "A"
+   "lbl": "G"
   },
   {
    "class": "Channeler",
@@ -1030,10 +1030,10 @@
    "area": "5F",
    "map": true,
    "mo": [
-    2,
-    3
+    0,
+    7
    ],
-   "lbl": "D"
+   "lbl": "H"
   },
   {
    "class": "Channeler",
@@ -1070,10 +1070,10 @@
    "area": "5F",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    8
    ],
-   "lbl": "B"
+   "lbl": "I"
   },
   {
    "class": "Channeler",
@@ -1110,10 +1110,10 @@
    "area": "5F",
    "map": true,
    "mo": [
-    2,
-    2
+    0,
+    9
    ],
-   "lbl": "C"
+   "lbl": "J"
   },
   {
    "class": "Channeler",
@@ -1150,10 +1150,10 @@
    "area": "6F",
    "map": true,
    "mo": [
-    3,
-    2
+    0,
+    12
    ],
-   "lbl": "C"
+   "lbl": "M"
   },
   {
    "class": "Channeler",
@@ -1190,10 +1190,10 @@
    "area": "6F",
    "map": true,
    "mo": [
-    3,
-    1
+    0,
+    11
    ],
-   "lbl": "B"
+   "lbl": "L"
   },
   {
    "class": "Channeler",
@@ -1280,10 +1280,10 @@
    "area": "6F",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    10
    ],
-   "lbl": "A"
+   "lbl": "K"
   },
   {
    "class": "Team Rocket",
@@ -1376,10 +1376,10 @@
    "area": "7F",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    13
    ],
-   "lbl": "A"
+   "lbl": "N"
   },
   {
    "class": "Team Rocket",
@@ -1444,10 +1444,10 @@
    "area": "7F",
    "map": true,
    "mo": [
-    4,
-    1
+    0,
+    14
    ],
-   "lbl": "B"
+   "lbl": "O"
   },
   {
    "class": "Team Rocket",
@@ -1565,10 +1565,10 @@
    "area": "7F",
    "map": true,
    "mo": [
-    4,
-    2
+    0,
+    15
    ],
-   "lbl": "C"
+   "lbl": "P"
   }
  ],
  "verified": true,

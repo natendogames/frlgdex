@@ -225,7 +225,7 @@ function laterSection(title, list, row, done, unit) {
   if (!list.length) return '';
   const n = done ? `${list.filter(done).length}/${list.length}` : list.length;
   let html = `<details class="later" data-sect><summary><h2>${title}: come back later (${n})</h2></summary>`;
-  for (const [need, grp] of Object.entries(groupBy(list, x => x.need || ''))) html += `<div class="card"><p class="note">${esc(laterNeed(need))}</p>${grp.map(row).join('')}</div>`;
+  for (const [need, grp] of runsBy(list, x => x.need || '')) html += `<div class="card"><p class="note">${esc(laterNeed(need))}</p>${grp.map(row).join('')}</div>`;
   return html + '</details>';
 }
 const getJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
@@ -420,6 +420,9 @@ function suggestBox(inp, items, onPick) {
 }
 
 const groupBy = (list, f) => list.reduce((m, x) => ((m[f(x) || ''] ||= []).push(x), m), {});
+// Consecutive runs of the same key, keeping the list's order: a place's things in walk order, with an area heading each
+// time the walk moves to another floor or building (and again if it comes back)
+const runsBy = (list, f) => list.reduce((r, x) => { const k = f(x) || ''; if (!r.length || r[r.length - 1][0] !== k) r.push([k, []]); r[r.length - 1][1].push(x); return r; }, []);
 
 // Every "come back later" section of a place page (data-sect), moved to the bottom under one heading, so what you can
 // do on this visit comes first
@@ -500,7 +503,7 @@ function renderLocation(id) {
   const trs = v.trainers;
   if (trs.length) {
     html += `<h2>Trainers (${trs.filter(t => s.checks[trainerKey(id, t)]).length}/${trs.length})</h2>${teamHint()}`;
-    const cards = list => Object.entries(groupBy(list, t => t.area)).map(([area, grp]) =>
+    const cards = list => runsBy(list, t => t.area).map(([area, grp]) =>
       (area ? `<div class="area">${esc(area)}</div>` : '') + grp.map(t => trainerCard(t, battleStage(t, id), { loc: id, open: !t.later })).join('')).join('');
     const firstVisit = byMap(trs.filter(t => !t.later)), laterTrs = byMap(trs.filter(t => t.later));
     html += cards(firstVisit);
@@ -537,7 +540,7 @@ function renderLocation(id) {
     list = byMap(list);
     html += `<h2>${title} (${list.filter(x => s.checks[`${loc.id}:${kind}:${x.id}`]).length}/${list.length})</h2><div class="card">`;
     if (!list.length) html += `<div class="empty">${kind === 'item' && loc.items.some(i => i.later) ? 'None on your first visit.' : 'None.'}</div>`;
-    for (const [area, grp] of Object.entries(groupBy(list, x => x.where))) {
+    for (const [area, grp] of runsBy(list, x => x.where)) {
       if (area && kind === 'item') html += `<div class="area">${esc(area)}</div>`;
       html += grp.map(x => { const k = `${loc.id}:${kind}:${x.id}`; return checkRow(k, s.checks[k], mapLbl(x) + esc(x.name), subFn(x), (typeof itemInfoLink === 'function' ? itemInfoLink(x.name) : '') + (x.hidden !== undefined && typeof spotLink === 'function' ? spotLink(loc.id, x) : '') + (kind === 'gift' ? giftSpot(loc.id, x) : '')); }).join('');
     }

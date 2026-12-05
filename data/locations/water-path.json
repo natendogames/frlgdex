@@ -318,9 +318,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "5"
+   "lbl": "6"
   },
   {
    "id": "hidden-water-path-pinap-berry",
@@ -343,10 +343,10 @@
    "where": "Water Path House 1",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   }
  ],
  "trainers": [

@@ -213,9 +213,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    6
    ],
-   "lbl": "5"
+   "lbl": "7"
   },
   {
    "id": "outside-iron",
@@ -225,9 +225,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    4
    ],
-   "lbl": "3"
+   "lbl": "5"
   },
   {
    "id": "hidden-outside-hyper-potion",
@@ -261,9 +261,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    5
    ],
-   "lbl": "4"
+   "lbl": "6"
   }
  ],
  "gifts": [
@@ -274,10 +274,10 @@
    "where": "Fishing House",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    3
    ],
-   "lbl": "1"
+   "lbl": "4"
   },
   {
    "id": "item-fishing-house-net-ball",
@@ -286,10 +286,10 @@
    "where": "Fishing House",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    3
    ],
-   "lbl": "1"
+   "lbl": "4"
   },
   {
    "id": "item-north-entrance-2f-tm27",
@@ -298,10 +298,10 @@
    "where": "North Entrance 2F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   }
  ],
  "trainers": [

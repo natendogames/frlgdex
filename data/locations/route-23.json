@@ -253,9 +253,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "8"
+   "lbl": "7"
   },
   {
    "id": "hidden-outside-sitrus-berry",
@@ -305,9 +305,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    7
    ],
-   "lbl": "7"
+   "lbl": "8"
   }
  ],
  "gifts": [],

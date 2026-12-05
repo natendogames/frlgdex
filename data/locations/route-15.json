@@ -109,10 +109,10 @@
    "where": "West Entrance 2F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   }
  ],
  "trainers": [
@@ -259,9 +259,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    0
    ],
-   "lbl": "K"
+   "lbl": "A"
   },
   {
    "class": "Biker",
@@ -352,9 +352,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    1
    ],
-   "lbl": "H"
+   "lbl": "B"
   },
   {
    "class": "Beauty",
@@ -418,9 +418,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    2
    ],
-   "lbl": "G"
+   "lbl": "C"
   },
   {
    "class": "Picnicker",
@@ -486,9 +486,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    3
    ],
-   "lbl": "A"
+   "lbl": "D"
   },
   {
    "class": "Beauty",
@@ -550,9 +550,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Picnicker",
@@ -639,9 +639,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    5
    ],
-   "lbl": "J"
+   "lbl": "F"
   },
   {
    "class": "Crush Kin",
@@ -711,9 +711,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    6
    ],
-   "lbl": "B"
+   "lbl": "G"
   },
   {
    "class": "Bird Keeper",
@@ -809,9 +809,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    8
    ],
-   "lbl": "L"
+   "lbl": "I"
   },
   {
    "class": "Bird Keeper",
@@ -931,9 +931,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    9
    ],
-   "lbl": "E"
+   "lbl": "J"
   },
   {
    "class": "Picnicker",
@@ -969,9 +969,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    10
    ],
-   "lbl": "D"
+   "lbl": "K"
   },
   {
    "class": "Picnicker",
@@ -1059,9 +1059,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    11
    ],
-   "lbl": "I"
+   "lbl": "L"
   }
  ],
  "verified": true,
