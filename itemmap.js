@@ -185,7 +185,8 @@ function spotSvg(m, loc, target, checks, opts) {
       <line x1="0" y1="${cy}" x2="${W}" y2="${cy}" stroke="var(--map-target)" stroke-width=".6" stroke-dasharray="2 3"/>`;
   }
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
-  return `<div class="spotwrap"><svg class="spotmap" viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(m.w * 7, 2000)}px" role="img" aria-label="Map of ${esc(m.where)}">
+  const minW = Math.min(m.w * 7, 2000);
+  return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" viewBox="0 0 ${W} ${H}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
     ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotZoneList(m, o.first)}${spotKey(m, loc, target, checks, o)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
@@ -282,15 +283,20 @@ async function renderSpot(locId, target) {
   }
   const opts = spotOpts();
   if (maps.some(m => m.zones || m.route)) html += spotOptsHtml(opts);
-  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
+  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
   html += after + SPOT_LEGEND + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
   // a big map scrolls inside its box: centre the selected marker there, and keep the page itself at the top
   // a trainer card you had open over the map stays open when the page redraws (after ticking a box)
   if (spotSheet && spotSheet.hash === location.hash) spotSheetOpen(locId, spotSheet.id, true);
   else spotSheet = null;
+  // zoom and full screen: the same zoom, scroll and full screen come back when the page redraws (after ticking a box)
+  if (spotFull && !maps.some(m => m.map === spotFull)) spotFull = maps.length === 1 ? maps[0].map : null;
+  let restored = false;
+  for (const w of view.querySelectorAll?.('.spotwrap') || []) restored = spotZoomInit(w) || restored;
+  spotFullSet(spotFull, true);
   const wrap = view.querySelector?.('.spotwrap'), svg = wrap?.querySelector('svg');
-  if (wrap && svg && t0) {
+  if (wrap && svg && t0 && !restored) {
     const k = svg.clientWidth / (m0.w * 8);
     wrap.scrollLeft = (t0.x * 8 + 4) * k - wrap.clientWidth / 2;
     wrap.scrollTop = (t0.y * 8 + 4) * k - wrap.clientHeight / 2;
@@ -352,7 +358,7 @@ view.addEventListener('click', e => {
   if (spotSheetOpen(decodeURIComponent(m[1]), decodeURIComponent(m[2]))) e.preventDefault();
 });
 window.addEventListener('popstate', () => { if (spotSheet && !history.state?.spotSheet) spotSheetClose(true); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && spotSheet) spotSheetClose(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (spotSheet) spotSheetClose(); else if (spotFull) spotFullSet(null); });
 window.addEventListener('hashchange', () => { if (spotSheet && spotSheet.hash !== location.hash) { spotSheet = null; document.documentElement.classList.toggle('sheet-open', false); } });
 Object.assign(PAGES, { spot: renderSpot });
 // ticking something off on a map page redraws it, so a found item disappears and a beaten trainer turns grey
@@ -364,3 +370,126 @@ view.addEventListener('change', e => {
     setTimeout(() => route(true), 0);
   }
 });
+
+// Zoom and full screen. On a phone: pinch to zoom in on the spot under your fingers, drag with one finger to move around.
+// Buttons do the same (+, −, Fit = the whole map in view), and Full screen gives a long map the whole screen.
+// Taps on trainers, items and way-out labels work as before at any zoom.
+const SPOT_ZMAX = 6;
+let spotFull = null;          // the map shown full screen (stays on as you tap a way out to the next map)
+const spotView = {};          // zoom and scroll per page and map, so a redraw keeps your place
+const spotViewKey = w => location.hash + '|' + (w.dataset?.map || '');
+function spotTools(m) {
+  return `<div class="spottools"><b class="spottitle">${esc(m.where)}</b><span class="spotzoom"><button class="btn" data-mapzoom="out" aria-label="Zoom out">−</button><button class="btn" data-mapzoom="in" aria-label="Zoom in">+</button><button class="btn" data-mapzoom="fit" aria-label="Fit the whole map">Fit</button></span><button class="btn spotfullbtn" data-mapfull aria-label="Full screen">⛶ Full screen</button></div>`;
+}
+// the zoom that shows the whole map at once (never bigger than the normal size)
+function spotFitZoom(w) {
+  const svg = w.querySelector('svg'), vb = svg.viewBox.baseVal, minW = +svg.dataset.minw || 0;
+  const full = w.closest('.spotcard')?.classList.contains('full');
+  const cw = w.clientWidth, ch = full ? w.clientHeight : window.innerHeight * 0.75, base = Math.max(cw, minW);
+  return Math.min(1, ch * vb.width / vb.height / base);
+}
+function spotZoomApply(w, z) {
+  const svg = w.querySelector('svg'), minW = +svg.dataset.minw || 0;
+  w._z = z;
+  svg.style.width = z * 100 + '%';
+  svg.style.minWidth = minW * z + 'px';
+  w.classList.toggle('zoomed', z !== 1);
+}
+// zoom to z keeping the point (px, py) in the box (from its top left) where it is
+function spotZoomTo(w, z, px = w.clientWidth / 2, py = w.clientHeight / 2) {
+  const svg = w.querySelector('svg');
+  z = Math.min(SPOT_ZMAX, Math.max(Math.min(1, spotFitZoom(w)), z));
+  const fx = (w.scrollLeft + px) / svg.clientWidth, fy = (w.scrollTop + py) / svg.clientHeight;
+  spotZoomApply(w, z);
+  w.scrollLeft = fx * svg.clientWidth - px;
+  w.scrollTop = fy * svg.clientHeight - py;
+  spotSave(w);
+}
+const spotSave = w => { spotView[spotViewKey(w)] = { z: w._z || 1, sl: w.scrollLeft, st: w.scrollTop }; };
+// set up one map box; true if it got back the zoom and scroll it had before a redraw
+function spotZoomInit(w) {
+  w._z = 1;
+  const v = spotView[spotViewKey(w)];
+  if (v && v.z !== 1) spotZoomApply(w, v.z);
+  if (v) { w.scrollLeft = v.sl; w.scrollTop = v.st; }
+  w.addEventListener('scroll', () => { if (!w._pinch) spotSave(w); }, { passive: true });
+  // two fingers: pinch. The drawing is scaled with a transform while your fingers move (smooth even on big maps),
+  // then redrawn at the new size when you let go.
+  const svg = w.querySelector('svg');
+  const mid = t => { const r = w.getBoundingClientRect(); return [(t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top]; };
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+  w.addEventListener('touchstart', e => {
+    if (e.touches.length !== 2) return;
+    const [mx, my] = mid(e.touches);
+    w._pinch = { d0: dist(e.touches), z0: w._z || 1, cx: w.scrollLeft + mx, cy: w.scrollTop + my, W: svg.clientWidth, H: svg.clientHeight, s: 1, mx, my };
+    svg.style.transformOrigin = '0 0';
+  }, { passive: true });
+  w.addEventListener('touchmove', e => {
+    const p = w._pinch;
+    if (!p || e.touches.length !== 2) return;
+    e.preventDefault();  // no page zoom or scroll while pinching the map
+    const lo = Math.min(1, spotFitZoom(w));
+    p.s = Math.min(SPOT_ZMAX, Math.max(lo, p.z0 * dist(e.touches) / p.d0)) / p.z0;
+    [p.mx, p.my] = mid(e.touches);
+    // keep the spot that started under your fingers under them as they move
+    svg.style.transform = `translate(${w.scrollLeft + p.mx - p.cx * p.s}px,${w.scrollTop + p.my - p.cy * p.s}px) scale(${p.s})`;
+  }, { passive: false });
+  const end = e => {
+    const p = w._pinch;
+    if (!p || e.touches.length >= 2) return;
+    w._pinch = null;
+    w._noTap = Date.now() + 400;  // lifting the fingers isn't a tap on a marker
+    svg.style.transform = '';
+    spotZoomApply(w, p.z0 * p.s);
+    w.scrollLeft = p.cx / p.W * svg.clientWidth - p.mx;
+    w.scrollTop = p.cy / p.H * svg.clientHeight - p.my;
+    spotSave(w);
+  };
+  w.addEventListener('touchend', end);
+  w.addEventListener('touchcancel', end);
+  w.addEventListener('gesturestart', e => e.preventDefault());  // Safari's own page zoom
+  w.addEventListener('click', e => { if (w._noTap > Date.now()) { e.preventDefault(); e.stopPropagation(); } }, true);
+  // ctrl + mouse wheel, or a trackpad pinch on a computer
+  w.addEventListener('wheel', e => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const r = w.getBoundingClientRect();
+    spotZoomTo(w, (w._z || 1) * Math.exp(-e.deltaY / 200), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  return !!v;
+}
+// full screen: the map's card covers the page (and the browser goes full screen where it can)
+function spotFullSet(map, redraw) {
+  const was = spotFull;
+  spotFull = map;
+  let shown = false;
+  for (const c of view.querySelectorAll?.('.spotcard') || []) {
+    const on = !!map && c.dataset.map === map;
+    shown ||= on;
+    c.classList.toggle('full', on);
+    const b = c.querySelector('[data-mapfull]');
+    if (b) { b.textContent = on ? '✕ Close' : '⛶ Full screen'; b.setAttribute('aria-label', on ? 'Close full screen' : 'Full screen'); }
+  }
+  document.documentElement.classList.toggle('map-full', shown);
+  const de = document.documentElement;
+  if (shown && !redraw && !was && de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen().catch(() => {});
+  if (!map && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('click', e => {
+  const zb = e.target.closest?.('[data-mapzoom]'), fb = e.target.closest?.('[data-mapfull]');
+  if (!zb && !fb) return;
+  const card = (zb || fb).closest('.spotcard'), w = card?.querySelector('.spotwrap');
+  if (!w) return;
+  e.preventDefault();
+  if (fb) {
+    const map = card.classList.contains('full') ? null : card.dataset.map;
+    spotFullSet(map);
+    if (map) { card.scrollIntoView?.(); spotZoomTo(w, w._z || 1); }
+    return;
+  }
+  const k = zb.dataset.mapzoom;
+  spotZoomTo(w, k === 'fit' ? spotFitZoom(w) : k === 'in' ? (w._z || 1) * 1.5 : (w._z || 1) / 1.5);
+});
+// leaving full screen with the browser's own control (Esc, Back on Android) closes it here too
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && spotFull) spotFullSet(null); });
+window.addEventListener('hashchange', () => { if (spotFull && !location.hash.startsWith('#/spot/')) spotFullSet(null); });
