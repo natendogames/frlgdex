@@ -6,6 +6,8 @@ for doors, signs, people, trainers and items. Shared by the FireRed/LeafGreen, E
 in each repo). Writes data/itemmaps/<location id>.json, which the app loads when you open a map, and marks each item
 that has a spot with map: true.
 
+Exits: every door and walkable map edge gets a label with where it leads (exits()), linking to that map.
+
 Tile letters: # blocked (walls, trees, rocks, buildings), . walkable, g tall grass, w water, f waterfall, s sand,
 i ice, l ledge (jump down).
 """
@@ -82,6 +84,54 @@ def walk_key(world, name):
         return (i, 0 if d else 1, d)  # a side branch before the main route at the same point
     return key
 
+SIDES = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
+
+def exits(world, name, w, h, blocked, place_maps, locs):
+    """Ways out of a map, for labels on the drawing: each door or warp (doors side by side that lead to the same map
+    share one label) and each map edge you can walk or surf off. Each is {x, y, side, map, loc, to}: the map it leads
+    to, that map's place, and a short name for it."""
+    m, lid = world.maps[name], place_maps[name][0]
+    def dest(dn):
+        if dn not in place_maps: return None
+        l2, a2 = place_maps[dn]
+        if l2 not in locs: return None
+        if l2 == lid: return {'map': dn, 'loc': l2, 'to': a2 if a2 else locs[l2]['name']}
+        return {'map': dn, 'loc': l2, 'to': locs[l2]['name'] + ('' if a2 in ('', 'Outside') else f' ({a2})')}
+    # a warp to MAP_DYNAMIC goes back where you came from: the map whose doors lead here, if only one does
+    back = sorted({n for n, mm in world.maps.items() if n != name and any(world.by_const.get(e.get('dest_map')) == name for e in mm.get('warp_events') or [])})
+    out, seen = [], {}
+    for e in sorted(m.get('warp_events') or [], key=lambda e: (e.get('y', 0), e.get('x', 0))):
+        if not isinstance(e.get('x'), int): continue
+        dn = world.by_const.get(e.get('dest_map')) or (back[0] if len(back) == 1 and e.get('dest_map') == 'MAP_DYNAMIC' else None)
+        d = dest(dn) if dn and dn != name else None
+        if not d: continue
+        x, y = min(max(e['x'], 0), w - 1), min(max(e['y'], 0), h - 1)  # (a few warps sit just past the edge you walk off)
+        if any(abs(x - a) + abs(y - b) <= 1 for a, b in seen.get(dn, [])): seen[dn].append((x, y)); continue  # a double door
+        seen.setdefault(dn, []).append((x, y))
+        out.append({'x': x, 'y': y, 'side': 'door', **d})
+    for c in m.get('connections') or []:
+        dn, side = world.by_const.get(c.get('map')), c.get('direction')
+        d = dest(dn) if dn else None
+        g2 = world.grid(dn) if dn in world.maps else None
+        if not d or side not in SIDES or not g2: continue
+        off, n2 = int(c.get('offset') or 0), (g2[0] if side in ('up', 'down') else g2[1])
+        if side in ('up', 'down'):
+            yy = 0 if side == 'up' else h - 1
+            line = [(x, yy) for x in range(max(0, off), min(w, off + n2))]
+        else:
+            xx = 0 if side == 'left' else w - 1
+            line = [(xx, y) for y in range(max(0, off), min(h, off + n2))]
+        runs, run = [], []
+        for p in line:
+            if not blocked(*p): run.append(p)
+            elif run: runs.append(run); run = []
+        if run: runs.append(run)
+        if not runs: continue
+        r = max(runs, key=len)
+        x, y = r[len(r) // 2]
+        out.append({'x': x, 'y': y, 'side': side, **d})
+    return out
+
 def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
     """item_pos: (location id, item id) -> (map name, x, y, elevation, underfoot).
     place_maps: map name -> (location id, area name) for every map that belongs to a place in the app.
@@ -157,11 +207,20 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
             'map': name, 'where': area, 'w': w, 'h': h, 'tiles': ''.join(cls(c[0], c[2]) for c in cells),
             'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs,
             'doors': [list(d) for d in sorted({(e['x'], e['y']) for e in m.get('warp_events') or [] if isinstance(e.get('x'), int)})],
-            'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})]})
+            'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})],
+            'exits': exits(world, name, w, h, lambda x, y: cls(cells[y * w + x][0], cells[y * w + x][2]) == '#', place_maps, locs)})
     d = os.path.join(out, 'itemmaps')
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d):
         if f.endswith('.json') and f[:-5] not in files: os.remove(os.path.join(d, f))
+    # an exit links to the map it leads to where that map is drawn, else to its place's page (or nowhere, inside one place)
+    drawn = {m['map'] for ms in files.values() for m in ms}
+    for lid, ms in files.items():
+        for m in ms:
+            for e in m['exits']:
+                if e['map'] not in drawn:
+                    e['map'] = None
+                    if e['loc'] == lid: e['loc'] = None
     for lid, ms in files.items():
         ms.sort(key=lambda x: (x['where'] != 'Outside', x['where'], x['map']))
         # the place page lists things in map order: which map (as the map page shows them), then the label order

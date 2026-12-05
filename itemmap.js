@@ -38,6 +38,30 @@ const spotBadge = (x, y, W, text, col, later) => {
   const bx = Math.min(Math.max(x + 7, 6), W - 6), by = Math.max(y - 6, 6), wd = text.length > 1 ? 5 + text.length * 4.6 : 11.5;
   return `<rect x="${bx - wd / 2}" y="${by - 5.75}" width="${wd}" height="11.5" rx="5.75" fill="var(--map-badge)" stroke="${col}" stroke-width="1"${later ? ' stroke-dasharray="2 1.5"' : ''}/><text x="${bx}" y="${by + 3.1}" text-anchor="middle" font-size="9" font-weight="700" fill="${col}">${text}</text>`;
 };
+// ways out: every door and map edge, labelled with where it leads; tap one to open that map (or that place's page)
+const SPOT_ARROW = { up: '↑', down: '↓', left: '←', right: '→', door: '' };
+// (the map you came from goes along, so the new map opens scrolled to the way back)
+const spotExitHref = (e, from) => e.map ? spotHref(e.loc, 'map:' + e.map + (from ? '~' + from : '')) : e.loc ? `#/loc/${e.loc}` : '';
+const spotExitName = e => (SPOT_ARROW[e.side] ? SPOT_ARROW[e.side] + ' ' : '') + e.to;
+function spotExitLabel(e, W, H, from) {
+  const T = 8, full = spotExitName(e), text = full.length > 20 ? full.slice(0, 19) + '…' : full, href = spotExitHref(e, from);
+  const wd = 6 + text.length * 4.1, hh = 10;
+  // just inside the edge it leads off, or just above the door
+  let cx = e.x * T + 4, cy = e.side === 'down' ? H - hh / 2 - 1 : e.side === 'up' ? hh / 2 + 1 : e.y * T + 4 - (e.side === 'door' ? 9 : 0);
+  if (e.side === 'left') cx = wd / 2 + 1; else if (e.side === 'right') cx = W - wd / 2 - 1;
+  cx = Math.min(Math.max(cx, wd / 2 + 1), W - wd / 2 - 1); cy = Math.min(Math.max(cy, hh / 2 + 1), H - hh / 2 - 1);
+  const g = `<title>${esc(full)}</title><rect x="${cx - wd / 2}" y="${cy - hh / 2}" width="${wd}" height="${hh}" rx="3" fill="var(--map-exit)" opacity=".92"/><text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7.2" font-weight="700" fill="var(--map-exit-ink)">${esc(text)}</text>`;
+  return href ? `<a href="${href}" class="spotexit">${g}</a>` : `<g class="spotexit">${g}</g>`;
+}
+// the same ways out as big buttons under the map, easier to tap on a phone
+function spotExitList(m) {
+  const ex = m.exits || [];
+  if (!ex.length) return '';
+  const seen = new Set();
+  const chips = ex.filter(e => { const k = e.side + e.to; if (seen.has(k)) return false; seen.add(k); return true; })
+    .map(e => { const h = spotExitHref(e, m.map); return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(spotExitName(e))}</a>` : `<span class="tag exitlink">${esc(spotExitName(e))}</span>`; });
+  return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>`;
+}
 function spotSvg(m, loc, target, checks) {
   const T = 8, W = m.w * T, H = m.h * T, locId = loc.id;
   let r = '';
@@ -88,7 +112,10 @@ function spotSvg(m, loc, target, checks) {
     r += `<a href="${spotHref(locId, id)}"><title>${esc(gs.map(x => x.name).join(', '))}${g.from ? ` (from ${esc(g.from)})` : ''}</title><rect x="${g.x * T - 4}" y="${g.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, 'var(--map-gift)', true)}${spotBall(cx + 4, cy + 3, 'var(--map-item)')}</a>`;
     if (g.label) badges += `<a href="${spotHref(locId, id)}">${spotBadge(cx, cy, W, g.label, 'var(--map-ink)', g.later)}</a>`;
   }
-  const t = spotFind(m, target);
+  for (const e of m.exits || []) badges += spotExitLabel(e, W, H, m.map);
+  // came here through a door or edge: circle the way back
+  const back = target?.startsWith('map:') && target.split('~')[1];
+  const t = spotFind(m, target) || (back && (m.exits || []).find(e => e.map === back));
   if (t) {
     const cx = t.x * T + 4, cy = t.y * T + 4;
     r += `<circle cx="${cx}" cy="${cy}" r="13" fill="none" stroke="var(--map-target)" stroke-width="3" class="spotpulse"/>
@@ -97,7 +124,7 @@ function spotSvg(m, loc, target, checks) {
   }
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
   return `<div class="spotwrap"><svg class="spotmap" viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(m.w * 7, 2000)}px" role="img" aria-label="Map of ${esc(m.where)}">
-    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotKey(m, loc, target, checks)}`;
+    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotKey(m, loc, target, checks)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
 function spotKey(m, loc, target, checks) {
@@ -127,7 +154,7 @@ function spotKey(m, loc, target, checks) {
   return n ? `<details class="spotkey"${target ? '' : ' open'}><summary>Key: ${n} on this map</summary>${rows.join('') || '<p class="note">Nothing left here on your first visit.</p>'}${laterRows.length
     ? `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
 }
-const spotFind = (m, target) => !target ? null : target.startsWith('trainer:') ? (m.trainers || []).find(t => 'trainer:' + t.id === target)
+const spotFind = (m, target) => !target || target.startsWith('map:') ? null : target.startsWith('trainer:') ? (m.trainers || []).find(t => 'trainer:' + t.id === target)
   : target.startsWith('gift:') ? (m.gifts || []).find(g => 'gift:' + g.id === target) : m.items.find(i => i.id === target);
 // where it is in words, from the nearest door or sign
 function spotWords(m, t) {
@@ -142,7 +169,7 @@ function spotWords(m, t) {
 const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var(--map-target)"></i>Selected</span><span><i class="dia"></i>Hidden item</span><span><i class="dot"></i>Item ball</span>
     <span><i class="dot" style="background:var(--map-gift)"></i>Gives you something</span><span><i class="dot" style="background:var(--map-trainer)"></i>Trainer</span><span><i class="dot" style="background:var(--map-done)"></i>Beaten trainer</span><span><i class="dot" style="background:var(--map-person)"></i>Other person</span>
     <span><i style="background:var(--map-grass)"></i>Tall grass</span><span><i style="background:var(--map-water)"></i>Water</span><span><i style="background:var(--map-wall)"></i>Wall, tree or rock</span>
-    <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (jump down)</span>
+    <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (jump down)</span>
     <span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span></div>`;
 async function renderSpot(locId, target) {
   const loc = state.locations[locId];
@@ -154,10 +181,15 @@ async function renderSpot(locId, target) {
   if (!location.hash.startsWith(`#/spot/${locId}`)) return;  // moved on while it loaded
   if (target === 'all') target = null;
   const s = cur();
-  const maps = target ? d.maps.filter(m => spotFind(m, target)) : d.maps;
-  const m0 = maps[0], t0 = m0 && spotFind(m0, target);
+  const [mapT, cameFrom] = target?.startsWith('map:') ? target.slice(4).split('~') : [];
+  const one = mapT ? d.maps.find(m => m.map === mapT) : null;
+  if (target?.startsWith('map:') && !one) target = null;  // a map that isn't drawn any more: show them all
+  const maps = one ? [one] : target ? d.maps.filter(m => spotFind(m, target)) : d.maps;
+  const m0 = maps[0], t0 = one ? (one.exits || []).find(e => e.map === cameFrom) : m0 && spotFind(m0, target);
   let html = '', after = '';
-  if (target?.startsWith('trainer:')) {
+  if (one) {
+    html += `<div class="card"><div class="spothead"><b>${esc(one.where === 'Outside' ? loc.name : `${loc.name}: ${one.where}`)}</b></div><p class="note">Numbers are things to collect and letters are trainers. Labels at the edges and doors say where each way out leads: tap one to go there.</p></div>`;
+  } else if (target?.startsWith('trainer:')) {
     const t = (loc.trainers || []).find(x => 'trainer:' + x.id === target);
     // the map first, then the full trainer card (team, counters) under it
     if (t) after = trainerCard(t, battleStage(t, locId), { loc: locId, open: false }).replace(/<a class="tag catchlink spotlink"[^>]*>Show on map<\/a>/, '');
@@ -181,9 +213,9 @@ async function renderSpot(locId, target) {
   } else {
     const ni = d.maps.reduce((a, m) => a + m.items.filter(i => !s.checks[`${locId}:item:${i.id}`]).length, 0), nt = d.maps.reduce((a, m) => a + (m.trainers || []).length, 0);
     const ng = d.maps.reduce((a, m) => a + (m.gifts || []).filter(g => !s.checks[`${locId}:gift:${g.id}`]).length, 0);
-    html += `<div class="card"><p class="note">${ni} item${ni === 1 ? '' : 's'} left to find, ${ng ? `${ng} gift${ng === 1 ? '' : 's'} to collect, ` : ''}and ${nt} trainer${nt === 1 ? '' : 's'} here. Numbers are things to collect and letters are trainers, in the order the ${esc(loc.name)} page lists them. Things you tick off disappear from the map. Tap any marker for details.</p></div>`;
+    html += `<div class="card"><p class="note">${ni} item${ni === 1 ? '' : 's'} left to find, ${ng ? `${ng} gift${ng === 1 ? '' : 's'} to collect, ` : ''}and ${nt} trainer${nt === 1 ? '' : 's'} here. Numbers are things to collect and letters are trainers, in the order the ${esc(loc.name)} page lists them. Things you tick off disappear from the map. Tap any marker for details, or a label at a door or edge to go where it leads.</p></div>`;
   }
-  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2>${esc(m.where)}</h2>` : ''}<div class="card spotcard">${spotSvg(m, loc, target, s.checks)}</div>`;
+  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard">${spotSvg(m, loc, target, s.checks)}</div>`;
   html += after + SPOT_LEGEND + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
   // a big map scrolls inside its box: centre the selected marker there, and keep the page itself at the top
