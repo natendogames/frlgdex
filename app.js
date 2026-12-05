@@ -136,27 +136,39 @@ function migratePrefs(p) {
   return p;
 }
 // Merge two progress files without losing a tick from either side (used when this device and the cloud both changed,
-// and when signing in on a device that already has progress). Generic on purpose: new state added later is covered
-// without listing it. Objects are merged key by key; two booleans become true if either is; a list or value present on
-// both sides keeps this device's (an emptier side loses); anything on one side only is kept.
-function mergeVal(a, b) {
-  if (a === undefined || a === null) return b;
-  if (b === undefined || b === null) return a;
-  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && a.length ? a : (Array.isArray(b) && b.length ? b : a);
-  if (typeof a === 'object' && typeof b === 'object') {
-    const o = {};
-    for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) o[k] = mergeVal(a[k], b[k]);
-    return o;
+// and when signing in on a device that already has progress). progress.updatedAt is stamped by save(); the newer
+// side wins every setting and single value (so a switch turned off on the newer device stays off), and its lists
+// (team and so on). What only ever grows is unioned so nothing earned is lost: ticks (checks), caught, and Nuzlocke
+// areas (a Pokémon dead on either side stays dead). Shiny hunts merge by Pokémon (highest count, found if either).
+// Anything new added to the progress later is covered by the generic rule without listing it here.
+// Known limit: unticking a box on one device while the other still has it ticked brings the tick back.
+const NUZ_RANK = { alive: 0, boxed: 1, missed: 2, dead: 3 };
+function mergeVal(n, o, path) {
+  if (n === undefined || n === null) return o;
+  if (o === undefined || o === null) return n;
+  if (/^saves\.[^.]+\.(checks|caught)\.[^.]+$/.test(path)) return n || o;
+  if (/^saves\.[^.]+\.nuz\.areas\.[^.]+$/.test(path) && n && o && n.dex === o.dex)
+    return { ...n, status: (NUZ_RANK[o.status] ?? 0) > (NUZ_RANK[n.status] ?? 0) ? o.status : n.status };
+  if (/^saves\.[^.]+\.shiny$/.test(path) && Array.isArray(n) && Array.isArray(o)) {
+    const by = new Map(); for (const h of o) by.set(h.dex, { ...h });
+    const out = n.map(h => { const x = by.get(h.dex); by.delete(h.dex); return x ? { ...h, count: Math.max(h.count || 0, x.count || 0), found: h.found || x.found } : h; });
+    return out.concat([...by.values()]);
   }
-  if (typeof a === 'boolean' && typeof b === 'boolean') return a || b;
-  return a === false || a === '' || a === 0 ? b : a;
+  if (Array.isArray(n) || Array.isArray(o)) return n;
+  if (typeof n === 'object' && typeof o === 'object') {
+    const r = {};
+    for (const k of new Set([...Object.keys(o), ...Object.keys(n)])) r[k] = mergeVal(n[k], o[k], path ? path + '.' + k : k);
+    return r;
+  }
+  return n;
 }
 function mergeProgress(local, remote) {
   const l = normaliseProgress(JSON.parse(JSON.stringify(local))), r = normaliseProgress(JSON.parse(JSON.stringify(remote)));
   if (!l) return r;
   if (!r) return l;
-  const m = mergeVal(l, r);
-  m.version = l.version;
+  const [n, o] = (l.updatedAt || 0) >= (r.updatedAt || 0) ? [l, r] : [r, l];
+  const m = mergeVal(n, o, '');
+  m.updatedAt = Math.max(l.updatedAt || 0, r.updatedAt || 0);
   return normaliseProgress(m);
 }
 function loadProgress() {
@@ -167,7 +179,7 @@ function loadProgress() {
   return migratePrefs({ version: 'FR', hideDone: false, saves: { FR: freshSave(), LG: freshSave() } });
 }
 function writeLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state.progress)); } catch (e) { /* storage blocked */ } }
-function save() { writeLocal(); sync.changed(); }
+function save() { state.progress.updatedAt = Date.now(); writeLocal(); sync.changed(); }
 const V = () => state.progress.version;
 const cur = () => state.progress.saves[V()];
 const inVersion = x => !x.versions || x.versions.includes(V());
@@ -1402,6 +1414,7 @@ function syncCard() {
       : `<p class="note">Enter an email address to keep your progress in the cloud and load it on another phone or computer by entering the same email there.</p>
         <form id="syncForm" class="toolbar"><input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email" required><button class="btn">Start syncing</button></form>`}
       <p class="note" id="syncStatus">${esc(sync.status)}</p>
+      <p class="note">If two devices change things before they sync, they are merged: nothing ticked on either one is lost, and the newer device's settings win. The one catch: a box you untick on one device comes back if the other device still has it ticked.</p>
       <p class="note"><strong>There is no password.</strong> Anyone who knows or guesses this email can load or overwrite this save, so don't use it for anything you need to keep private. The email is only used as a key: it is stored as a one-way hash, and no emails are sent.</p>
     </div>`;
 }

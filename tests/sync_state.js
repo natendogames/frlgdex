@@ -88,6 +88,23 @@ const HAS_LAYERS_SRC = fs.existsSync(path.join(ROOT, 'itemmap.js')) && /function
   if (!m2.saves[v].caught[5] || !m2.saves[v].checks.z || !m2.saves[v].checks['x:item:1'] || !m2.prefs) fail('old-format save did not merge');
   if (g('mergeProgress')(a, null).saves[v].checks['x:item:1'] !== true) fail('merge with nothing failed');
 
+  // reviewer cases, both argument orders: shiny hunts by Pokémon, Nuzlocke dead stays dead, settings come from the newer side
+  const D = (u, f) => { const p = mk(f); p.updatedAt = u; return p; };
+  for (const swap of [false, true]) {
+    const x = D(100, s => { s.shiny = [{ dex: 16, count: 500 }]; s.nuz = { on: true, dupes: true, areas: { r1: { dex: 1, status: 'alive' } } }; });
+    x.autoTeam = true; x.hideDone = false; x.prefs['spot-route'] = true;
+    const y = D(200, s => { s.shiny = [{ dex: 16, count: 900 }, { dex: 19, count: 300 }]; s.nuz = { on: true, dupes: true, areas: { r1: { dex: 1, status: 'dead' } } }; });
+    y.autoTeam = false; y.hideDone = true; y.prefs['spot-route'] = false;
+    const m = swap ? g('mergeProgress')(y, x) : g('mergeProgress')(x, y), t = m.saves[v], tag = swap ? ' (swapped)' : '';
+    const sh = Object.fromEntries((t.shiny || []).map(h => [h.dex, h.count]));
+    if (sh[16] !== 900 || sh[19] !== 300 || t.shiny.length !== 2) fail('shiny hunts not merged by Pokémon' + tag);
+    if (t.nuz.areas.r1.status !== 'dead') fail('Nuzlocke dead Pokémon revived' + tag);
+    if (m.autoTeam !== false || m.hideDone !== true || m.prefs['spot-route'] !== false) fail('settings turned off on the newer device came back on' + tag);
+  }
+  const lg = D(300, () => {}); lg.version = Object.keys(lg.saves)[0];
+  if (g('mergeProgress')(D(0, () => {}), lg).version !== lg.version) fail('version not taken from the newer save');
+  if (!(() => { g('setPref')('x', 1); return state.progress.updatedAt > 0; })()) fail('save() does not stamp progress.updatedAt');
+
   if (fails.length) { console.error(fails.join('\n')); process.exit(1); }
   console.log('sync state OK: only synced progress and the sync login are stored; map prefs sync; merge keeps both sides');
 })().catch(e => { console.error(e); process.exit(1); });
