@@ -15,9 +15,9 @@ const SPOT_DEFS = `<defs>
   <pattern id="sp-later" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--map-later-tint)"/><path d="M0 0v6" stroke="var(--map-later)" stroke-width="1.6"/></pattern>
   <marker id="sp-arrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="var(--map-route)"/></marker>
 </defs>`;
-// Map options (kept on this device): "First visit only" hides the parts you can't reach yet and what's in them;
+// Map options (saved with your progress and synced): "First visit only" hides the parts you can't reach yet and what's in them;
 // "Route line" draws the way through. Areas you can't reach yet are hatched and labelled with what they need.
-const spotOpt = (k, dflt) => { try { const v = localStorage.getItem('spot-' + k); return v === null ? dflt : v === '1'; } catch (e) { return dflt; } };
+const spotOpt = (k, dflt) => pref('spot-' + k, dflt);
 const spotOpts = () => ({ first: spotOpt('first', false), route: spotOpt('route', true) });
 function spotOptsHtml(o) {
   const box = (k, on, label, hint) => `<label class="spotopt"><input type="checkbox" data-spotopt="${k}"${on ? ' checked' : ''}> <b>${label}</b> <span class="note">${hint}</span></label>`;
@@ -127,19 +127,15 @@ function spotExitList(m) {
     .map(e => { const h = spotExitHref(e, m.map); return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(spotExitName(e))}</a>` : `<span class="tag exitlink">${esc(spotExitName(e))}</span>`; });
   return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>`;
 }
-// Layers: chips over the map turn each kind of marker on or off. Kept on this device (not synced).
+// Layers: chips over the map turn each kind of marker on or off. Saved with your progress and synced.
 const SPOT_LAYERS = [['items', 'Items'], ['hidden', 'Hidden items'], ['trainers', 'Trainers'], ['gifts', 'Gifts'], ['sight', 'Sight lines'],
   ['wild', 'Wild Pokémon areas'], ['done', 'Show done']];
 const SPOT_LAYER_ON = { items: true, hidden: true, trainers: true, gifts: true, sight: true, wild: false, later: true, done: false };
-const SPOT_LAYER_KEY = (typeof STORE_KEY === 'string' ? STORE_KEY : 'dex') + ':maplayers';
 function spotLayers() {
-  let o = {};
-  try { o = JSON.parse(localStorage.getItem(SPOT_LAYER_KEY)) || {}; } catch (e) { /* storage blocked */ }
-  return { ...SPOT_LAYER_ON, ...o };
+  return { ...SPOT_LAYER_ON, ...pref('layers', {}) };
 }
 function spotLayerSet(k, on) {
-  const o = spotLayers(); o[k] = on;
-  try { localStorage.setItem(SPOT_LAYER_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked */ }
+  setPref('layers', { ...pref('layers', {}), [k]: on });
 }
 const spotLayerChips = lay => `<div class="chips spotlayers" role="group" aria-label="Show on the map">${SPOT_LAYERS.map(([k, n]) =>
   `<button type="button" class="chip${lay[k] ? ' on' : ''}" data-layer="${k}" aria-pressed="${lay[k] ? 'true' : 'false'}">${n}</button>`).join('')}</div>`;
@@ -600,7 +596,7 @@ view.addEventListener('change', e => {
   if (e.target.dataset?.key && location.hash.startsWith('#/spot/')) setTimeout(() => route(true), 0);
   const k = e.target.dataset?.spotopt;
   if (k && location.hash.startsWith('#/spot/')) {
-    try { localStorage.setItem('spot-' + k, e.target.checked ? '1' : '0'); } catch (err) { /* private mode: just this time */ }
+    setPref('spot-' + k, !!e.target.checked);
     setTimeout(() => route(true), 0);
   }
 });
