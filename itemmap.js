@@ -62,10 +62,11 @@ function spotRoute(m) {
   return r;
 }
 // what the hatched areas need, in full, under the map
-function spotZoneList(m, first) {
+function spotZoneList(m, first, routeOn) {
   const z = m.zones;
-  if (!z || !z.n.length) return '';
-  return `<div class="spotzones"><b>${first ? 'Hidden for now' : 'Hatched: come back later'}</b>${z.n.map(([a, b]) => `<div class="note"><span class="zonetag">${esc(a)}</span> ${esc(b)}</div>`).join('')}</div>`;
+  const nr = m.noroute && routeOn ? `<p class="note spotnoroute"><b>No route line on this map.</b> Part of it is behind a puzzle (switches, gates or tides) that the walk can't solve, so the way to ${m.noroute.length} thing${m.noroute.length === 1 ? '' : 's'} here isn't drawn.</p>` : '';
+  if (!z || !z.n.length) return nr;
+  return nr + `<div class="spotzones"><b>${first ? 'Hidden for now' : 'Hatched: come back later'}</b>${z.n.map(([a, b]) => `<div class="note"><span class="zonetag">${esc(a)}</span> ${esc(b)}</div>`).join('')}</div>`;
 }
 const spotCache = {};
 const spotData = id => spotCache[id] ||= getJSON(`data/itemmaps/${id}.json`).catch(e => { delete spotCache[id]; throw e; });
@@ -187,7 +188,7 @@ function spotSvg(m, loc, target, checks, opts) {
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
   const minW = Math.min(m.w * 7, 2000);
   return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" viewBox="0 0 ${W} ${H}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
-    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotZoneList(m, o.first)}${spotKey(m, loc, target, checks, o)}`;
+    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotZoneList(m, o.first, o.route)}${spotKey(m, loc, target, checks, o)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
 function spotKey(m, loc, target, checks, opts) {
