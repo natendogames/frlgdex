@@ -331,9 +331,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Twins",
@@ -485,9 +485,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Tuber",
@@ -606,9 +606,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   },
   {
    "class": "Tuber",
@@ -702,9 +702,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Aroma Lady",
@@ -768,9 +768,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   }
  ],
  "verified": true,

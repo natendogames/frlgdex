@@ -530,9 +530,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Lass",
@@ -625,9 +625,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   },
   {
    "class": "Super Nerd",
@@ -666,9 +666,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "H"
+   "lbl": "G"
   },
   {
    "class": "Lass",
@@ -734,9 +734,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    7
    ],
-   "lbl": "I"
+   "lbl": "H"
   },
   {
    "class": "Biker",
@@ -798,9 +798,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    8
    ],
-   "lbl": "J"
+   "lbl": "I"
   },
   {
    "class": "Biker",
@@ -893,9 +893,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    9
    ],
-   "lbl": "K"
+   "lbl": "J"
   },
   {
    "class": "Gamer",
@@ -988,9 +988,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    10
    ],
-   "lbl": "L"
+   "lbl": "K"
   },
   {
    "class": "Super Nerd",
@@ -1108,9 +1108,9 @@
    "map": true,
    "mo": [
     0,
-    12
+    11
    ],
-   "lbl": "M"
+   "lbl": "L"
   }
  ],
  "verified": true,
