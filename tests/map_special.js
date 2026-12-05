@@ -1,0 +1,53 @@
+'use strict';
+// Special spots on the maps: one-off battles (Snorlax, legendaries, Electrode disguised as an item ball). Checks the map data against the place pages and that
+// the map page draws every marker, with come-back-later ones flagged.
+// Run: node tests/map_special.js
+const fs = require('fs'), path = require('path');
+const { loadApp } = require('./harness');
+const FILES = require('./files.json');
+const fails = [], fail = m => fails.push(m);
+(async () => {
+  const app = await loadApp(FILES);
+  const { state } = app, renderSpot = app.get('renderSpot');
+  const dir = path.join(__dirname, '..', 'data', 'itemmaps');
+  let battles = 0, berries = 0, zones = 0, later = 0;
+  const seen = new Set();
+  for (const f of fs.readdirSync(dir)) {
+    const lid = f.slice(0, -5), ms = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).maps, loc = state.locations[lid];
+    if (!loc) { fail(`${lid}: map data for an unknown place`); continue; }
+    let stars = 0, soil = 0, bands = 0;
+    for (const m of ms) {
+      if (!Array.isArray(m.special) || !Array.isArray(m.ground)) { fail(`${lid} ${m.map}: no special/ground lists`); continue; }
+      for (const s of m.special) {
+        if (!(s.x >= 0 && s.y >= 0 && s.x < m.w && s.y < m.h)) fail(`${lid} ${m.map}: special spot ${s.name} is off the map`);
+        if (m.tiles[s.y * m.w + s.x] === '#' && s.k === 'mon' && !/Kecleon/.test(s.name)) { /* sprites can stand on drawn walls (statues); fine */ }
+        if (!s.note || !s.name) fail(`${lid} ${m.map}: special spot without a name or note`);
+        if (s.later && !s.need) fail(`${lid} ${m.map}: ${s.name} is later but says nothing about what it needs`);
+        if (s.later) later++;
+        if (s.k === 'mon') { battles++; stars++; seen.add(s.name.split(' (')[0]); if (!s.dex) fail(`${lid}: ${s.name} has no dex number`); }
+        else if (s.k === 'berry') { berries++; soil++; } else fail(`${lid} ${m.map}: unknown special kind ${s.k}`);
+      }
+      for (const [x, y, n, k] of m.ground) {
+        zones++; bands++;
+        if (!'dmr'.includes(k) || x < 0 || n < 1 || x + n > m.w || y < 0 || y >= m.h) fail(`${lid} ${m.map}: bad zone ${[x, y, n, k]}`);
+      }
+    }
+    app.ctx.location.hash = `#/spot/${lid}/all`;
+    await renderSpot(lid, 'all');
+    const h = app.view.innerHTML || '';
+    const count = c => (h.match(new RegExp('class="' + c + '"', 'g')) || []).length;
+    if (count('spotspecial') !== ms.reduce((a, m) => a + m.special.length, 0)) fail(`${lid}: the map page doesn't draw every special spot`);
+    if (!stars && !soil && !bands && /spotspecial/.test(h)) fail(`${lid}: special markers drawn with none in the data`);
+    // a one-off battle on the map must also be an encounter on the place page (the Pokédex counts it)
+    for (const m of ms) for (const s of m.special) if (s.k === 'mon') {
+      const names = s.name.split(' (')[0].split(' or ');
+      for (const nm of names) if (!['Marowak', 'Hypno'].includes(nm) && !loc.encounters.some(e => e.name === nm && ['static', 'gift'].includes(e.method))) fail(`${lid}: ${nm} is marked on the map but is not a static encounter on the page`);
+    }
+  }
+  // every static encounter that has a script spot on a drawn map should be marked somewhere on that place's map
+  for (const name of ['Snorlax', 'Zapdos', 'Moltres', 'Articuno', 'Mewtwo', 'Lugia', 'Ho-Oh', 'Deoxys', 'Electrode'])
+    if (!seen.has(name)) fail(`${name} is not marked on any map`);
+  console.log(`${battles} one-off battles, ${berries} berry trees, ${zones} special-ground strips; ${later} come back later`);
+  if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
+  console.log('special spots are marked on the maps');
+})();
