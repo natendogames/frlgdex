@@ -12,11 +12,11 @@ const PROG_BADGES = [
   { id: 'leader-koga', loc: 'fuchsia-city', name: 'Soul Badge' }, { id: 'leader-sabrina', loc: 'saffron-city', name: 'Marsh Badge' },
   { id: 'leader-blaine', loc: 'cinnabar-island', name: 'Volcano Badge' }, { id: 'leader-giovanni', loc: 'viridian-city', name: 'Earth Badge' }];
 const PROG_ABILITIES = {
-  cut: { name: 'Cut', gift: ['ss-anne', 'item-captains-office-hm01', 'HM01 Cut (S.S. Anne captain)'], badge: 'leader-misty', re: /^Cut\b/ },
-  surf: { name: 'Surf', gift: ['safari-zone', 'item-secret-house-hm03', 'HM03 Surf (Safari Zone Secret House)'], badge: 'leader-koga', re: /^Surf\b/ },
-  strength: { name: 'Strength', gift: ['fuchsia-city', 'item-wardens-house-hm04', 'HM04 Strength (Safari Zone warden, Fuchsia City)'], badge: 'leader-erika', re: /^Strength\b/ },
+  cut: { name: 'Cut', gift: ['ss-anne', 'item-captains-office-hm01', 'HM01 Cut (S.S. Anne captain)'], badge: 'leader-misty', re: /^Cut\b/i },
+  surf: { name: 'Surf', gift: ['safari-zone', 'item-secret-house-hm03', 'HM03 Surf (Safari Zone Secret House)'], badge: 'leader-koga', re: /^Surf\b/i },
+  strength: { name: 'Strength', gift: ['fuchsia-city', 'item-wardens-house-hm04', 'HM04 Strength (Safari Zone warden, Fuchsia City)'], badge: 'leader-erika', re: /^Strength\b/i },
   'rock-smash': { name: 'Rock Smash', gift: ['ember-spa', 'item-kindle-road-ember-spa-hm06', 'HM06 Rock Smash (Ember Spa, One Island)'], badge: 'leader-sabrina', re: /^Rock Smash\b/ },
-  waterfall: { name: 'Waterfall', gift: ['icefall-cave', 'icefall-cave-1f-hm07', 'HM07 Waterfall (Icefall Cave)', 'item'], badge: 'leader-blaine', re: /^Waterfall\b/ },
+  waterfall: { name: 'Waterfall', gift: ['icefall-cave', 'icefall-cave-1f-hm07', 'HM07 Waterfall (Icefall Cave)', 'item'], badge: 'leader-blaine', re: /^Waterfall\b/i },
   'old-rod': { name: 'Old Rod', gift: ['vermilion-city', 'item-house-1-old-rod', 'Old Rod (Vermilion City)'] },
   'good-rod': { name: 'Good Rod', gift: ['fuchsia-city', 'item-house-2-good-rod', 'Good Rod (Fuchsia City)'] },
   'super-rod': { name: 'Super Rod', gift: ['route-12', 'item-fishing-house-super-rod', 'Super Rod (Route 12)'] }
