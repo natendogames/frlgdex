@@ -45,6 +45,20 @@ for (const l of index) {
   const tl = (loc.trainers || []).filter(t => t.later && t.lbl).sort((a, b) => num(a.lbl) - num(b.lbl));
   for (let i = 1; i < tl.length; i++) if (stage(tl[i]) < stage(tl[i - 1])) fail(`${l.id}: trainer ${tl[i].name} (${tl[i].lbl}) comes back earlier than ${tl[i - 1].name} (${tl[i - 1].lbl}) but is lettered after`);
 }
+// a gym leader comes after every trainer in their gym, and a trainer drawn on two tiles (Gina & Mia) has one letter
+for (const l of index) {
+  const loc = JSON.parse(fs.readFileSync(path.join(D, l.file), 'utf8'));
+  const ts = (loc.trainers || []).filter(t => t.lbl);
+  for (const ld of ts.filter(t => t.class === 'Leader' && /^Gym/.test(t.area || ''))) {
+    for (const t of ts) if (t !== ld && /^Gym/.test(t.area || '') && t.class !== 'Leader' && !!t.later === !!ld.later && num(t.lbl) > num(ld.lbl))
+      fail(`${l.id}: Leader ${ld.name} (${ld.lbl}) is lettered before gym trainer ${t.name} (${t.lbl})`);
+  }
+  const f = path.join(D, 'itemmaps', l.id + '.json');
+  if (!fs.existsSync(f)) continue;
+  const lbls = {};
+  for (const m of JSON.parse(fs.readFileSync(f, 'utf8')).maps) for (const t of m.trainers || []) (lbls[t.id] ||= new Set()).add(t.lbl);
+  for (const [id, set] of Object.entries(lbls)) if (set.size > 1) fail(`${l.id}: trainer ${id} has ${set.size} letters (${[...set].join(', ')})`);
+}
 // hand-checked orders
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'walk_order_cases.json'), 'utf8'));
 let checked = 0;

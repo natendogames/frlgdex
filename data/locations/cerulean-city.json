@@ -686,9 +686,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Leader",
@@ -761,9 +761,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "B"
+   "lbl": "C"
   }
  ],
  "verified": true,

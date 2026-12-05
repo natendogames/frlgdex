@@ -15,7 +15,7 @@ behaviour, as runs along a row ([x, y, length, kind], kind d dive, m Mach Bike, 
 Tile letters: # blocked (walls, trees, rocks, buildings), . walkable, g tall grass, w water, f waterfall, s sand,
 i ice, l ledge (jump down).
 """
-import collections, json, os
+import collections, heapq, json, os
 
 def _classes(world):
     names = {v: k for k, v in world.mb.items()}
@@ -171,7 +171,7 @@ def place_walk(world, names, place_of):
     order, best = getattr(world, 'order', {}), getattr(world, 'best', {})
     names = [n for n in names if n in world.maps and world.grid(n)]
     tiles = {k: o for k, o in order.items() if k[0] in set(names)}
-    inf = (float('inf'), float('inf'), 1, 0, 0)
+    inf = (float('inf'), float('inf'), 1, 0, 0, 0)
     if not tiles: return lambda n, x, y: inf
     stage = {k: best.get(k, (0,))[0] for k in tiles}
     jumps = getattr(world, 'jump', {})
@@ -240,20 +240,46 @@ def _part_key(world, ent, region, links, place_of, here):
     path, p = [], pick[0] if pick else ent  # a dead end (a house, a tower): it all branches off the way in
     while p != ent: path.append(p); p = prev[p]
     path.append(ent); path.reverse()
-    # for every tile, where along the main route you turn off for it and how far in it is
-    # (and, for a branch through a door or ladder, how far in you step onto each map: you see one floor or house
-    # through before the next)
-    anchor, q = {p: (i, 0, 0) for i, p in enumerate(path)}, collections.deque(path)
-    while q:
-        p = q.popleft()
-        i, d, e = anchor[p]
+    # for every tile, where along the main route you turn off for it and how far in it is. Going through a door or
+    # down a ladder counts as a long way here, so a tile goes with the route tiles on its own map if it can (Mt. Moon
+    # 1F next to a ladder belongs to 1F's stretch of the route, not to wherever that ladder comes out further on).
+    # A branch through a door is taken when you pass the door: everything behind it comes at the step you'd go in,
+    # one map at a time.
+    DOOR = 40
+    best, heap, tick = {}, [], 0
+    for i, p in enumerate(path):
+        best[p] = (0, i, 0, 0, False)
+        heap.append((0, i, tick, p)); tick += 1
+    heapq.heapify(heap)
+    while heap:
+        c, i, _, p = heapq.heappop(heap)
+        if best[p][0] != c or best[p][1] != i: continue
+        _, _, steps, e, crossed = best[p]
         for n2 in links(p):
-            if n2 in region and n2 not in anchor:
-                anchor[n2] = (i, d + 1, d + 1 if n2[0] != p[0] else e); q.append(n2)
+            if n2 not in region: continue
+            cross = n2[0] != p[0]
+            c2 = c + (DOOR if cross else 1)
+            if n2 in best and (best[n2][0], best[n2][1]) <= (c2, i): continue
+            s2 = steps + 1
+            # e: the step you come onto this map at (the whole of one house or floor goes together), or for a tile
+            # on the route's own map, the step you reach it at
+            e2, x2 = (s2, True) if cross else (e, True) if crossed else (s2, False)
+            best[n2] = (c2, i, s2, e2, x2)
+            tick += 1; heapq.heappush(heap, (c2, i, tick, n2))
+    on = set(path)
+    # Outdoors you step into a house as you pass its door; inside a cave or building you see the rest of the floor
+    # before taking a side ladder or stairs (Mt. Moon 1F's trainers before the Rocket down a side ladder): a branch
+    # through a door off an indoor stretch of the route waits until that stretch's end.
+    outdoor = lambda n: world.maps[n].get('map_type') in ('MAP_TYPE_ROUTE', 'MAP_TYPE_TOWN', 'MAP_TYPE_CITY', 'MAP_TYPE_OCEAN_ROUTE')
+    run_end = list(range(len(path)))
+    for j in range(len(path) - 2, -1, -1):
+        if path[j + 1][0] == path[j][0]: run_end[j] = run_end[j + 1]
     def key(p):
-        if p not in anchor: return (float('inf'), 1, 0, 0)
-        i, d, e = anchor[p]
-        return (i, 0 if d else 1, e, d)  # a side branch before the main route at the same point
+        if p not in best: return (float('inf'), 1, 0, 0, 0)
+        c, i, steps, e, crossed = best[p]
+        later = crossed and not outdoor(path[i][0])
+        if later: i = run_end[i]
+        return (i, 1 if p in on else 0, int(later), e, steps)  # a side branch before the main route at the same point
     return key
 
 SIDES = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
@@ -351,7 +377,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             if l != lid or tid not in tnames or (x, y) in seen: continue
             seen.add((x, y))
             t = tnames[tid]
-            tr = {'id': tid, 'x': x, 'y': y, 'name': f"{t.get('class', '')} {t.get('name', '')}".strip()}
+            tr = {'id': tid, 'x': x, 'y': y, 'name': f"{t.get('class', '')} {t.get('name', '')}".strip(), '_cls': t.get('class')}
             # how far they see and which way they look (sight lines on the map)
             ev = next((e for e in world.maps[name].get('object_events') or [] if e.get('x') == x and e.get('y') == y
                        and e.get('trainer_type', 'TRAINER_TYPE_NONE') not in ('TRAINER_TYPE_NONE', '0')), None)
@@ -402,9 +428,21 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             'special': sorted(special, key=lambda s: (bool(s.get('later')), s['y'], s['x'])), 'ground': ground,
             'exits': exits(world, name, w, h, lambda x, y: cls(cells[y * w + x][0], cells[y * w + x][2]) == '#', place_maps, locs)})
     for lid, ms in files.items():
-        srt = lambda t: (bool(t.get('later')), t['_s'], t['_k'], t['y'], t['x'])
+        # a gym leader waits at the end of their gym: after every gym trainer, on any floor of it
+        gym = lambda mp: mp[:mp.index('_Gym') + 4] if '_Gym' in mp else None
+        for m in ms:
+            for t in m['trainers']:
+                t['_ld'] = 0
+                if t.get('_cls') == 'Leader' and gym(m['map']):
+                    rest = [x['_k'] for m2 in ms if gym(m2['map']) == gym(m['map']) for x in m2['trainers'] if x.get('_cls') != 'Leader' and bool(x.get('later')) == bool(t.get('later'))]
+                    t['_k'], t['_ld'] = max(rest + [t['_k']]), 1
+        srt = lambda t: (bool(t.get('later')), t['_s'], t['_k'], t.get('_ld', 0), t['y'], t['x'])
         trainers = sorted((t for m in ms for t in m['trainers']), key=srt)
-        for i, t in enumerate(trainers): t['o'], t['lbl'] = i, letter(i)
+        # one letter per trainer, even one drawn on two tiles (Gina & Mia, Tate & Liza)
+        n, at = 0, {}
+        for t in trainers:
+            if t['id'] in at: t['o'], t['lbl'] = at[t['id']]; continue
+            t['o'], t['lbl'] = n, letter(n); at[t['id']] = (n, t['lbl']); n += 1
         # items and gift givers share the numbers; everything one person gives you shares that person's number
         got = sorted(((m['map'], t, t in m['gifts']) for m in ms for t in m['items'] + m['gifts']), key=lambda e: srt(e[1]) + (e[2],))
         n, at = 0, {}
@@ -419,7 +457,8 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             for i, t in enumerate(sorted(m['items'] + m['gifts'] + m['trainers'], key=lambda t: srt(t) + (t in m['trainers'],))): t['w'] = i
             for kind in ('items', 'trainers', 'gifts'):
                 m[kind].sort(key=lambda t: t['o'])
-                for t in m[kind]: del t['_k'], t['_s']
+                for t in m[kind]:
+                    for f in ('_k', '_s', '_ld', '_cls'): t.pop(f, None)
     d = os.path.join(out, 'itemmaps')
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d):

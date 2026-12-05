@@ -1,6 +1,77 @@
 [
-  {"loc": "route-24", "kind": "trainers", "why": "Nugget Bridge, walking north from Cerulean", "order": ["bug-catcher-cale", "lass-ali", "youngster-timmy", "lass-reli", "camper-ethan", "team-rocket-grunt-6"]},
-  {"loc": "pokemon-tower", "kind": "trainers", "why": "up the tower floor by floor", "areas": ["2F", "3F", "4F", "5F", "6F", "7F"]},
-  {"loc": "mt-moon", "kind": "trainers", "why": "1F trainers near the entrance before the Rocket grunts below", "order": ["bug-catcher-kent", "lass-iris", "team-rocket-grunt-2", "super-nerd-miguel"]},
-  {"loc": "viridian-forest", "kind": "trainers", "why": "walking north from Route 2", "order": ["bug-catcher-rick", "bug-catcher-doug", "bug-catcher-anthony", "bug-catcher-charlie", "bug-catcher-sammy"]}
+  {
+    "loc": "route-24",
+    "kind": "trainers",
+    "why": "Nugget Bridge, walking north from Cerulean",
+    "order": [
+      "bug-catcher-cale",
+      "lass-ali",
+      "youngster-timmy",
+      "lass-reli",
+      "camper-ethan",
+      "team-rocket-grunt-6"
+    ]
+  },
+  {
+    "loc": "pokemon-tower",
+    "kind": "trainers",
+    "why": "up the tower floor by floor",
+    "areas": [
+      "2F",
+      "3F",
+      "4F",
+      "5F",
+      "6F",
+      "7F"
+    ]
+  },
+  {
+    "loc": "mt-moon",
+    "kind": "trainers",
+    "why": "1F first (all its trainers), then the Rocket grunts down the ladders (reviewer, 2026-12-05)",
+    "order": [
+      "bug-catcher-kent",
+      "lass-iris",
+      "super-nerd-jovan",
+      "bug-catcher-robby",
+      "lass-miriam",
+      "youngster-josh",
+      "hiker-marcos",
+      "team-rocket-grunt-2",
+      "super-nerd-miguel"
+    ]
+  },
+  {
+    "loc": "viridian-forest",
+    "kind": "trainers",
+    "why": "walking north from Route 2",
+    "order": [
+      "bug-catcher-rick",
+      "bug-catcher-doug",
+      "bug-catcher-anthony",
+      "bug-catcher-charlie",
+      "bug-catcher-sammy"
+    ]
+  },
+  {
+    "loc": "mt-moon",
+    "kind": "items",
+    "why": "1F items before the floors below",
+    "order": [
+      "1f-tm09",
+      "1f-rare-candy",
+      "1f-escape-rope",
+      "1f-moon-stone",
+      "hidden-b1f-tinymushroom-3"
+    ]
+  },
+  {
+    "loc": "pewter-city",
+    "kind": "trainers",
+    "why": "gym trainer before Brock",
+    "order": [
+      "camper-liam",
+      "leader-brock"
+    ]
+  }
 ]

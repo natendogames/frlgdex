@@ -402,9 +402,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "H"
+   "lbl": "G"
   },
   {
    "class": "Super Nerd",
@@ -444,9 +444,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   },
   {
    "class": "Super Nerd",
@@ -510,9 +510,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Burglar",
@@ -552,9 +552,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Super Nerd",
@@ -672,9 +672,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   },
   {
    "class": "Super Nerd",
@@ -763,9 +763,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Burglar",
@@ -984,9 +984,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    7
    ],
-   "lbl": "B"
+   "lbl": "H"
   }
  ],
  "verified": true,

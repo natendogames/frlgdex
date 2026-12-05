@@ -390,25 +390,13 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "6"
+   "lbl": "5"
   },
   {
    "id": "2f-tm07",
    "name": "TM07",
-   "hidden": false,
-   "where": "2F",
-   "map": true,
-   "mo": [
-    0,
-    8
-   ],
-   "lbl": "9"
-  },
-  {
-   "id": "2f-full-heal",
-   "name": "Full Heal",
    "hidden": false,
    "where": "2F",
    "map": true,
@@ -419,8 +407,8 @@
    "lbl": "8"
   },
   {
-   "id": "2f-tm37",
-   "name": "TM37",
+   "id": "2f-full-heal",
+   "name": "Full Heal",
    "hidden": false,
    "where": "2F",
    "map": true,
@@ -431,6 +419,18 @@
    "lbl": "7"
   },
   {
+   "id": "2f-tm37",
+   "name": "TM37",
+   "hidden": false,
+   "where": "2F",
+   "map": true,
+   "mo": [
+    0,
+    5
+   ],
+   "lbl": "6"
+  },
+  {
    "id": "3f-max-revive",
    "name": "Max Revive",
    "hidden": false,
@@ -438,9 +438,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    8
    ],
-   "lbl": "10"
+   "lbl": "9"
   },
   {
    "id": "3f-tm50",
@@ -450,9 +450,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    9
    ],
-   "lbl": "5"
+   "lbl": "10"
   }
  ],
  "gifts": [],
@@ -870,9 +870,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    6
    ],
-   "lbl": "I"
+   "lbl": "G"
   },
   {
    "class": "Black Belt",
@@ -969,9 +969,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    3
    ],
-   "lbl": "F"
+   "lbl": "D"
   },
   {
    "class": "Tamer",
@@ -1037,9 +1037,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    4
    ],
-   "lbl": "G"
+   "lbl": "E"
   },
   {
    "class": "Juggler",
@@ -1077,9 +1077,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    5
    ],
-   "lbl": "H"
+   "lbl": "F"
   },
   {
    "class": "Poké Maniac",
@@ -1242,9 +1242,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    7
    ],
-   "lbl": "L"
+   "lbl": "H"
   },
   {
    "class": "Cool Trainer",
@@ -1393,9 +1393,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    9
    ],
-   "lbl": "E"
+   "lbl": "J"
   },
   {
    "class": "Cool Trainer",
@@ -1541,9 +1541,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    8
    ],
-   "lbl": "D"
+   "lbl": "I"
   },
   {
    "class": "Cool Trainer",
@@ -1839,9 +1839,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    11
    ],
-   "lbl": "J"
+   "lbl": "L"
   }
  ],
  "verified": true,
