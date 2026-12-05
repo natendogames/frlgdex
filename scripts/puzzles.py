@@ -219,14 +219,14 @@ def thin_sections(f):
         out.append(comp)
     return out
 
-def solve(world, name, items, order_start=None, people=()):
-    out = solve_all(world, name, items, order_start, people)
+def solve(world, name, items, order_start=None, people=(), gifts=()):
+    out = solve_all(world, name, items, order_start, people, gifts)
     if out:
         f = Floor(world, name)
         for p in out: p['warps'] = sorted([list(w) for w in f.warps])  # the warp tiles that fire as soon as you step on them
     return out
 
-def solve_all(world, name, items, order_start=None, people=()):
+def solve_all(world, name, items, order_start=None, people=(), gifts=()):
     """The puzzles on one map: a list of {kind, title, from, to, path, steps, ...}. `items`: [{'x','y','name'}]."""
     g = world.grid(name)
     if not g: return []
@@ -241,7 +241,7 @@ def solve_all(world, name, items, order_start=None, people=()):
     if not kinds & {'ice', 'spin', 'thin', 'cracked'} and not f.boulders and not f.pads:
         out = []
         goals = []
-        for it in items + list(people):
+        for it in items + list(people) + list(gifts):  # (a person stands still: you stop beside them)
             st = {(it['x'] + dx, it['y'] + dy) for dx, dy in DIRS.values()}
             goals.append((it['name'], {t for t in st if f.inside(*t) and f.open(*t)}, 'item', (it['x'], it['y'])))
         return entry_puzzles(world, name, f, starts, goals, out)
@@ -295,7 +295,9 @@ def solve_all(world, name, items, order_start=None, people=()):
 def entry_puzzles(world, name, f, starts, goals, done):
     """Parts of a floor you can only walk to from another way in: a warp on another map (Silph Co's 7F pad lands in 11F's
     walled-off west half). The route starts at that warp's landing tile and says where the warp is."""
-    if not name.startswith('SilphCo_') or len(starts) < 2 or f.boulders or f.pads: return []
+    # Silph Co's Card Key doors are drawn shut here, which would make most of a floor look cut off; with them counted as open
+    # (checked floor by floor against the warp events) 11F's west half is the one part with no other way in
+    if name != 'SilphCo_11F' or len(starts) < 2 or f.boulders or f.pads: return []
     # the way up from the floor below is the map's first warp: that is the part of the floor you walk into
     evs = world.maps[name].get('warp_events') or []
     first = next(((e['x'], e['y']) for e in evs[:1] if isinstance(e.get('x'), int)), starts[0])
