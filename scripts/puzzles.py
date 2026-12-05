@@ -409,8 +409,11 @@ def boulder_puzzles(world, name, f, starts, goals, cap=2500):
             if not steps: continue
             if any(o['to'] == list(gp) for o in out): continue
             out.append({'kind': 'boulder', 'from': list(s), 'to': list(gp), 'goal': gk, 'name': label if gk != 'exit' else None,
-                        'pushes': [{'boulder': list(b), 'dir': d, 'by': list(st), 'to': list(de), 'hole': h} for b, d, st, de, h in steps],
-                        'path': [list(s), list(end)], 'steps': push_text(steps)})
+                        'pushes': [{'boulder': list(b), 'dir': d, 'by': list(st), 'to': list(de), 'hole': h,
+                                   **({'opens': [list(t) for t in sw[de]]} if de in sw and not h else {})} for b, d, st, de, h in steps],
+                        'path': [list(s), list(end)], 'steps': push_text(steps),
+                        **({'shut': sorted(list(t) for t in barrier)} if barrier else {}),
+                        'elev': ''.join('%x' % (f.cells[i][1] & 15) for i in range(f.w * f.h))})
     return out[:6]
 
 def push_text(steps):

@@ -50,13 +50,16 @@ const ARROW = { '→': 'R', '←': 'L', '↑': 'U', '↓': 'D' };
           // replay the pushes on the drawn tiles: you must be able to walk to the pushing square, the boulder is there,
           // and the square beyond is free
           let rocks = new Set((m.objects || []).filter(o => o[2] === 'strength').map(o => o.slice(0, 2).join(',')));
+          const shut = new Set((p.shut || []).map(t => t.join(',')));  // barrier tiles a floor switch opens
+          const el = (x, y) => parseInt(p.elev[y * m.w + x], 16);  // steps between different heights are blocked (0 and 15 go with anything)
+          const level = (x, y, nx, ny) => { const a = el(x, y), b = el(nx, ny); return a === 0 || a === 15 || b === 0 || b === 15 || a === b; };
           const walk = (from) => {
             const seen = new Set([from.join(',')]), st = [from];
             while (st.length) {
               const [x, y] = st.pop();
               for (const [dx, dy] of Object.values(DIR)) {
                 const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
-                if (seen.has(k) || rocks.has(k) || !open(nx, ny, true) || door(nx, ny)) continue;
+                if (seen.has(k) || rocks.has(k) || shut.has(k) || !level(x, y, nx, ny) || !open(nx, ny, true) || door(nx, ny)) continue;
                 seen.add(k); st.push([nx, ny]);
               }
             }
@@ -77,6 +80,7 @@ const ARROW = { '→': 'R', '←': 'L', '↑': 'U', '↓': 'D' };
             const hole = T(u.to[0], u.to[1]) === 'o';
             if (!hole && (!open(u.to[0], u.to[1], true) || rocks.has(u.to.join(',')) || door(u.to[0], u.to[1]))) fail(`${tag}: push ${j + 1}: the boulder can't move to ${u.to}`);
             rocks.delete(bk); if (!hole) rocks.add(u.to.join(','));
+            for (const t of u.opens || []) shut.delete(t.join(','));  // a boulder on the floor switch opens its barrier
             at = u.boulder;  // you step into the boulder's square
           });
           const reg = walk(at), gp = p.to.join(',');
