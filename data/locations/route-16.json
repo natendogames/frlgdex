@@ -55,7 +55,10 @@
     "LG"
    ],
    "levels": "30",
-   "notes": "One chance: save first"
+   "notes": "One chance: save first",
+   "after": "pokemon-tower",
+   "need": "the Poké Flute (Mr. Fuji gives it in Lavender Town after Pokémon Tower)",
+   "later": true
   }
  ],
  "items": [

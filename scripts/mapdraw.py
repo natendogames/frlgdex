@@ -40,9 +40,20 @@ def _zone_kinds(world):
         elif k == 'MB_BUMPY_SLOPE' or k.endswith('_RAIL'): out[v] = 'r'
     return out
 
-def zones(world, cells, w, h, kinds=None):
+def dive_ok(world, name):
+    """Can you Dive on this map? Only where the game lets you: a map with a dive connection (down to the sea floor), or
+    a script that sets a dive warp. Deep water elsewhere (Aqua Hideout, Marine Cave, Navel Rock, the sea floor itself)
+    is just water."""
+    if 'Underwater' in name: return False  # the sea floor: every tile is deep water, you surface anywhere
+    m = world.maps[name]
+    if any(c.get('direction') == 'dive' for c in m.get('connections') or []): return True
+    try: return 'setdivewarp' in open(world.P('data/maps', name, 'scripts.inc'), encoding='utf-8').read()
+    except OSError: return False
+
+def zones(world, cells, w, h, kinds=None, dive=True):
     """Runs of special tiles along each row: [[x, y, length, kind], ...]."""
     kinds = kinds if kinds is not None else _zone_kinds(world)
+    if not dive: kinds = {b: k for b, k in kinds.items() if k != 'd'}
     out = []
     for y in range(h):
         x = 0
@@ -282,11 +293,13 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             t = tnames[tid]
             trainers.append({'id': tid, 'x': x, 'y': y, 'name': f"{t.get('class', '')} {t.get('name', '')}".strip(), '_cls': t.get('class')})
         special = [dict(s) for s in (special_pos or {}).get(name, [])]
-        # a map with nothing to find or fight is left out (Pokémon Centers, Marts, plain houses), except the outdoors
-        if not items and not trainers and not gifts and not special and area != 'Outside': continue
         g = world.grid(name)
         if not g: continue
         w, h, cells = g
+        ground = zones(world, cells, w, h, zk, dive_ok(world, name))
+        # a map with nothing to find or fight is left out (Pokémon Centers, Marts, plain houses), except the outdoors
+        # (and a map with a Dive spot, a bike slope or rails on it)
+        if not items and not trainers and not gifts and not special and not ground and area != 'Outside': continue
         m = world.maps[name]
         spots = {(i['x'], i['y']) for i in items} | {(t['x'], t['y']) for t in trainers} | {(g['x'], g['y']) for g in gifts} | {(s['x'], s['y']) for s in special}
         objs = []
@@ -313,7 +326,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs,
             'doors': [list(d) for d in sorted({(e['x'], e['y']) for e in m.get('warp_events') or [] if isinstance(e.get('x'), int)})],
             'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})],
-            'special': sorted(special, key=lambda s: (bool(s.get('later')), s['y'], s['x'])), 'ground': zones(world, cells, w, h, zk),
+            'special': sorted(special, key=lambda s: (bool(s.get('later')), s['y'], s['x'])), 'ground': ground,
             'exits': exits(world, name, w, h, lambda x, y: cls(cells[y * w + x][0], cells[y * w + x][2]) == '#', place_maps, locs)})
     for lid, ms in files.items():
         # a gym leader waits at the end of their gym: after every gym trainer, on any floor of it
