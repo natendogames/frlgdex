@@ -1,7 +1,5 @@
 {
-  "edges": [
-    {"maps": ["Route11", "Route12"], "why": "FireRed's own connection offsets around the Saffron - Route 6 - Vermilion - Route 11 - Route 12 - Lavender - Route 8 loop don't add up (SaffronCity_Connection says 12 where Route 6 says 0), so one edge of the loop is 12 tiles off"}
-  ],
+  "edges": [],
   "overlaps": [],
   "notOnMap": []
 }
