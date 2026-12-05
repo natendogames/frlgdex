@@ -41,12 +41,21 @@ const fails = [], fail = m => fails.push(m);
     // a one-off battle on the map must also be an encounter on the place page (the Pokédex counts it)
     for (const m of ms) for (const s of m.special) if (s.k === 'mon') {
       const names = s.name.split(' (')[0].split(' or ');
-      for (const nm of names) if (!['Marowak', 'Hypno'].includes(nm) && !loc.encounters.some(e => e.name === nm && ['static', 'gift'].includes(e.method))) fail(`${lid}: ${nm} is marked on the map but is not a static encounter on the page`);
+      for (const nm of names) if (!['Marowak', 'Ghost Marowak'].includes(nm) && !loc.encounters.some(e => e.name === nm && ['static', 'gift'].includes(e.method))) fail(`${lid}: ${nm} is marked on the map but is not a static encounter on the page`);
     }
   }
   // every static encounter that has a script spot on a drawn map should be marked somewhere on that place's map
   for (const name of ['Snorlax', 'Zapdos', 'Moltres', 'Articuno', 'Mewtwo', 'Lugia', 'Ho-Oh', 'Deoxys', 'Electrode'])
     if (!seen.has(name)) fail(`${name} is not marked on any map`);
+  const byMap = {};
+  for (const f of fs.readdirSync(dir)) for (const m of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).maps) byMap[m.map] = { place: f.slice(0, -5), ...m };
+  // Snorlax needs the Poké Flute and the Tower's ghost needs the Silph Scope (stated, one marker for the ghost)
+  const need = (n, re) => { const l = Object.values(byMap).flatMap(m => m.special.filter(s => s.name.startsWith(n))); if (l.length && l.some(s => !re.test(s.need || ''))) fail(`${n}: a marker doesn't say what it needs (${re})`); return l.length; };
+  need('Snorlax', /Poké Flute/); need('Ghost Marowak', /Silph Scope/);
+  // both are reached before what opens them: dashed (later) on the map, and later on the place page rows
+  for (const m of Object.values(byMap)) for (const s of m.special) if (/^(Snorlax|Ghost Marowak)/.test(s.name) && !s.later) fail(`${m.map}: ${s.name} must be come-back-later`);
+  for (const id of ['route-12', 'route-16']) { const e = (state.locations[id].encounters || []).find(x => x.name === 'Snorlax' && x.method === 'static'); if (!e || !e.after || !/Poké Flute/.test(e.need || '')) fail(`${id}: Snorlax row has no after/need`); }
+  if (byMap.PokemonTower_6F && byMap.PokemonTower_6F.special.filter(s => /Marowak/.test(s.name)).length !== 1) fail('Pokémon Tower 6F: the ghost should have exactly one marker');
   console.log(`${battles} one-off battles, ${berries} berry trees, ${zones} special-ground strips; ${later} come back later`);
   if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
   console.log('special spots are marked on the maps');

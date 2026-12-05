@@ -69,7 +69,7 @@ function spotZoneList(m, first, routeOn) {
   return nr + `<div class="spotzones"><b>${first ? 'Hidden for now' : 'Hatched: come back later'}</b>${z.n.map(([a, b]) => `<div class="note"><span class="zonetag">${esc(a)}</span> ${esc(b)}</div>`).join('')}</div>`;
 }
 const SPOT_ZONE = { d: ['var(--map-dive)', 'Deep water: Dive here'], m: ['var(--map-mach)', 'Mach Bike slope'], r: ['var(--map-acro)', 'Acro Bike rail or bumpy slope'] };
-const spotSpecialText = sp => `${sp.name}${sp.later ? ` (come back later: ${sp.need})` : ''} · ${sp.note}`;
+const spotSpecialText = sp => `${sp.name}${sp.later ? ` (come back later: ${sp.need})` : sp.need ? ` (needs ${sp.need})` : ''} · ${sp.note}`;
 const spotCache = {};
 const spotData = id => spotCache[id] ||= getJSON(`data/itemmaps/${id}.json`).catch(e => { delete spotCache[id]; throw e; });
 // the button on an item row or trainer card (a trainer's target is "trainer:<id>")
@@ -227,7 +227,7 @@ function spotKey(m, loc, target, checks, opts) {
     (t.later ? laterRows : rows).push(checkRow(k, checks[k], `<b class="spotnum trainer">${tr.label}</b> ${esc(tr.name)}`, (checks[k] ? 'Trainer · beaten' : 'Trainer') + (t.later && t.reach ? ` · needs ${esc(t.reach)}` : ''), `<a class="info" href="${spotHref(locId, 'trainer:' + tr.id)}">ⓘ</a>`));
   }
   // one-off battles and berry trees have nothing to tick here: listed so they can be found on the map
-  for (const sp of m.special || []) (sp.later ? laterRows : rows).push(`<div class="row spotspecialrow"><div class="rowbody"><b>${sp.k === 'berry' ? '●' : '★'} ${esc(sp.name)}</b><span class="sub">${esc(sp.note)}${sp.later ? ` · needs ${esc(sp.need)}` : ''}</span></div></div>`);
+  for (const sp of m.special || []) (sp.later ? laterRows : rows).push(`<div class="row spotspecialrow"><div class="rowbody"><b>${sp.k === 'berry' ? '●' : '★'} ${esc(sp.name)}</b><span class="sub">${esc(sp.note)}${sp.need ? ` · needs ${esc(sp.need)}` : ''}</span></div></div>`);
   const n = rows.length + laterRows.length;
   return n ? `<details class="spotkey"${target ? '' : ' open'}><summary>Key: ${n} on this map</summary>${rows.join('') || '<p class="note">Nothing left here on your first visit.</p>'}${laterRows.length
     ? first ? `<p class="note spotlater">${laterRows.length} more to come back for later: switch off First visit only to see them.</p>`
