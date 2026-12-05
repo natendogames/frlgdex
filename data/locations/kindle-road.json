@@ -903,9 +903,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    7
    ],
-   "lbl": "I"
+   "lbl": "H"
   },
   {
    "class": "Black Belt",
@@ -974,9 +974,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "H"
+   "lbl": "G"
   },
   {
    "class": "Crush Girl",
@@ -1044,9 +1044,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    8
    ],
-   "lbl": "J"
+   "lbl": "I"
   },
   {
    "class": "Swimmer",
@@ -1085,9 +1085,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    9
    ],
-   "lbl": "K"
+   "lbl": "J"
   },
   {
    "class": "Swimmer",
@@ -1152,9 +1152,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    10
    ],
-   "lbl": "L"
+   "lbl": "K"
   },
   {
    "class": "Fisherman",
@@ -1302,9 +1302,9 @@
    "map": true,
    "mo": [
     0,
-    12
+    11
    ],
-   "lbl": "M"
+   "lbl": "L"
   }
  ],
  "verified": true,

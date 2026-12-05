@@ -257,9 +257,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "5"
+   "lbl": "6"
   },
   {
    "id": "hidden-outside-oran-berry",
@@ -295,9 +295,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "6",
+   "lbl": "5",
    "forced": "story"
   }
  ],

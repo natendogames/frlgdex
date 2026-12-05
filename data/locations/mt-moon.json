@@ -156,9 +156,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    3
    ],
-   "lbl": "8"
+   "lbl": "4"
   },
   {
    "id": "1f-escape-rope",
@@ -168,9 +168,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    4
    ],
-   "lbl": "9"
+   "lbl": "5"
   },
   {
    "id": "1f-moon-stone",
@@ -180,9 +180,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    5
    ],
-   "lbl": "10"
+   "lbl": "6"
   },
   {
    "id": "hidden-b1f-tinymushroom",
@@ -216,9 +216,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    6
    ],
-   "lbl": "4"
+   "lbl": "7"
   },
   {
    "id": "hidden-b1f-big-mushroom",
@@ -228,9 +228,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    8
    ],
-   "lbl": "6"
+   "lbl": "9"
   },
   {
    "id": "hidden-b1f-big-mushroom-2",
@@ -240,9 +240,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    9
    ],
-   "lbl": "11"
+   "lbl": "10"
   },
   {
    "id": "hidden-b1f-big-mushroom-3",
@@ -252,9 +252,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    7
    ],
-   "lbl": "5"
+   "lbl": "8"
   },
   {
    "id": "b2f-star-piece",
@@ -264,9 +264,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    10
    ],
-   "lbl": "7"
+   "lbl": "11"
   },
   {
    "id": "b2f-tm46",
@@ -490,9 +490,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Super Nerd",
@@ -613,9 +613,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Youngster",
@@ -690,9 +690,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   },
   {
    "class": "Hiker",
@@ -769,9 +769,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "H"
+   "lbl": "G"
   },
   {
    "class": "Team Rocket",
@@ -1118,9 +1118,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    7
    ],
-   "lbl": "D"
+   "lbl": "H"
   }
  ],
  "verified": true,
