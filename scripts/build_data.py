@@ -846,6 +846,13 @@ if unreachable:
 # Special spots for the maps: one-off wild battles (a script's setwildbattle: Snorlax, the legendary birds, Mewtwo,
 # Electrode pretending to be an item ball...), timed like everything else on the page.
 special_pos = {}
+# You reach Route 12 (from Lavender), Route 16 (from Celadon) and Tower 6F before the item that opens them
+WAIT_FOR = {'SNORLAX': ('pokemon-tower', 'the Poké Flute (Mr. Fuji gives it in Lavender Town after Pokémon Tower)'),
+            'MAROWAK': ('rocket-hideout', 'the Silph Scope (from the Rocket Hideout) to see it')}
+for loc_ in locs.values():
+    for e in loc_['encounters']:
+        w = WAIT_FOR.get(e['name'].upper())
+        if e['method'] == 'static' and w and e['name'] == 'Snorlax': e['after'], e['need'], e['later'] = w[0], w[1], True
 alnum = lambda t: re.sub(r'[^A-Z0-9]', '', t.upper())
 def map_loc(n): return loc_id(maps[n]['region_map_section']) if maps[n]['region_map_section'] not in SKIP else None
 for name in sorted(maps):
@@ -879,7 +886,9 @@ for name in sorted(maps):
                 spot.update({'name': f"Ghost Marowak (Lv {lvl})", 'need': 'the Silph Scope (from the Rocket Hideout) to see it',
                              'note': "The Ghost: you can't see it, fight it or catch it until you have the Silph Scope, and even then it can't be caught. Needed to reach the top of the Tower."})
             tmp = {}
-            if mark_later(loc, tmp, time_thing(loc, name, [(x, y, *rest)])): spot.update({'later': True, 'need': spot.get('need') or tmp['need']})
+            if mm.group(1) in WAIT_FOR:  # reached before the item that opens it: always under "come back later"
+                spot.update({'later': True, 'after': WAIT_FOR[mm.group(1)][0]})
+            elif mark_later(loc, tmp, time_thing(loc, name, [(x, y, *rest)])): spot.update({'later': True, 'need': spot.get('need') or tmp['need']})
             special_pos.setdefault(name, []).append(spot)
 print('special spots:', sum(len(v) for v in special_pos.values()), 'one-off battles')
 # Drawn maps with every item's spot (data/itemmaps) for the app's "Show on map" button; marks those items map: true
