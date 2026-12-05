@@ -354,9 +354,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "H"
+   "lbl": "G"
   },
   {
    "class": "Cool Trainer",
@@ -507,9 +507,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   },
   {
    "class": "Crush Girl",
@@ -606,9 +606,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Pokémon Ranger",
@@ -649,9 +649,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Pokémon Ranger",
@@ -745,9 +745,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   },
   {
    "class": "Tamer",
@@ -841,9 +841,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Cool Couple",

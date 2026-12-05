@@ -23,9 +23,9 @@
    "map": true,
    "mo": [
     0,
-    25
+    22
    ],
-   "lbl": "26"
+   "lbl": "23"
   },
   {
    "id": "10f-ultra-ball",
@@ -35,9 +35,9 @@
    "map": true,
    "mo": [
     0,
-    26
+    23
    ],
-   "lbl": "27"
+   "lbl": "24"
   },
   {
    "id": "10f-rare-candy",
@@ -47,9 +47,9 @@
    "map": true,
    "mo": [
     0,
-    27
+    24
    ],
-   "lbl": "28"
+   "lbl": "25"
   },
   {
    "id": "hidden-10f-hp-up",
@@ -59,9 +59,9 @@
    "map": true,
    "mo": [
     0,
-    24
+    21
    ],
-   "lbl": "25"
+   "lbl": "22"
   },
   {
    "id": "11f-zinc",
@@ -71,9 +71,9 @@
    "map": true,
    "mo": [
     0,
-    30
+    27
    ],
-   "lbl": "31"
+   "lbl": "28"
   },
   {
    "id": "hidden-11f-revive",
@@ -83,9 +83,9 @@
    "map": true,
    "mo": [
     0,
-    21
+    15
    ],
-   "lbl": "22"
+   "lbl": "16"
   },
   {
    "id": "hidden-2f-ultra-ball",
@@ -95,9 +95,9 @@
    "map": true,
    "mo": [
     0,
-    16
+    0
    ],
-   "lbl": "17"
+   "lbl": "1"
   },
   {
    "id": "3f-hyper-potion",
@@ -107,9 +107,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   },
   {
    "id": "hidden-3f-protein",
@@ -119,9 +119,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "4f-max-revive",
@@ -131,25 +131,13 @@
    "map": true,
    "mo": [
     0,
-    6
+    7
    ],
-   "lbl": "7"
+   "lbl": "8"
   },
   {
    "id": "4f-escape-rope",
    "name": "Escape Rope",
-   "hidden": false,
-   "where": "4F",
-   "map": true,
-   "mo": [
-    0,
-    4
-   ],
-   "lbl": "5"
-  },
-  {
-   "id": "4f-full-heal",
-   "name": "Full Heal",
    "hidden": false,
    "where": "4F",
    "map": true,
@@ -160,21 +148,21 @@
    "lbl": "6"
   },
   {
-   "id": "4f-tm41",
-   "name": "TM41",
+   "id": "4f-full-heal",
+   "name": "Full Heal",
    "hidden": false,
    "where": "4F",
    "map": true,
    "mo": [
     0,
-    2
+    6
    ],
-   "lbl": "3"
+   "lbl": "7"
   },
   {
-   "id": "hidden-4f-iron",
-   "name": "Iron",
-   "hidden": true,
+   "id": "4f-tm41",
+   "name": "TM41",
+   "hidden": false,
    "where": "4F",
    "map": true,
    "mo": [
@@ -184,6 +172,18 @@
    "lbl": "4"
   },
   {
+   "id": "hidden-4f-iron",
+   "name": "Iron",
+   "hidden": true,
+   "where": "4F",
+   "map": true,
+   "mo": [
+    0,
+    4
+   ],
+   "lbl": "5"
+  },
+  {
    "id": "5f-protein",
    "name": "Protein",
    "hidden": false,
@@ -191,9 +191,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    11
    ],
-   "lbl": "10"
+   "lbl": "12"
   },
   {
    "id": "5f-tm01",
@@ -203,9 +203,9 @@
    "map": true,
    "mo": [
     0,
-    28
+    25
    ],
-   "lbl": "29"
+   "lbl": "26"
   },
   {
    "id": "5f-card-key",
@@ -215,9 +215,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    13
    ],
-   "lbl": "11"
+   "lbl": "14"
   },
   {
    "id": "hidden-5f-elixir",
@@ -227,9 +227,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    14
    ],
-   "lbl": "9"
+   "lbl": "15"
   },
   {
    "id": "hidden-5f-pp-up",
@@ -239,9 +239,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    12
    ],
-   "lbl": "8"
+   "lbl": "13"
   },
   {
    "id": "6f-hp-up",
@@ -251,9 +251,9 @@
    "map": true,
    "mo": [
     0,
-    12
+    18
    ],
-   "lbl": "13"
+   "lbl": "19"
   },
   {
    "id": "6f-x-special",
@@ -263,9 +263,9 @@
    "map": true,
    "mo": [
     0,
-    13
+    19
    ],
-   "lbl": "14"
+   "lbl": "20"
   },
   {
    "id": "hidden-6f-carbos",
@@ -275,9 +275,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    17
    ],
-   "lbl": "12"
+   "lbl": "18"
   },
   {
    "id": "7f-calcium",
@@ -287,9 +287,9 @@
    "map": true,
    "mo": [
     0,
-    19
+    30
    ],
-   "lbl": "20"
+   "lbl": "31"
   },
   {
    "id": "7f-tm08",
@@ -299,9 +299,9 @@
    "map": true,
    "mo": [
     0,
-    15
+    29
    ],
-   "lbl": "16"
+   "lbl": "30"
   },
   {
    "id": "hidden-7f-zinc",
@@ -311,9 +311,9 @@
    "map": true,
    "mo": [
     0,
-    14
+    28
    ],
-   "lbl": "15"
+   "lbl": "29"
   },
   {
    "id": "8f-iron",
@@ -323,9 +323,9 @@
    "map": true,
    "mo": [
     0,
-    17
+    8
    ],
-   "lbl": "18"
+   "lbl": "9"
   },
   {
    "id": "hidden-8f-nugget",
@@ -335,9 +335,9 @@
    "map": true,
    "mo": [
     0,
-    18
+    9
    ],
-   "lbl": "19"
+   "lbl": "10"
   },
   {
    "id": "hidden-9f-max-potion",
@@ -347,9 +347,9 @@
    "map": true,
    "mo": [
     0,
-    29
+    26
    ],
-   "lbl": "30"
+   "lbl": "27"
   },
   {
    "id": "hidden-9f-calcium",
@@ -359,9 +359,9 @@
    "map": true,
    "mo": [
     0,
-    23
+    20
    ],
-   "lbl": "24"
+   "lbl": "21"
   }
  ],
  "gifts": [
@@ -373,9 +373,9 @@
    "map": true,
    "mo": [
     0,
-    22
+    16
    ],
-   "lbl": "23"
+   "lbl": "17"
   },
   {
    "id": "mon-7f-lapras-lv-25",
@@ -385,9 +385,9 @@
    "map": true,
    "mo": [
     0,
-    20
+    10
    ],
-   "lbl": "21"
+   "lbl": "11"
   }
  ],
  "trainers": [
@@ -508,9 +508,9 @@
    "map": true,
    "mo": [
     0,
-    17
+    3
    ],
-   "lbl": "R"
+   "lbl": "D"
   },
   {
    "class": "Team Rocket",
@@ -911,9 +911,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "D"
+   "lbl": "E"
   },
   {
    "class": "Scientist",
@@ -980,9 +980,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "E"
+   "lbl": "F"
   },
   {
    "class": "Team Rocket",
@@ -1048,9 +1048,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    7
    ],
-   "lbl": "G"
+   "lbl": "H"
   },
   {
    "class": "Scientist",
@@ -1090,9 +1090,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    8
    ],
-   "lbl": "H"
+   "lbl": "I"
   },
   {
    "class": "Team Rocket",
@@ -1183,9 +1183,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    6
    ],
-   "lbl": "F"
+   "lbl": "G"
   },
   {
    "class": "Team Rocket",
@@ -1224,9 +1224,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    13
    ],
-   "lbl": "L"
+   "lbl": "N"
   },
   {
    "class": "Scientist",
@@ -1345,9 +1345,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    12
    ],
-   "lbl": "K"
+   "lbl": "M"
   },
   {
    "class": "Team Rocket",
@@ -1386,9 +1386,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    14
    ],
-   "lbl": "I"
+   "lbl": "O"
   },
   {
    "class": "Juggler",
@@ -1452,9 +1452,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    15
    ],
-   "lbl": "J"
+   "lbl": "P"
   },
   {
    "class": "Scientist",
@@ -1600,9 +1600,9 @@
    "map": true,
    "mo": [
     0,
-    13
+    19
    ],
-   "lbl": "N"
+   "lbl": "T"
   },
   {
    "class": "Team Rocket",
@@ -1669,9 +1669,9 @@
    "map": true,
    "mo": [
     0,
-    12
+    17
    ],
-   "lbl": "M"
+   "lbl": "R"
   },
   {
    "class": "Team Rocket",
@@ -1762,9 +1762,9 @@
    "map": true,
    "mo": [
     0,
-    14
+    18
    ],
-   "lbl": "O"
+   "lbl": "S"
   },
   {
    "class": "Team Rocket",
@@ -1829,9 +1829,9 @@
    "map": true,
    "mo": [
     0,
-    15
+    28
    ],
-   "lbl": "P"
+   "lbl": "AC"
   },
   {
    "class": "Team Rocket",
@@ -1896,9 +1896,9 @@
    "map": true,
    "mo": [
     0,
-    16
+    26
    ],
-   "lbl": "Q"
+   "lbl": "AA"
   },
   {
    "class": "Team Rocket",
@@ -2016,9 +2016,9 @@
    "map": true,
    "mo": [
     0,
-    19
+    27
    ],
-   "lbl": "T"
+   "lbl": "AB"
   },
   {
    "class": "Scientist",
@@ -2083,9 +2083,9 @@
    "map": true,
    "mo": [
     0,
-    20
+    29
    ],
-   "lbl": "U"
+   "lbl": "AD"
   },
   {
    "class": "Rival",
@@ -2580,9 +2580,9 @@
    "map": true,
    "mo": [
     0,
-    18
+    9
    ],
-   "lbl": "S"
+   "lbl": "J"
   },
   {
    "class": "Scientist",
@@ -2647,9 +2647,9 @@
    "map": true,
    "mo": [
     0,
-    21
+    11
    ],
-   "lbl": "V"
+   "lbl": "L"
   },
   {
    "class": "Team Rocket",
@@ -2768,9 +2768,9 @@
    "map": true,
    "mo": [
     0,
-    22
+    10
    ],
-   "lbl": "W"
+   "lbl": "K"
   },
   {
    "class": "Scientist",
@@ -2863,9 +2863,9 @@
    "map": true,
    "mo": [
     0,
-    27
+    24
    ],
-   "lbl": "AB"
+   "lbl": "Y"
   },
   {
    "class": "Team Rocket",
@@ -2956,9 +2956,9 @@
    "map": true,
    "mo": [
     0,
-    28
+    23
    ],
-   "lbl": "AC"
+   "lbl": "X"
   },
   {
    "class": "Team Rocket",
@@ -3049,9 +3049,9 @@
    "map": true,
    "mo": [
     0,
-    24
+    20
    ],
-   "lbl": "Y"
+   "lbl": "U"
   },
   {
    "class": "Scientist",
@@ -3117,9 +3117,9 @@
    "map": true,
    "mo": [
     0,
-    25
+    21
    ],
-   "lbl": "Z"
+   "lbl": "V"
   },
   {
    "class": "Team Rocket",
@@ -3159,9 +3159,9 @@
    "map": true,
    "mo": [
     0,
-    26
+    22
    ],
-   "lbl": "AA"
+   "lbl": "W"
   },
   {
    "class": "Team Rocket",
@@ -3305,9 +3305,9 @@
    "map": true,
    "mo": [
     0,
-    29
+    25
    ],
-   "lbl": "AD"
+   "lbl": "Z"
   },
   {
    "class": "Team Rocket",
@@ -3398,9 +3398,9 @@
    "map": true,
    "mo": [
     0,
-    23
+    16
    ],
-   "lbl": "X"
+   "lbl": "Q"
   },
   {
    "class": "Boss",
