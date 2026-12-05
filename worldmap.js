@@ -11,7 +11,7 @@ function worldShade(lid) {
   const loc = state.locations[lid];
   if (!loc) return { kind: 'none', d: 0, t: 0, f: 0 };
   const { done: d, total: t } = locStats(loc), f = t ? d / t : 1;
-  const later = typeof currentStage === 'function' && stageOf(lid) > currentStage();
+  const later = typeof currentStage === 'function' && stageOf(lid) > currentStage() && !(typeof storyDone === 'function' && storyDone(lid));
   return { kind: t && d === t ? 'done' : d ? 'some' : later ? 'later' : 'none', d, t, f };
 }
 // the place's name drawn on the map: towns always, routes when zoomed in

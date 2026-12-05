@@ -277,12 +277,19 @@ async function loadData() {
   Object.assign(state, { index: idx.locations, dex, trainers, types, walk, moves, tms, extras, items });
   await Promise.all(state.index.map(async l => { state.locations[l.id] = await getJSON('data/' + l.file); }));
   state.stage = Object.fromEntries(state.index.map((l, i) => [l.id, i]));
+  buildFound();
+  if (typeof applyProgress === 'function') applyProgress();
+}
+// Where each Pokémon can be found, and from which story point (rebuilt when your game progress opens a rod, HM or story point)
+function buildFound() {
+  state.found = {};
   for (const l of state.index) for (const e of state.locations[l.id].encounters) {
     (state.found[e.dex] ||= []).push({ loc: l.id, name: l.name, method: e.method, versions: e.versions, levels: e.levels,
       stage: encStage(l.id, e), later: encStage(l.id, e) > stageOf(l.id), need: e.need });
   }
   for (const list of Object.values(state.found)) list.sort((a, b) => a.stage - b.stage);
 }
+
 
 // ---------- story progress ----------
 // The location list is in story order, so a location's position is how far into the game you are when you first get there.
@@ -299,7 +306,7 @@ const stageOf = id => state.stage[id] ?? 0;
 // so Surf encounters open half a step after it.
 const unlockStage = m => stageOf(UNLOCK[m].at) + (m === 'surf' ? 0.5 : 0);
 // a gift or trade Pokémon whose giver you can't reach yet (behind a Cut tree, after a story event) waits too
-const encStage = (locId, e) => Math.max(stageOf(locId), UNLOCK[e.method] ? unlockStage(e.method) : -1, e.after && state.locations[e.after] ? stageOf(e.after) : -1);
+const encStage = (locId, e) => (typeof encOpen === 'function' && encOpen(locId, e)) ? stageOf(locId) : Math.max(stageOf(locId), UNLOCK[e.method] ? unlockStage(e.method) : -1, e.after && state.locations[e.after] ? stageOf(e.after) : -1);
 // Gyms you can't (or needn't) take on as soon as you reach the city: everything up to this location is open before
 // the gym. Misty: Routes 24 and 25 are open first. Lt. Surge: the gym is behind a Cut tree (HM01 on the S.S. Anne),
 // and Route 11 and Diglett's Cave are open too. Koga: the Safari Zone. Sabrina: a Rocket blocks the gym door until
@@ -390,7 +397,7 @@ function renderHome() {
   const g = globalStats();
   const stat = (label, [a, b]) => `<div class="stat"><b>${a}/${b}</b><span>${label}</span>${bar(a, b)}</div>`;
   let html = `<a class="card stats linkcard" href="#/progress">${stat('Kanto Dex', g.dex)}${stat('Items', g.items)}${stat('NPC gifts', g.gifts)}${stat('Trainers', g.trainers)}</a>`;
-  html += `<div class="chips" style="margin-bottom:4px"><a class="chip" href="#/world">World map</a><a class="chip" href="#/map">Town map</a><a class="chip" href="#/missing">Still missing</a><a class="chip" href="#/progress">Progress</a>${typeof nuzOn === 'function' && nuzOn() ? '<a class="chip" href="#/nuzlocke">Nuzlocke</a>' : ''}</div>`;
+  html += `<div class="chips" style="margin-bottom:4px"><a class="chip" href="#/world">World map</a><a class="chip" href="#/map">Town map</a><a class="chip" href="#/missing">Still missing</a><a class="chip" href="#/progress">Progress</a><a class="chip" href="#/game">Game progress</a>${typeof nuzOn === 'function' && nuzOn() ? '<a class="chip" href="#/nuzlocke">Nuzlocke</a>' : ''}</div>`;
   let region = '';
   for (const l of state.index) {
     const loc = state.locations[l.id];
@@ -533,6 +540,7 @@ function renderLocation(id) {
       state.walk._checked?.[id] ? '' : '<p class="note"><span class="tag">Draft</span> Not yet checked against a second source.</p>'}</div>`;
     if (laterSteps.length) html += `<details class="later" data-sect><summary><h2>Walkthrough: come back later (${laterSteps.length})</h2></summary><div class="card">${ol(laterSteps)}</div></details>`;
   }
+  if (typeof storyEventCard === 'function') html += storyEventCard(loc);
   html += beforeYouLeave(loc);
 
   const v = locView(loc);
@@ -1429,6 +1437,7 @@ function applyVersion() {
 }
 function route(keepScroll) {
   const y = window.scrollY;
+  if (typeof applyProgress === 'function') applyProgress();
   const [, page, id, arg] = location.hash.split('/');
   if (page === 'loc') renderLocation(id);
   else if (page === 'dex') renderDex();
@@ -1461,11 +1470,13 @@ function showUndo(key, was, label) {
     t.hidden = true; save(); route(true);
   };
 }
+let progBefore = '';
 view.addEventListener('change', e => {
   if (e.target.dataset?.pick) return setPick(e.target.dataset.pick, e.target.value);
   const key = e.target.dataset?.key;
   if (!key) return;
   const s = cur();
+  if (typeof progSig === 'function') progBefore = progSig();
   const was = key.startsWith('dex:') ? s.caught[key.slice(4)] : s.checks[key];
   try {
     const box = e.target.closest('.row, .trainer, .chip');
@@ -1484,6 +1495,8 @@ view.addEventListener('change', e => {
     view.querySelectorAll(`[data-key="dex:${d}"]`).forEach(x => { x.checked = e.target.checked; x.closest('.row')?.classList.toggle('checked', e.target.checked); updateLegCount(x); });
   } else if (e.target.checked) s.checks[key] = true; else delete s.checks[key];
   save();
+  // ticking a badge, HM or anything past a story point can open things that were waiting: redraw the page
+  if (typeof progSig === 'function' && progSig() !== progBefore) { progBefore = progSig(); route(true); return; }
   e.target.closest('.row, .trainer')?.classList.toggle('checked', e.target.checked);
   // a trainer you tick off folds away once the undo has gone (beaten trainers draw folded too)
   const card = e.target.closest('details.trainer');
