@@ -254,3 +254,14 @@ details.tiers { margin-top: 8px; }
 [id^="sec-"] { scroll-margin-top: 70px; }
 .totop { position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 30; padding: 10px 14px; border-radius: 22px; border: 1px solid var(--line); background: var(--accent, #127a5c); color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
 .totop[hidden] { display: none; }
+/* tap a trainer on a map: their card slides up over it */
+.spotsheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:4}
+.spotsheet{position:fixed;left:0;right:0;bottom:0;z-index:4;max-height:88vh;display:flex;flex-direction:column;background:var(--bg);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);max-width:760px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom);animation:sheetup .18s ease-out}
+.spotsheet .sheetbar{display:flex;align-items:center;gap:10px;padding:10px 12px 8px 16px;border-bottom:1px solid var(--line);font-size:17px}
+.spotsheet .sheetbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spotsheet .sheetclose{margin:0;min-height:44px;min-width:88px;font-size:16px}
+.spotsheet .sheetbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 16px;overscroll-behavior:contain}
+.spotsheet .sheetbody .card.trainer{margin-top:0}
+html.sheet-open body{overflow:hidden}
+@keyframes sheetup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.spotsheet{animation:none}}
