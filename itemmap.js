@@ -385,7 +385,7 @@ function spotKey(m, loc, target, checks, opts) {
       : `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
 }
 // ---- puzzle solutions (scripts/puzzles.py): ice you slide on, thin ice, cracked floors, spin tiles
-const PZ_KIND = { boulder: 'Boulders', ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor' };
+const PZ_KIND = { warp: 'Warp pads', boulder: 'Boulders', ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor' };
 const PZ_ARROW = { U: '↑', D: '↓', L: '←', R: '→' };
 // what a puzzle gets you to, in words: the item, or the place the nearest way out leads
 function spotPzGoal(m, p) {
@@ -424,6 +424,17 @@ function spotPuzzleRoute(p, T) {
     const s0 = c(p.from);
     return r + `<circle cx="${s0[0]}" cy="${s0[1]}" r="4.2" fill="var(--map-puzzle)" stroke="#fff" stroke-width="1"/><text x="${s0[0]}" y="${s0[1] + 2.4}" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">S</text>`;
   }
+  if (p.jumps) {  // warp pads: walk in solid, jump in dashed, with a ring on each pad you step on
+    const J = new Set(p.jumps), P = p.path.map(c);
+    let r = '';
+    for (let i = 1; i < P.length; i++) {
+      const jump = J.has(i - 1);
+      r += `<line x1="${P[i - 1][0]}" y1="${P[i - 1][1]}" x2="${P[i][0]}" y2="${P[i][1]}" stroke="var(--map-puzzle)" stroke-width="${jump ? 1.6 : 2.2}" stroke-linecap="round"${jump ? ' stroke-dasharray="3 3"' : ''}/>`;
+      if (jump) r += `<circle cx="${P[i - 1][0]}" cy="${P[i - 1][1]}" r="4.6" fill="none" stroke="var(--map-puzzle)" stroke-width="1.6"/><circle cx="${P[i][0]}" cy="${P[i][1]}" r="4.6" fill="none" stroke="var(--map-puzzle)" stroke-width="1.6"/>`;
+    }
+    const s0 = P[0], e0 = P[P.length - 1];
+    return r + `<circle cx="${s0[0]}" cy="${s0[1]}" r="4.2" fill="var(--map-puzzle)" stroke="#fff" stroke-width="1"/><text x="${s0[0]}" y="${s0[1] + 2.4}" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">S</text><circle cx="${e0[0]}" cy="${e0[1]}" r="3.8" fill="var(--map-puzzle)" stroke="#fff" stroke-width=".8"/><text x="${e0[0]}" y="${e0[1] + 2.3}" text-anchor="middle" font-size="6" font-weight="700" fill="#fff">★</text>`;
+  }
   const pts = p.path.map(c), slide = !!p.stops, stops = slide ? [0, ...p.marks] : pts.map((_, i) => i).filter(i => i === 0 || i === pts.length - 1);
   let r = `<polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="var(--map-puzzle)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
   const arrow = (a, q) => {
@@ -444,6 +455,7 @@ function spotPuzzleRoute(p, T) {
 // the written steps for a puzzle, under its map
 function spotPuzzleCard(m, p) {
   const how = {
+    warp: 'Stepping on a warp pad puts you on its partner pad elsewhere in the room. The solid line is walking, the dashed line a jump from one ringed pad to the next; walking onto a pad always jumps, so go round the ones that are not on the route.',
     ice: 'Ice keeps you sliding the way you stepped until something stops you. Press one direction and let go: you stop at each numbered dot.',
     spin: 'The arrows push you along until a stop square or a wall. Step on one and let it carry you: you stop at each numbered dot.',
     thin: 'Each thin ice square cracks when you step on it and breaks the second time: walk every square of a patch exactly once, never back over one. The stairs only appear once enough ice has been walked (the next patch up opens after each full patch).',

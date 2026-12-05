@@ -23,11 +23,29 @@ const ARROW = { '→': 'R', '←': 'L', '↑': 'U', '↓': 'D' };
         kinds[p.kind] = (kinds[p.kind] || 0) + 1; found.push([lid, m, i]);
         const T = (x, y) => (x < 0 || y < 0 || x >= m.w || y >= m.h) ? '#' : m.tiles[y * m.w + x];
         const door = (x, y) => (p.warps || []).some(([a, b]) => a === x && b === y);  // warps that fire as soon as you stand on them
-        const person = (x, y, boulders) => (m.objects || []).some(o => o[0] === x && o[1] === y && o[2] !== 'person' && !(boulders && o[2] === 'strength')) || m.items.some(i => !i.hidden && i.x === x && i.y === y);
+        // what stands in the way (people who walk about don't count): objects, trainers, gift givers, item balls
+        const person = (x, y, boulders) => (m.objects || []).some(o => o[0] === x && o[1] === y && o[2] !== 'wander' && !(boulders && o[2] === 'strength'))
+          || m.items.some(i => !i.hidden && i.x === x && i.y === y) || (m.trainers || []).some(t => t.x === x && t.y === y) || (m.gifts || []).some(g => g.x === x && g.y === y && !g.w && !/^On the ground/.test(g.from || ''));
         const open = (x, y, b) => !'#wflo'.includes(T(x, y)) && !person(x, y, b) && T(x, y) !== 'x';
         if (!p.steps.length) fail(`${tag}: no written steps`);
         const P = p.path;
         if (P[0][0] !== p.from[0] || P[0][1] !== p.from[1]) fail(`${tag}: route doesn't start at the way in`);
+        if (p.kind === 'warp') {
+          // each jump: you stand on a warp tile and the next point is another warp tile; every other step is one open tile
+          const J = new Set(p.jumps || []), isDoor = (q) => m.doors.some(([a, b]) => a === q[0] && b === q[1]);
+          if (!J.size) fail(`${tag}: no jumps`);
+          for (let k = 1; k < P.length; k++) {
+            const a = P[k - 1], b = P[k];
+            if (J.has(k - 1)) { if (!isDoor(a) || !isDoor(b)) fail(`${tag}: jump ${k} isn't between two warp tiles`); continue; }
+            if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) !== 1) fail(`${tag}: step ${k} isn't one tile`);
+            if ('#wflo'.includes(T(b[0], b[1]))) fail(`${tag}: step ${k} is on ${T(b[0], b[1])}`);
+            if (isDoor(b) && !J.has(k) && k < P.length - 1 && !(p.warps || []).every(([x, y]) => x !== b[0] || y !== b[1])) fail(`${tag}: step ${k} walks onto a warp pad at ${b} without using it`);
+          }
+          const e = P[P.length - 1];
+          if (p.goal === 'exit' ? (e[0] !== p.to[0] || e[1] !== p.to[1]) : Math.abs(e[0] - p.to[0]) + Math.abs(e[1] - p.to[1]) !== 1) fail(`${tag}: doesn't finish at the goal`);
+          if (!p.steps.length) fail(`${tag}: no written steps`);
+          return;
+        }
         if (p.kind === 'boulder') {
           // replay the pushes on the drawn tiles: you must be able to walk to the pushing square, the boulder is there,
           // and the square beyond is free
@@ -46,6 +64,10 @@ const ARROW = { '→': 'R', '←': 'L', '↑': 'U', '↓': 'D' };
           };
           let at = p.from;
           if (!p.pushes.length) fail(`${tag}: no pushes`);
+          {  // the goal must not be reachable with no pushes at all
+            const r0 = walk(at), g0 = p.to.join(','), nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => (p.to[0] + a) + ',' + (p.to[1] + b));
+            if (p.goal === 'exit' ? r0.has(g0) : nb.some(k => r0.has(k))) fail(`${tag}: ${p.to} can be reached without pushing anything`);
+          }
           p.pushes.forEach((u, j) => {
             const reg = walk(at), bk = u.boulder.join(',');
             if (!rocks.has(bk)) { fail(`${tag}: push ${j + 1}: no boulder at ${bk}`); return; }
