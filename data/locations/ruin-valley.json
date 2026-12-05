@@ -258,9 +258,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   },
   {
    "id": "ruin-valley-sun-stone",
@@ -270,9 +270,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   }
  ],
  "gifts": [],

@@ -841,10 +841,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    3
    ],
-   "lbl": "2"
+   "lbl": "4"
   },
   {
    "id": "b1f-revive",
@@ -853,10 +853,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "b2f-big-pearl",
@@ -865,10 +865,10 @@
    "where": "B2F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "hidden-b3f-nugget",
@@ -877,10 +877,10 @@
    "where": "B3F",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "b4f-ultra-ball",
@@ -889,10 +889,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    6
    ],
-   "lbl": "1"
+   "lbl": "7"
   },
   {
    "id": "hidden-b4f-water-stone",
@@ -901,10 +901,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    4,
-    1
+    0,
+    5
    ],
-   "lbl": "2"
+   "lbl": "6"
   }
  ],
  "gifts": [],

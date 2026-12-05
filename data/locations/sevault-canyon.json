@@ -188,9 +188,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "4"
+   "lbl": "5"
   },
   {
    "id": "sevault-canyon-house-lucky-punch",
@@ -199,10 +199,10 @@
    "where": "Sevault Canyon House",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    3
    ],
-   "lbl": "1"
+   "lbl": "4"
   }
  ],
  "gifts": [],

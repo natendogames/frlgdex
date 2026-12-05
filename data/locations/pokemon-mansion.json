@@ -472,9 +472,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    14
    ],
-   "lbl": "4"
+   "lbl": "15"
   },
   {
    "id": "1f-escape-rope",
@@ -496,9 +496,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    10
    ],
-   "lbl": "3"
+   "lbl": "11"
   },
   {
    "id": "hidden-1f-moon-stone",
@@ -519,10 +519,10 @@
    "where": "2F",
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    3
    ],
-   "lbl": "2"
+   "lbl": "4"
   },
   {
    "id": "2f-zinc",
@@ -531,10 +531,10 @@
    "where": "2F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "2f-hp-up",
@@ -543,10 +543,10 @@
    "where": "2F",
    "map": true,
    "mo": [
-    1,
-    2
+    0,
+    11
    ],
-   "lbl": "3"
+   "lbl": "12"
   },
   {
    "id": "3f-max-potion",
@@ -555,10 +555,10 @@
    "where": "3F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "3f-iron",
@@ -567,10 +567,10 @@
    "where": "3F",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    5
    ],
-   "lbl": "2"
+   "lbl": "6"
   },
   {
    "id": "hidden-3f-rare-candy",
@@ -579,10 +579,10 @@
    "where": "3F",
    "map": true,
    "mo": [
-    2,
-    2
+    0,
+    9
    ],
-   "lbl": "3"
+   "lbl": "10"
   },
   {
    "id": "b1f-tm22",
@@ -591,10 +591,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    3,
-    3
+    0,
+    12
    ],
-   "lbl": "4"
+   "lbl": "13"
   },
   {
    "id": "b1f-tm14",
@@ -603,10 +603,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    6
    ],
-   "lbl": "1"
+   "lbl": "7"
   },
   {
    "id": "b1f-full-restore",
@@ -615,10 +615,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    3,
-    4
+    0,
+    13
    ],
-   "lbl": "5"
+   "lbl": "14"
   },
   {
    "id": "b1f-secret-key",
@@ -627,10 +627,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    3,
-    2
+    0,
+    8
    ],
-   "lbl": "3"
+   "lbl": "9"
   },
   {
    "id": "hidden-b1f-elixir",
@@ -639,10 +639,10 @@
    "where": "B1F",
    "map": true,
    "mo": [
-    3,
-    1
+    0,
+    7
    ],
-   "lbl": "2"
+   "lbl": "8"
   }
  ],
  "gifts": [],
@@ -712,9 +712,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    5
    ],
-   "lbl": "B"
+   "lbl": "F"
   },
   {
    "class": "Youngster",
@@ -872,10 +872,10 @@
    "area": "2F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    1
    ],
-   "lbl": "A"
+   "lbl": "B"
   },
   {
    "class": "Burglar",
@@ -913,10 +913,10 @@
    "area": "3F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    2
    ],
-   "lbl": "A"
+   "lbl": "C"
   },
   {
    "class": "Scientist",
@@ -1008,10 +1008,10 @@
    "area": "3F",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    3
    ],
-   "lbl": "B"
+   "lbl": "D"
   },
   {
    "class": "Scientist",
@@ -1077,10 +1077,10 @@
    "area": "B1F",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    4
    ],
-   "lbl": "A"
+   "lbl": "E"
   },
   {
    "class": "Burglar",
@@ -1146,10 +1146,10 @@
    "area": "B1F",
    "map": true,
    "mo": [
-    3,
-    1
+    0,
+    6
    ],
-   "lbl": "B"
+   "lbl": "G"
   }
  ],
  "verified": true,

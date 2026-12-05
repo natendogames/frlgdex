@@ -537,9 +537,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    4
    ],
-   "lbl": "3"
+   "lbl": "5"
   },
   {
    "id": "exterior-fire-stone",
@@ -549,9 +549,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    1
    ],
-   "lbl": "4"
+   "lbl": "2"
   },
   {
    "id": "exterior-dire-hit",
@@ -561,9 +561,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "hidden-exterior-fire-stone",
@@ -573,9 +573,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "5"
+   "lbl": "4"
   },
   {
    "id": "hidden-exterior-ultra-ball",
@@ -585,9 +585,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   }
  ],
  "gifts": [

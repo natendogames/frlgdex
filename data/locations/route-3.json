@@ -164,9 +164,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "B"
+   "lbl": "A"
   },
   {
    "class": "Lass",
@@ -222,9 +222,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    2
    ],
-   "lbl": "A"
+   "lbl": "C"
   },
   {
    "class": "Youngster",
@@ -280,9 +280,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Bug Catcher",
@@ -392,9 +392,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    4
    ],
-   "lbl": "H"
+   "lbl": "E"
   },
   {
    "class": "Lass",
@@ -449,9 +449,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "E"
+   "lbl": "F"
   },
   {
    "class": "Bug Catcher",
@@ -492,9 +492,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    6
    ],
-   "lbl": "F"
+   "lbl": "G"
   },
   {
    "class": "Lass",
@@ -531,9 +531,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    7
    ],
-   "lbl": "G"
+   "lbl": "H"
   }
  ],
  "verified": true,

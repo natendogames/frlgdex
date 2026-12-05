@@ -1144,9 +1144,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    14
    ],
-   "lbl": "1"
+   "lbl": "15"
   },
   {
    "id": "hidden-center-leaf-stone",
@@ -1156,9 +1156,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    13
    ],
-   "lbl": "2"
+   "lbl": "14"
   },
   {
    "id": "east-max-potion",
@@ -1167,7 +1167,7 @@
    "where": "East",
    "map": true,
    "mo": [
-    1,
+    0,
     3
    ],
    "lbl": "4"
@@ -1179,7 +1179,7 @@
    "where": "East",
    "map": true,
    "mo": [
-    1,
+    0,
     1
    ],
    "lbl": "2"
@@ -1191,7 +1191,7 @@
    "where": "East",
    "map": true,
    "mo": [
-    1,
+    0,
     2
    ],
    "lbl": "3"
@@ -1203,7 +1203,7 @@
    "where": "East",
    "map": true,
    "mo": [
-    1,
+    0,
     0
    ],
    "lbl": "1"
@@ -1215,10 +1215,10 @@
    "where": "North",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    5
    ],
-   "lbl": "2"
+   "lbl": "6"
   },
   {
    "id": "north-tm47",
@@ -1227,10 +1227,10 @@
    "where": "North",
    "map": true,
    "mo": [
-    2,
-    2
+    0,
+    6
    ],
-   "lbl": "3"
+   "lbl": "7"
   },
   {
    "id": "north-quick-claw",
@@ -1239,10 +1239,10 @@
    "where": "North",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "west-gold-teeth",
@@ -1251,10 +1251,10 @@
    "where": "West",
    "map": true,
    "mo": [
-    4,
-    2
+    0,
+    8
    ],
-   "lbl": "3"
+   "lbl": "9"
   },
   {
    "id": "west-tm32",
@@ -1263,10 +1263,10 @@
    "where": "West",
    "map": true,
    "mo": [
-    4,
-    3
+    0,
+    10
    ],
-   "lbl": "4"
+   "lbl": "11"
   },
   {
    "id": "west-max-potion",
@@ -1275,10 +1275,10 @@
    "where": "West",
    "map": true,
    "mo": [
-    4,
-    1
+    0,
+    9
    ],
-   "lbl": "2"
+   "lbl": "10"
   },
   {
    "id": "west-max-revive",
@@ -1287,10 +1287,10 @@
    "where": "West",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    7
    ],
-   "lbl": "1"
+   "lbl": "8"
   },
   {
    "id": "hidden-west-revive",
@@ -1299,10 +1299,10 @@
    "where": "West",
    "map": true,
    "mo": [
-    4,
-    4
+    0,
+    11
    ],
-   "lbl": "5"
+   "lbl": "12"
   }
  ],
  "gifts": [
@@ -1313,10 +1313,10 @@
    "where": "Secret House",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    12
    ],
-   "lbl": "1",
+   "lbl": "13",
    "forced": "story"
   }
  ],

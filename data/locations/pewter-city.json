@@ -24,10 +24,10 @@
    "where": "Gym",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "item-museum-1f-old-amber",
@@ -40,10 +40,10 @@
    "stage": 17.5,
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "item-outside-running-shoes",
@@ -102,7 +102,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     1
    ],
    "lbl": "B"
@@ -161,7 +161,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     0
    ],
    "lbl": "A"

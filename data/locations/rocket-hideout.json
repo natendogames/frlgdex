@@ -11,9 +11,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "b1f-hyper-potion",
@@ -23,9 +23,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    10
    ],
-   "lbl": "3"
+   "lbl": "11"
   },
   {
    "id": "hidden-b1f-pp-up",
@@ -35,9 +35,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   },
   {
    "id": "b2f-x-speed",
@@ -46,10 +46,10 @@
    "where": "B2F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "b2f-moon-stone",
@@ -58,10 +58,10 @@
    "where": "B2F",
    "map": true,
    "mo": [
-    1,
-    1
+    0,
+    4
    ],
-   "lbl": "2"
+   "lbl": "5"
   },
   {
    "id": "b2f-tm12",
@@ -70,10 +70,10 @@
    "where": "B2F",
    "map": true,
    "mo": [
-    1,
-    2
+    0,
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   },
   {
    "id": "b2f-super-potion",
@@ -82,10 +82,10 @@
    "where": "B2F",
    "map": true,
    "mo": [
-    1,
-    3
+    0,
+    5
    ],
-   "lbl": "4"
+   "lbl": "6"
   },
   {
    "id": "b3f-rare-candy",
@@ -94,10 +94,10 @@
    "where": "B3F",
    "map": true,
    "mo": [
-    2,
-    2
+    0,
+    8
    ],
-   "lbl": "3"
+   "lbl": "9"
   },
   {
    "id": "b3f-tm21",
@@ -106,10 +106,10 @@
    "where": "B3F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    7
    ],
-   "lbl": "1"
+   "lbl": "8"
   },
   {
    "id": "b3f-blackglasses",
@@ -118,10 +118,10 @@
    "where": "B3F",
    "map": true,
    "mo": [
-    2,
-    3
+    0,
+    9
    ],
-   "lbl": "4"
+   "lbl": "10"
   },
   {
    "id": "hidden-b3f-nugget",
@@ -130,10 +130,10 @@
    "where": "B3F",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    6
    ],
-   "lbl": "2"
+   "lbl": "7"
   },
   {
    "id": "b4f-tm49",
@@ -142,10 +142,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    3,
-    1
+    0,
+    12
    ],
-   "lbl": "2"
+   "lbl": "13"
   },
   {
    "id": "b4f-max-ether",
@@ -154,10 +154,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    11
    ],
-   "lbl": "1"
+   "lbl": "12"
   },
   {
    "id": "b4f-calcium",
@@ -166,10 +166,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    3,
-    6
+    0,
+    17
    ],
-   "lbl": "7"
+   "lbl": "18"
   },
   {
    "id": "hidden-b4f-nest-ball",
@@ -178,10 +178,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    3,
-    5
+    0,
+    16
    ],
-   "lbl": "6"
+   "lbl": "17"
   },
   {
    "id": "hidden-b4f-net-ball",
@@ -190,10 +190,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    3,
-    4
+    0,
+    15
    ],
-   "lbl": "5"
+   "lbl": "16"
   }
  ],
  "gifts": [
@@ -204,10 +204,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    3,
-    3
+    0,
+    14
    ],
-   "lbl": "4",
+   "lbl": "15",
    "forced": "story"
   },
   {
@@ -217,10 +217,10 @@
    "where": "B4F",
    "map": true,
    "mo": [
-    3,
-    2
+    0,
+    13
    ],
-   "lbl": "3",
+   "lbl": "14",
    "forced": "story"
   }
  ],
@@ -344,9 +344,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    6
    ],
-   "lbl": "E"
+   "lbl": "G"
   },
   {
    "class": "Team Rocket",
@@ -428,9 +428,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    7
    ],
-   "lbl": "D"
+   "lbl": "H"
   },
   {
    "class": "Team Rocket",
@@ -773,10 +773,10 @@
    "area": "B2F",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    3
    ],
-   "lbl": "A"
+   "lbl": "D"
   },
   {
    "class": "Team Rocket",
@@ -866,10 +866,10 @@
    "area": "B3F",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    5
    ],
-   "lbl": "B"
+   "lbl": "F"
   },
   {
    "class": "Team Rocket",
@@ -933,10 +933,10 @@
    "area": "B3F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    4
    ],
-   "lbl": "A"
+   "lbl": "E"
   },
   {
    "class": "Team Rocket",
@@ -1026,10 +1026,10 @@
    "area": "B4F",
    "map": true,
    "mo": [
-    3,
-    2
+    0,
+    10
    ],
-   "lbl": "C"
+   "lbl": "K"
   },
   {
    "class": "Team Rocket",
@@ -1119,10 +1119,10 @@
    "area": "B4F",
    "map": true,
    "mo": [
-    3,
-    3
+    0,
+    11
    ],
-   "lbl": "D"
+   "lbl": "L"
   },
   {
    "class": "Boss",
@@ -1214,10 +1214,10 @@
    "area": "B4F",
    "map": true,
    "mo": [
-    3,
-    1
+    0,
+    9
    ],
-   "lbl": "B"
+   "lbl": "J"
   },
   {
    "class": "Team Rocket",
@@ -1284,10 +1284,10 @@
    "area": "B4F",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    8
    ],
-   "lbl": "A"
+   "lbl": "I"
   }
  ],
  "verified": true,
