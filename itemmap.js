@@ -68,6 +68,8 @@ function spotZoneList(m, first, routeOn) {
   if (!z || !z.n.length) return nr;
   return nr + `<div class="spotzones"><b>${first ? 'Hidden for now' : 'Hatched: come back later'}</b>${z.n.map(([a, b]) => `<div class="note"><span class="zonetag">${esc(a)}</span> ${esc(b)}</div>`).join('')}</div>`;
 }
+const SPOT_ZONE = { d: ['var(--map-dive)', 'Deep water: Dive here'], m: ['var(--map-mach)', 'Mach Bike slope'], r: ['var(--map-acro)', 'Acro Bike rail or bumpy slope'] };
+const spotSpecialText = sp => `${sp.name}${sp.later ? ` (come back later: ${sp.need})` : ''} · ${sp.note}`;
 const spotCache = {};
 const spotData = id => spotCache[id] ||= getJSON(`data/itemmaps/${id}.json`).catch(e => { delete spotCache[id]; throw e; });
 // the button on an item row or trainer card (a trainer's target is "trainer:<id>")
@@ -146,6 +148,15 @@ function spotSvg(m, loc, target, checks, opts) {
     else if (k === 'rock-smash' || k === 'strength') r += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--map-rock)"/>`;
     else r += spotPerson(cx, cy, 'var(--map-person)');
   }
+  // special ground: deep water you can Dive in, Mach Bike slopes, Acro Bike rails (plain tinted strips over the tiles)
+  for (const [x, y, n, k] of m.ground || []) r += `<rect x="${x * T}" y="${y * T}" width="${n * T}" height="${T}" fill="${SPOT_ZONE[k][0]}" opacity=".55"/>`;
+  // one-off battles and berry trees: plain coloured shapes (a star, a berry), numbered by nothing: tap for the note
+  for (const sp of m.special || []) {
+    const cx = sp.x * T + 4, cy = sp.y * T + 4, col = sp.later ? 'var(--map-special-later)' : 'var(--map-special)';
+    r += `<g class="spotspecial"><title>${esc(spotSpecialText(sp))}</title>` + (sp.k === 'berry'
+      ? `<circle cx="${cx}" cy="${cy}" r="3" fill="var(--map-berry)" stroke="var(--map-ink)" stroke-width=".5"${sp.later ? ' stroke-dasharray="1.5 1"' : ''}/><path d="M${cx} ${cy - 3}q2-2 3-1" fill="none" stroke="var(--map-tree)" stroke-width="1"/>`
+      : `<path d="M${cx} ${cy - 5}l1.5 3.4 3.7.4-2.8 2.5.8 3.7-3.2-1.9-3.2 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="${col}" stroke="var(--map-ink)" stroke-width=".5"${sp.later ? ' stroke-dasharray="1.5 1"' : ''}/>`) + '</g>';
+  }
   const trainers = (loc.trainers || []), tk = typeof trainerKey === 'function' ? trainerKey : (l, t) => `${l}:trainer:${t.id}`;
   const L = spotLabels(m);
   let badges = '';
@@ -215,6 +226,8 @@ function spotKey(m, loc, target, checks, opts) {
     const k = tk(locId, t);
     (t.later ? laterRows : rows).push(checkRow(k, checks[k], `<b class="spotnum trainer">${tr.label}</b> ${esc(tr.name)}`, (checks[k] ? 'Trainer · beaten' : 'Trainer') + (t.later && t.reach ? ` · needs ${esc(t.reach)}` : ''), `<a class="info" href="${spotHref(locId, 'trainer:' + tr.id)}">ⓘ</a>`));
   }
+  // one-off battles and berry trees have nothing to tick here: listed so they can be found on the map
+  for (const sp of m.special || []) (sp.later ? laterRows : rows).push(`<div class="row spotspecialrow"><div class="rowbody"><b>${sp.k === 'berry' ? '●' : '★'} ${esc(sp.name)}</b><span class="sub">${esc(sp.note)}${sp.later ? ` · needs ${esc(sp.need)}` : ''}</span></div></div>`);
   const n = rows.length + laterRows.length;
   return n ? `<details class="spotkey"${target ? '' : ' open'}><summary>Key: ${n} on this map</summary>${rows.join('') || '<p class="note">Nothing left here on your first visit.</p>'}${laterRows.length
     ? first ? `<p class="note spotlater">${laterRows.length} more to come back for later: switch off First visit only to see them.</p>`
@@ -236,7 +249,8 @@ const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var
     <span><i class="dot" style="background:var(--map-gift)"></i>Gives you something</span><span><i class="dot" style="background:var(--map-trainer)"></i>Trainer</span><span><i class="dot" style="background:var(--map-done)"></i>Beaten trainer</span><span><i class="dot" style="background:var(--map-person)"></i>Other person</span>
     <span><i style="background:var(--map-grass)"></i>Tall grass</span><span><i style="background:var(--map-water)"></i>Water</span><span><i style="background:var(--map-wall)"></i>Wall, tree or rock</span>
     <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (jump down)</span>
-    <span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span>
+    <span data-sp="mon"><i class="star"></i>One-off battle (legendary, hidden or disguised Pokémon)</span><span data-sp="berry"><i class="dot" style="background:var(--map-berry)"></i>Berry tree or soft soil</span>
+    <span data-sp="d"><i style="background:var(--map-dive)"></i>Dive spot (deep water)</span><span data-sp="m"><i style="background:var(--map-mach)"></i>Mach Bike slope</span><span data-sp="r"><i style="background:var(--map-acro)"></i>Acro Bike rail or slope</span>
     <span><i class="hatch"></i>Come back later (the label says what it needs)</span><span><i class="route"></i>The way through on a first visit</span></div>`;
 async function renderSpot(locId, target) {
   const loc = state.locations[locId];
@@ -285,7 +299,8 @@ async function renderSpot(locId, target) {
   const opts = spotOpts();
   if (maps.some(m => m.zones || m.route)) html += spotOptsHtml(opts);
   for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
-  html += after + SPOT_LEGEND + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
+  const has = new Set(d.maps.flatMap(m => [...(m.special || []).map(x => x.k), ...(m.ground || []).map(z => z[3])]));  // only what these maps show
+  html += after + SPOT_LEGEND.replace(/<span data-sp="(\w+)">.*?<\/span>/g, (all, k) => has.has(k) ? all : '') + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
   // a big map scrolls inside its box: centre the selected marker there, and keep the page itself at the top
   // a trainer card you had open over the map stays open when the page redraws (after ticking a box)
@@ -428,7 +443,7 @@ function spotZoomInit(w) {
   w.addEventListener('touchmove', e => {
     const p = w._pinch;
     if (!p || e.touches.length !== 2) return;
-    e.preventDefault();  // no page zoom or scroll while pinching the map
+    if (e.cancelable) e.preventDefault();  // no page zoom or scroll while pinching the map (a pan the browser already started can't be cancelled)
     const lo = Math.min(1, spotFitZoom(w));
     p.s = Math.min(SPOT_ZMAX, Math.max(lo, p.z0 * dist(e.touches) / p.d0)) / p.z0;
     [p.mx, p.my] = mid(e.touches);

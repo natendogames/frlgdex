@@ -843,6 +843,39 @@ json.dump({'_about': 'Written by scripts/build_data.py from the reachability wal
 if unreachable:
     print(f'reach: {len(unreachable)} items behind puzzles the walk cannot solve (timed by their map):', *unreachable, sep='\n  ', file=sys.stderr)
 
+# Special spots for the maps: one-off wild battles (a script's setwildbattle: Snorlax, the legendary birds, Mewtwo,
+# Electrode pretending to be an item ball...), timed like everything else on the page.
+special_pos = {}
+alnum = lambda t: re.sub(r'[^A-Z0-9]', '', t.upper())
+def map_loc(n): return loc_id(maps[n]['region_map_section']) if maps[n]['region_map_section'] not in SKIP else None
+for name in sorted(maps):
+    lid = map_loc(name)
+    if lid not in locs: continue
+    loc, objs = locs[lid], [o for o in maps[name].get('object_events') or [] if isinstance(o.get('x'), int)]
+    done = set()
+    for l, body in scripts_at.bodies(name).items():
+        mm = re.search(r'(?:setwildbattle|seteventmon) SPECIES_(\w+), (\d+)', body)
+        if not mm: continue
+        ps = scripts_at.positions(name, label=l)
+        if not ps: continue
+        looks = lambda o: o.get('graphics_id', '').endswith('_BALL') or alnum(o.get('graphics_id', '').replace('OBJ_EVENT_GFX_', '')).startswith(alnum(mm.group(1)))
+        mine = [p for p in ps if p[3] == 'object_events' and any(looks(o) for o in objs if (o['x'], o['y']) == p[:2])]
+        sprite = [(o['x'], o['y'], o.get('elevation') or 0, 'object_events', None) for o in objs if looks(o) and not o.get('graphics_id', '').endswith('_BALL')]
+        spots = mine or sprite[:1] or [p for p in ps if p[3] == 'object_events'] or ps
+        if not mine and mm.group(1) in done: continue
+        done.add(mm.group(1))
+        sp, lvl = mon('SPECIES_' + mm.group(1)), mm.group(2)
+        ball = any(o.get('graphics_id', '').endswith('_BALL') for o in objs if (o['x'], o['y']) in {p[:2] for p in spots})
+        for x, y, *rest in spots:
+            sprite_here = any((o['x'], o['y']) == (x, y) and looks(o) for o in objs)
+            spot = {'x': x, 'y': y, 'k': 'mon', 'name': f"{sp['name']} (Lv {lvl})", 'dex': sp['dex'],
+                    'note': ('Looks like an item ball: it attacks when you check it. ' if ball else
+                             'Asleep and blocking the way: wake it with the Poké Flute. ' if mm.group(1) == 'SNORLAX' else
+                             'One-off battle. ' if sprite_here else 'The battle starts when you step on this tile. ') + 'Save first.'}
+            tmp = {}
+            if mark_later(loc, tmp, time_thing(loc, name, [(x, y, *rest)])): spot.update({'later': True, 'need': tmp['need']})
+            special_pos.setdefault(name, []).append(spot)
+print('special spots:', sum(len(v) for v in special_pos.values()), 'one-off battles')
 # Drawn maps with every item's spot (data/itemmaps) for the app's "Show on map" button; marks those items map: true
 import mapdraw
 _tpos = {k: (v[0], [p[:2] for l in v[1] for p in scripts_at.positions(v[0], label=l) if p[3] == 'object_events']) for k, v in trainer_src.items()}
@@ -850,7 +883,7 @@ _tpos = {k: (v[0], [p[:2] for l in v[1] for p in scripts_at.positions(v[0], labe
 _gp = lambda ps: [p[:2] for p in ps if p[3] == 'object_events'] or [p[:2] for p in ps]
 _gpos = {k: (v[0], _gp(scripts_at.positions(v[0], label=v[1]))) for k, v in gift_pos.items()}
 _place_maps = {n: (loc_id(m['region_map_section']), area_name(n, m['region_map_section'])) for n, m in maps.items() if m['region_map_section'] not in SKIP}
-print('item maps', mapdraw.write(world, item_pos, locs, OUT, _place_maps, _tpos, _gpos))
+print('item maps', mapdraw.write(world, item_pos, locs, OUT, _place_maps, _tpos, _gpos, special_pos))
 # hatch what you can't reach on the first visit (with what it needs), and the route line through each map
 def _zone_need(lid, st, why):
     if lid not in locs or st <= first_visit_until(lid): return None
