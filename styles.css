@@ -265,3 +265,13 @@ details.tiers { margin-top: 8px; }
 html.sheet-open body{overflow:hidden}
 @keyframes sheetup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){.spotsheet{animation:none}}
+@media (prefers-reduced-motion: reduce){.spotsheet{animation:none}}
+/* ways in and out of a map: labels on the drawing and buttons under it */
+:root{--map-exit:#5a3fa0;--map-exit-ink:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--map-exit:#b9a3ff;--map-exit-ink:#1b1430}}
+:root[data-theme="dark"]{--map-exit:#b9a3ff;--map-exit-ink:#1b1430}
+.spotexits{margin:10px 2px 2px}
+.spotexits > div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.spotexits .exitlink{font-size:15px;padding:9px 12px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;margin:0}
+.spotexits a.exitlink{color:var(--map-exit);border-color:var(--map-exit)}
+.spotexits span.exitlink{color:var(--muted)}
