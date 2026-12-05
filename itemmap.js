@@ -9,6 +9,8 @@ const SPOT_DEFS = `<defs>
   <pattern id="sp-water" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-water)"/><path d="M0 3q2-1.5 4 0t4 0M0 7q2-1.5 4 0t4 0" fill="none" stroke="var(--map-water-ink)" stroke-width=".7"/></pattern>
   <pattern id="sp-fall" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-water)"/><path d="M2 0v8M6 0v8" stroke="var(--map-water-ink)" stroke-width="1"/></pattern>
   <pattern id="sp-sand" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-sand)"/><circle cx="2" cy="2" r=".6" fill="var(--map-sand-ink)"/><circle cx="6" cy="5" r=".6" fill="var(--map-sand-ink)"/></pattern>
+  <pattern id="sp-wild1" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="var(--map-wild)" opacity=".75"/></pattern>
+  <pattern id="sp-wild2" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="var(--map-wild-water)" opacity=".8"/></pattern>
   <pattern id="sp-wall" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--map-wall)"/><path d="M0 8L8 0" stroke="var(--map-wall-ink)" stroke-width=".6"/></pattern>
 </defs>`;
 const spotCache = {};
@@ -62,7 +64,121 @@ function spotExitList(m) {
     .map(e => { const h = spotExitHref(e, m.map); return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(spotExitName(e))}</a>` : `<span class="tag exitlink">${esc(spotExitName(e))}</span>`; });
   return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>`;
 }
+// Layers: chips over the map turn each kind of marker on or off. Kept on this device (not synced).
+const SPOT_LAYERS = [['items', 'Items'], ['hidden', 'Hidden items'], ['trainers', 'Trainers'], ['gifts', 'Gifts'], ['sight', 'Sight lines'],
+  ['wild', 'Wild Pokémon areas'], ['later', 'Come back later'], ['done', 'Show done']];
+const SPOT_LAYER_ON = { items: true, hidden: true, trainers: true, gifts: true, sight: true, wild: false, later: true, done: false };
+const SPOT_LAYER_KEY = (typeof STORE_KEY === 'string' ? STORE_KEY : 'dex') + ':maplayers';
+function spotLayers() {
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(SPOT_LAYER_KEY)) || {}; } catch (e) { /* storage blocked */ }
+  return { ...SPOT_LAYER_ON, ...o };
+}
+function spotLayerSet(k, on) {
+  const o = spotLayers(); o[k] = on;
+  try { localStorage.setItem(SPOT_LAYER_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked */ }
+}
+const spotLayerChips = lay => `<div class="chips spotlayers" role="group" aria-label="Show on the map">${SPOT_LAYERS.map(([k, n]) =>
+  `<button type="button" class="chip${lay[k] ? ' on' : ''}" data-layer="${k}" aria-pressed="${lay[k] ? 'true' : 'false'}">${n}</button>`).join('')}</div>`;
+// is this marker shown with these layers? (the one you opened always is)
+function spotShown(kind, t, lay, done, target) {
+  if (target && (t.id === target || kind + ':' + t.id === target)) return true;
+  if (t.later && !lay.later) return false;
+  if (done && !lay.done) return false;
+  if (kind === 'item') return t.hidden ? lay.hidden : lay.items;
+  if (kind === 'trainer') return lay.trainers;
+  if (kind === 'gift') return lay.gifts;
+  return true;
+}
+// wild Pokémon tiles, from the build: '1' land (grass, cave floor, deep sand), '2' water; run-length coded
+function spotEnc(m) {
+  if (m._enc !== undefined) return m._enc;
+  let out = '';
+  for (const r of (m.enc || '').split(',')) { if (!r) continue; const [c, n] = r.split('x'); out += c.repeat(+n); }
+  return (m._enc = out.length === m.w * m.h ? out : '');
+}
+// Sight lines: the tiles a trainer sees, straight out each way they look, stopped by walls
+function spotSight(m, tr) {
+  const out = [], D = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+  for (const f of tr.face || '') {
+    const [dx, dy] = D[f] || [0, 0];
+    if (!dx && !dy) continue;
+    let n = 0;
+    for (let k = 1; k <= (tr.see || 0); k++) {
+      const x = tr.x + dx * k, y = tr.y + dy * k;
+      if (x < 0 || y < 0 || x >= m.w || y >= m.h || m.tiles[y * m.w + x] === '#') break;
+      n = k;
+    }
+    if (n) out.push({ f, n });
+  }
+  return out;
+}
+const SPOT_WILD_METHODS = { 1: ['grass'], 2: ['surf', 'old-rod', 'good-rod', 'super-rod'], rock: ['rock-smash'] };
+// what kind of wild Pokémon tile is at x, y: 1 land, 2 water, rock (a rock to smash), or nothing
+function spotTileKind(m, x, y) {
+  if (x < 0 || y < 0 || x >= m.w || y >= m.h) return null;
+  if ((m.objects || []).some(([ox, oy, k]) => ox === x && oy === y && k === 'rock-smash')) return 'rock';
+  const c = spotEnc(m)[y * m.w + x];
+  return c === '1' || c === '2' ? c : null;
+}
+const SPOT_WILD_NAME = { 1: 'Grass and cave floor', 2: 'Water', rock: 'Rocks to smash' };
+// the wild Pokémon on that kind of tile on this map (the place's list for this area, in the order the place page uses)
+function spotWild(loc, m, kind) {
+  const ms = SPOT_WILD_METHODS[kind] || [];
+  const all = (loc.encounters || []).filter(e => ms.includes(e.method) && (typeof inVersion !== 'function' || inVersion(e)));
+  const here = all.filter(e => !e.area || e.area === m.where);
+  return here.length || m.where !== 'Outside' ? here : all;
+}
+// Next stop: the first thing you haven't done yet, in the order you walk the place on a first visit
+function spotDone(locId, loc, kind, t, checks) {
+  if (kind === 'item') return !!checks[`${locId}:item:${t.id}`];
+  if (kind === 'gift') return !!checks[`${locId}:gift:${t.id}`];
+  const lt = (loc.trainers || []).find(x => x.id === t.id), tk = typeof trainerKey === 'function' ? trainerKey : (l, x) => `${l}:trainer:${x.id}`;
+  return !!(lt && checks[tk(locId, lt)]);
+}
+function spotStops(m) {
+  return [...m.items.map(t => ['item', t]), ...(m.gifts || []).map(t => ['gift', t]), ...(m.trainers || []).map(t => ['trainer', t])]
+    .sort((a, b) => (a[1].w ?? 1e9) - (b[1].w ?? 1e9));
+}
+function spotNext(loc, maps, checks) {
+  for (const m of maps) {
+    const stops = spotStops(m).filter(([, t]) => !t.later);
+    const i = stops.findIndex(([k, t]) => !spotDone(loc.id, loc, k, t, checks));
+    if (i < 0) continue;
+    const [kind, t] = stops[i], prev = i > 0 ? stops[i - 1][1] : null;
+    return { m, kind, t, prev, steps: prev ? spotSteps(m, prev, t) : null };
+  }
+  return null;
+}
+// steps on foot between two spots (walls block; anything else counts as a step), next to them is close enough
+function spotSteps(m, a, b) {
+  const W = m.w, H = m.h, seen = new Uint8Array(W * H), q = [[a.x, a.y, 0]];
+  seen[a.y * W + a.x] = 1;
+  while (q.length) {
+    const [x, y, d] = q.shift();
+    if (Math.abs(x - b.x) + Math.abs(y - b.y) <= 1) return d;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[ny * W + nx] || m.tiles[ny * W + nx] === '#') continue;
+      seen[ny * W + nx] = 1; q.push([nx, ny, d + 1]);
+    }
+  }
+  return null;
+}
+const spotStopId = (kind, t) => kind === 'item' ? t.id : kind + ':' + t.id;
+const spotStopName = (kind, t) => `${t.lbl || ''} ${t.name}`.trim();
+function spotNextCard(loc, maps, checks, target) {
+  const n = spotNext(loc, maps, checks);
+  if (!n) return `<div class="card spotnext"><b>Next stop:</b> <span class="note">you've done everything here on a first visit.</span></div>`;
+  const what = n.kind === 'trainer' ? 'Trainer' : n.kind === 'gift' ? 'Gift' : n.t.hidden ? 'Hidden item' : 'Item';
+  const from = n.prev ? ` · ${n.steps == null ? 'past' : `about ${n.steps} step${n.steps === 1 ? '' : 's'} on from`} ${esc(spotStopName('', n.prev))}` : ' · the first thing you reach';
+  const id = spotStopId(n.kind, n.t), here = target === id;
+  return `<div class="card spotnext"><div><b>Next stop:</b> <b class="spotnum${n.kind === 'trainer' ? ' trainer' : ''}">${esc(n.t.lbl || '')}</b> ${esc(n.t.name)}</div>
+    <p class="note">${what}${maps.length > 1 || n.m.where !== 'Outside' ? ' · ' + esc(n.m.where) : ''}${from}</p>
+    ${here ? '' : `<a class="tag catchlink nextbtn" href="${spotHref(loc.id, id)}">Show next stop</a>`}</div>`;
+}
 function spotSvg(m, loc, target, checks) {
+  const lay = spotLayers();
   const T = 8, W = m.w * T, H = m.h * T, locId = loc.id;
   let r = '';
   // one rectangle per run of the same tile along a row
@@ -85,19 +201,43 @@ function spotSvg(m, loc, target, checks) {
     else if (k === 'rock-smash' || k === 'strength') r += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--map-rock)"/>`;
     else r += spotPerson(cx, cy, 'var(--map-person)');
   }
+  // wild Pokémon areas: a dotted wash over every tile where they can appear (tap one to see what lives there)
+  const enc = spotEnc(m);
+  if (lay.wild && enc) for (let y = 0; y < m.h; y++) {
+    let x = 0;
+    while (x < m.w) {
+      const c = enc[y * m.w + x];
+      let e = x + 1;
+      while (e < m.w && enc[y * m.w + e] === c) e++;
+      if (c === '1' || c === '2') r += `<rect class="spotwild" x="${x * T}" y="${y * T}" width="${(e - x) * T}" height="${T}" fill="url(#sp-wild${c})"/>`;
+      x = e;
+    }
+  }
   const trainers = (loc.trainers || []), tk = typeof trainerKey === 'function' ? trainerKey : (l, t) => `${l}:trainer:${t.id}`;
   const L = spotLabels(m);
+  // sight lines: a soft strip out from each trainer you haven't beaten, as far as they can see
+  if (lay.sight && lay.trainers) for (const tr of L.trainers) {
+    const t = trainers.find(x => x.id === tr.id);
+    if ((t && checks[tk(locId, t)]) || !spotShown('trainer', tr, lay, false, target)) continue;
+    for (const { f, n } of spotSight(m, tr)) {
+      const x0 = f === 'l' ? tr.x - n : f === 'r' ? tr.x + 1 : tr.x, y0 = f === 'u' ? tr.y - n : f === 'd' ? tr.y + 1 : tr.y;
+      const wd = f === 'l' || f === 'r' ? n : 1, ht = f === 'u' || f === 'd' ? n : 1;
+      r += `<rect class="spotsight" x="${x0 * T + 1}" y="${y0 * T + 1}" width="${wd * T - 2}" height="${ht * T - 2}" rx="2" fill="var(--map-trainer)" fill-opacity=".22" stroke="var(--map-trainer)" stroke-opacity=".55" stroke-width=".6" stroke-dasharray="2 1.5"/>`;
+    }
+  }
   let badges = '';
   for (const tr of L.trainers) {
     const id = 'trainer:' + tr.id, t = trainers.find(x => x.id === tr.id);
     const done = t && checks[tk(locId, t)], cx = tr.x * T + 4, cy = tr.y * T + 4;
+    if (!spotShown('trainer', tr, lay, false, target)) continue;  // beaten trainers stay, in grey
     r += `<a href="${spotHref(locId, id)}" data-sheet="${esc(id)}"><title>${esc(tr.name)}${done ? ' (beaten)' : ''}</title><rect x="${tr.x * T - 4}" y="${tr.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, done ? 'var(--map-done)' : 'var(--map-trainer)', true)}</a>`;
     badges += `<a href="${spotHref(locId, id)}" data-sheet="${esc(id)}">${spotBadge(cx, cy, W, tr.label, done ? 'var(--map-done)' : 'var(--map-trainer)', tr.later)}</a>`;
   }
   for (const it of L.items) {
     const cx = it.x * T + 4, cy = it.y * T + 4, done = checks[`${locId}:item:${it.id}`];
-    if (done && it.id !== target) continue;  // found items disappear (unless it's the one you opened)
-    const col = 'var(--map-item)';
+    // found items disappear (unless it's the one you opened, or Show done is on: then they're grey)
+    if (!spotShown('item', it, lay, done, target)) continue;
+    const col = done ? 'var(--map-done)' : 'var(--map-item)';
     r += `<a href="${spotHref(locId, it.id)}"><title>${esc(it.name)}${it.hidden ? ' (hidden)' : ''}${done ? ' (found)' : ''}</title><rect x="${it.x * T - 4}" y="${it.y * T - 4}" width="16" height="16" fill="transparent"/>` + (it.hidden
       ? `<rect x="${cx - 3}" y="${cy - 3}" width="6" height="6" transform="rotate(45 ${cx} ${cy})" fill="none" stroke="${col}" stroke-width="1.8"/>`
       : spotBall(cx, cy, col)) + '</a>';
@@ -108,7 +248,8 @@ function spotSvg(m, loc, target, checks) {
   for (const g of L.gifts) (givers[g.x + ',' + g.y] ||= []).push(g);
   for (const gs of Object.values(givers)) {
     const g = gs[0], cx = g.x * T + 4, cy = g.y * T + 4, id = 'gift:' + g.id;
-    if (gs.every(x => checks[`${locId}:gift:${x.id}`]) && !gs.some(x => 'gift:' + x.id === target)) continue;
+    const gdone = gs.every(x => checks[`${locId}:gift:${x.id}`]);
+    if (!gs.some(x => spotShown('gift', x, lay, gdone, target))) continue;
     r += `<a href="${spotHref(locId, id)}"><title>${esc(gs.map(x => x.name).join(', '))}${g.from ? ` (from ${esc(g.from)})` : ''}</title><rect x="${g.x * T - 4}" y="${g.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, 'var(--map-gift)', true)}${spotBall(cx + 4, cy + 3, 'var(--map-item)')}</a>`;
     if (g.label) badges += `<a href="${spotHref(locId, id)}">${spotBadge(cx, cy, W, g.label, 'var(--map-ink)', g.later)}</a>`;
   }
@@ -123,11 +264,12 @@ function spotSvg(m, loc, target, checks) {
       <line x1="0" y1="${cy}" x2="${W}" y2="${cy}" stroke="var(--map-target)" stroke-width=".6" stroke-dasharray="2 3"/>`;
   }
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
-  return `<div class="spotwrap"><svg class="spotmap" viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(m.w * 7, 2000)}px" role="img" aria-label="Map of ${esc(m.where)}">
+  return `<div class="spotwrap"><svg class="spotmap" data-map="${esc(m.map)}" viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(m.w * 7, 2000)}px" role="img" aria-label="Map of ${esc(m.where)}">
     ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotKey(m, loc, target, checks)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
 function spotKey(m, loc, target, checks) {
+  const lay = spotLayers();
   const L = spotLabels(m), locId = loc.id, tk = typeof trainerKey === 'function' ? trainerKey : (l, t) => `${l}:trainer:${t.id}`;
   const rows = [], laterRows = [];
   // items and gifts together, in number order
@@ -135,12 +277,12 @@ function spotKey(m, loc, target, checks) {
   for (const { it, g } of got) {
     if (g) {
       const k = `${locId}:gift:${g.id}`, lg = (loc.gifts || []).find(x => x.id === g.id);
-      if (checks[k] && 'gift:' + g.id !== target) continue;  // gifts you have leave the key too
+      if (!spotShown('gift', g, lay, checks[k], target)) continue;  // gifts you have leave the key too
       (lg?.later ? laterRows : rows).push(checkRow(k, checks[k], `<b class="spotnum">${g.label}</b> ${esc(g.name)}`, (g.from ? `Gift from ${esc(g.from)}` : 'Gift') + (lg?.later && lg.need ? ` · needs ${esc(lg.need)}` : ''), `<a class="info" href="${spotHref(locId, 'gift:' + g.id)}">ⓘ</a>`));
       continue;
     }
     const k = `${locId}:item:${it.id}`;
-    if (checks[k] && it.id !== target) continue;  // found items leave the key too
+    if (!spotShown('item', it, lay, checks[k], target)) continue;  // found items leave the key too
     const li = loc.items.find(x => x.id === it.id);
     (li?.later ? laterRows : rows).push(checkRow(k, checks[k], `<b class="spotnum">${it.label}</b> ${esc(it.name)}`, (it.hidden ? 'Hidden item' : 'Item ball') + (li?.later && li.need ? ` · needs ${esc(li.need)}` : ''), `<a class="info" href="${spotHref(locId, it.id)}">ⓘ</a>`));
   }
@@ -148,6 +290,7 @@ function spotKey(m, loc, target, checks) {
     const t = (loc.trainers || []).find(x => x.id === tr.id);
     if (!t) continue;
     const k = tk(locId, t);
+    if (!spotShown('trainer', tr, lay, false, target)) continue;
     (t.later ? laterRows : rows).push(checkRow(k, checks[k], `<b class="spotnum trainer">${tr.label}</b> ${esc(tr.name)}`, (checks[k] ? 'Trainer · beaten' : 'Trainer') + (t.later && t.reach ? ` · needs ${esc(t.reach)}` : ''), `<a class="info" href="${spotHref(locId, 'trainer:' + tr.id)}">ⓘ</a>`));
   }
   const n = rows.length + laterRows.length;
@@ -170,6 +313,7 @@ const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var
     <span><i class="dot" style="background:var(--map-gift)"></i>Gives you something</span><span><i class="dot" style="background:var(--map-trainer)"></i>Trainer</span><span><i class="dot" style="background:var(--map-done)"></i>Beaten trainer</span><span><i class="dot" style="background:var(--map-person)"></i>Other person</span>
     <span><i style="background:var(--map-grass)"></i>Tall grass</span><span><i style="background:var(--map-water)"></i>Water</span><span><i style="background:var(--map-wall)"></i>Wall, tree or rock</span>
     <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (jump down)</span>
+    <span><i class="sight"></i>Trainer can see you here</span><span><i class="wild"></i>Wild Pokémon (tap to see which)</span>
     <span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span></div>`;
 async function renderSpot(locId, target) {
   const loc = state.locations[locId];
@@ -188,7 +332,7 @@ async function renderSpot(locId, target) {
   const m0 = maps[0], t0 = one ? (one.exits || []).find(e => e.map === cameFrom) : m0 && spotFind(m0, target);
   let html = '', after = '';
   if (one) {
-    html += `<div class="card"><div class="spothead"><b>${esc(one.where === 'Outside' ? loc.name : `${loc.name}: ${one.where}`)}</b></div><p class="note">Numbers are things to collect and letters are trainers. Labels at the edges and doors say where each way out leads: tap one to go there.</p></div>`;
+    html += `<div class="card"><div class="spothead"><b>${esc(one.where === 'Outside' ? loc.name : `${loc.name}: ${one.where}`)}</b></div><p class="note">Numbers are things to collect and letters are trainers. Labels at the edges and doors say where each way out leads: tap one to go there. Tap grass, water or cave floor to see the wild Pokémon there.</p></div>`;
   } else if (target?.startsWith('trainer:')) {
     const t = (loc.trainers || []).find(x => 'trainer:' + x.id === target);
     // the map first, then the full trainer card (team, counters) under it
@@ -213,8 +357,11 @@ async function renderSpot(locId, target) {
   } else {
     const ni = d.maps.reduce((a, m) => a + m.items.filter(i => !s.checks[`${locId}:item:${i.id}`]).length, 0), nt = d.maps.reduce((a, m) => a + (m.trainers || []).length, 0);
     const ng = d.maps.reduce((a, m) => a + (m.gifts || []).filter(g => !s.checks[`${locId}:gift:${g.id}`]).length, 0);
-    html += `<div class="card"><p class="note">${ni} item${ni === 1 ? '' : 's'} left to find, ${ng ? `${ng} gift${ng === 1 ? '' : 's'} to collect, ` : ''}and ${nt} trainer${nt === 1 ? '' : 's'} here. Numbers are things to collect and letters are trainers, in the order the ${esc(loc.name)} page lists them. Things you tick off disappear from the map. Tap any marker for details, or a label at a door or edge to go where it leads.</p></div>`;
+    html += `<div class="card"><p class="note">${ni} item${ni === 1 ? '' : 's'} left to find, ${ng ? `${ng} gift${ng === 1 ? '' : 's'} to collect, ` : ''}and ${nt} trainer${nt === 1 ? '' : 's'} here. Numbers are things to collect and letters are trainers, in the order the ${esc(loc.name)} page lists them. Things you tick off disappear from the map. Tap any marker for details, grass, water or cave floor to see the wild Pokémon there, or a label at a door or edge to go where it leads.</p></div>`;
   }
+  // layer chips, and the next thing to do here in walk order
+  html += spotLayerChips(spotLayers()) + spotNextCard(loc, d.maps, s.checks, target);
+  spotCur = { locId, maps: d.maps };
   for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard">${spotSvg(m, loc, target, s.checks)}</div>`;
   html += after + SPOT_LEGEND + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
@@ -231,8 +378,29 @@ async function renderSpot(locId, target) {
 }
 // Tap a trainer on the map: their full card (team, levels, moves, battle picks, defeated box) slides up over the map,
 // the same card as on the place page. The map stays where it was underneath; Close, a tap outside or Back shuts it.
-let spotSheet = null;
+let spotSheet = null, spotCur = null;
+// Tap grass, water, cave floor or a rock on the map: the wild Pokémon there, with caught boxes, as on the place page
+function spotWildHtml(locId, id) {
+  const [, mapName, kind] = id.split(':'), loc = state.locations[locId], m = spotCur?.locId === locId && spotCur.maps.find(x => x.map === mapName);
+  if (!loc || !m) return '';
+  const list = spotWild(loc, m, kind), s = cur(), here = typeof stageOf === 'function' ? stageOf(locId) : 0;
+  const head = `${kind === '1' ? (m.tiles.includes('g') ? 'Tall grass' : 'Cave floor') : SPOT_WILD_NAME[kind]}${m.where !== 'Outside' ? ' · ' + m.where : ''}`;
+  let rows = '';
+  for (const e of list) {
+    const later = typeof encStage === 'function' && encStage(locId, e) > here;
+    const sub = [METHOD_LABEL[e.method] || e.method, e.levels && `Lv ${esc(e.levels)}`, e.rate && esc(e.rate), e.notes && esc(e.notes),
+      later && typeof needText === 'function' && esc(needText(e))].filter(Boolean).join(' · ');
+    rows += checkRow(`dex:${e.dex}`, s.caught[e.dex], `#${String(e.dex).padStart(3, '0')} ${esc(e.name)} ${typeof types === 'function' ? types(e.dex) : ''}`,
+      sub + (typeof hvSub === 'function' ? hvSub(e.dex) : ''), (typeof hvTag === 'function' ? hvTag(e.dex) : '') + (typeof infoLink === 'function' ? infoLink(e.dex) : '') +
+      (typeof catchLink === 'function' ? catchLink(locId, e.dex, e.method) : ''));
+  }
+  const body = rows ? `<div class="card">${rows}</div>` : `<p class="note">No wild Pokémon on these tiles here.</p>`;
+  return `<div class="spotsheetbg" data-sheetclose></div><div class="spotsheet" role="dialog" aria-modal="true" aria-label="${esc(head)}">
+    <div class="sheetbar"><b>${esc(head)}</b><button class="btn sheetclose" data-sheetclose>Close</button></div>
+    <div class="sheetbody">${body}<p class="note">Tick a Pokémon once you've caught one. <a href="#/loc/${locId}">See ${esc(loc.name)}</a></p></div></div>`;
+}
 function spotSheetHtml(locId, id) {
+  if (id.startsWith('wild:')) return spotWildHtml(locId, id);
   const loc = state.locations[locId], t = loc && (loc.trainers || []).find(x => 'trainer:' + x.id === id);
   if (!t) return '';
   const card = trainerCard(t, battleStage(t, locId), { loc: locId })
@@ -279,9 +447,31 @@ view.addEventListener('click', e => {
     if (pushed && location.replace) { e.preventDefault(); location.replace(go.getAttribute('href')); }
     return;
   }
+  // a layer chip: turn that kind of marker on or off and redraw, keeping your place
+  const chip = e.target.closest?.('[data-layer]');
+  if (chip) {
+    const k = chip.dataset.layer, sx = window.scrollX || 0, sy = window.scrollY || 0;
+    const wraps = [...(view.querySelectorAll?.('.spotwrap') || [])].map(w => [w.scrollLeft, w.scrollTop]);
+    spotLayerSet(k, !spotLayers()[k]);
+    const [, lid, tg] = /^#\/spot\/([^/]+)\/?(.*)$/.exec(location.hash) || [];
+    Promise.resolve(renderSpot(lid, tg ? decodeURIComponent(tg) : 'all')).then(() => {
+      [...(view.querySelectorAll?.('.spotwrap') || [])].forEach((w, i) => { if (wraps[i]) [w.scrollLeft, w.scrollTop] = wraps[i]; });
+      window.scrollTo?.(sx, sy);
+    });
+    return;
+  }
   // a trainer's marker or letter on the map, or their row in the key under it
   const a = e.target.closest?.('[data-sheet], a[href]'), m = a && /^#\/spot\/([^/]+)\/(trainer(?::|%3A).+)$/.exec(a.getAttribute('href') || '');
-  if (!m) return;
+  if (!m) {
+    // a tile with wild Pokémon (grass, cave floor, water) or a rock to smash: what lives there
+    const svg = !a && e.target.closest?.('svg.spotmap'), lid = (/^#\/spot\/([^/]+)/.exec(location.hash) || [])[1];
+    const mp = svg && spotCur?.locId === lid && spotCur.maps.find(x => x.map === svg.dataset.map);
+    if (!mp || !svg.getBoundingClientRect) return;
+    const b = svg.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * mp.w), y = Math.floor((e.clientY - b.top) / b.height * mp.h);
+    const kind = spotTileKind(mp, x, y);
+    if (kind && spotWild(state.locations[lid], mp, kind).length) spotSheetOpen(lid, `wild:${mp.map}:${kind}`);
+    return;
+  }
   if (spotSheetOpen(decodeURIComponent(m[1]), decodeURIComponent(m[2]))) e.preventDefault();
 });
 window.addEventListener('popstate', () => { if (spotSheet && !history.state?.spotSheet) spotSheetClose(true); });
