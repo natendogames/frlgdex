@@ -275,3 +275,29 @@ html.sheet-open body{overflow:hidden}
 .spotexits .exitlink{font-size:15px;padding:9px 12px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;margin:0}
 .spotexits a.exitlink{color:var(--map-exit);border-color:var(--map-exit)}
 .spotexits span.exitlink{color:var(--muted)}
+/* map zoom and full screen */
+.spottools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.spottools .btn{margin:0;min-height:44px;min-width:44px;font-size:18px;font-weight:600;padding:6px 10px}
+.spottools .spotfullbtn{margin-left:auto;font-size:15px}
+.spotzoom{display:inline-flex;gap:6px}
+.spottitle{display:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.spotwrap{touch-action:pan-x pan-y;overscroll-behavior:contain}
+.spotwrap.zoomed .spotmap{margin:0 auto}
+.spotcard.full{position:fixed;inset:0;z-index:4;margin:0;border-radius:0;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom));background:var(--card)}
+.spotcard.full .spottitle{display:block}
+.spotcard.full .spotfullbtn{margin-left:0}
+.spotcard.full .spotwrap{flex:1;max-height:none;min-height:0}
+.spotcard.full .spotexits,.spotcard.full .spotkey{display:none}
+html.map-full,html.map-full body{overflow:hidden}
+html.map-full .totop{display:none}
+/* World map (worldmap.js) */
+.worldwrap{position:relative;margin:-4px -4px 0}
+canvas.worldmap{display:block;width:100%;touch-action:none;border-radius:8px;cursor:grab}
+.worldzoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.worldbtns{margin-top:10px}.worldbtns .btn{min-height:44px}
+.worldzoom .btn{min-width:44px;min-height:44px;font-size:16px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.worldkey{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.worldkey i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+.worldkey i.pin{border-radius:50%;background:#5a3fa0;border-color:#fff}
+.worldsel .chips .btn{min-height:44px;display:inline-flex;align-items:center}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
