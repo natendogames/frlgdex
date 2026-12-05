@@ -28,6 +28,7 @@ jobs:
       - run: node tests/walk_order.js
       - run: node tests/map_trainer_cards.js
       - run: node tests/map_exits.js
+      - run: node tests/puzzles.js
       - run: node tests/map_layers.js
       - run: node tests/map_zoom.js
       - run: node tests/map_zones.js
