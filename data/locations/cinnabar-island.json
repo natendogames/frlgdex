@@ -261,10 +261,10 @@
    "where": "Gym",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    4
    ],
-   "lbl": "1"
+   "lbl": "5"
   },
   {
    "id": "trade-pok-mon-lab-experiment-room-trade-give-ponyta-get-seel-seelor",
@@ -273,10 +273,10 @@
    "where": "Pokémon Lab Experiment Room",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "mon-pok-mon-lab-experiment-room-omanyte-lv-5",
@@ -285,10 +285,10 @@
    "where": "Pokémon Lab Experiment Room",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    3
    ],
-   "lbl": "2"
+   "lbl": "4"
   },
   {
    "id": "mon-pok-mon-lab-experiment-room-kabuto-lv-5",
@@ -297,10 +297,10 @@
    "where": "Pokémon Lab Experiment Room",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    3
    ],
-   "lbl": "2"
+   "lbl": "4"
   },
   {
    "id": "mon-pok-mon-lab-experiment-room-aerodactyl-lv-5",
@@ -309,10 +309,10 @@
    "where": "Pokémon Lab Experiment Room",
    "map": true,
    "mo": [
-    2,
-    1
+    0,
+    3
    ],
-   "lbl": "2"
+   "lbl": "4"
   },
   {
    "id": "trade-pok-mon-lab-lounge-trade-give-raichu-get-electrode-esphere",
@@ -321,7 +321,7 @@
    "where": "Pokémon Lab Lounge",
    "map": true,
    "mo": [
-    3,
+    0,
     0
    ],
    "lbl": "1"
@@ -333,7 +333,7 @@
    "where": "Pokémon Lab Lounge",
    "map": true,
    "mo": [
-    3,
+    0,
     1
    ],
    "lbl": "2"
@@ -401,7 +401,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     7
    ],
    "lbl": "H"
@@ -443,7 +443,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     6
    ],
    "lbl": "G"
@@ -509,7 +509,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     4
    ],
    "lbl": "E"
@@ -551,7 +551,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     5
    ],
    "lbl": "F"
@@ -671,7 +671,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     3
    ],
    "lbl": "D"
@@ -762,7 +762,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     2
    ],
    "lbl": "C"
@@ -854,7 +854,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     0
    ],
    "lbl": "A"
@@ -983,7 +983,7 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    1,
+    0,
     1
    ],
    "lbl": "B"

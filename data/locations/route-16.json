@@ -67,9 +67,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   }
  ],
  "gifts": [
@@ -80,7 +80,7 @@
    "where": "House",
    "map": true,
    "mo": [
-    1,
+    0,
     0
    ],
    "lbl": "1"
@@ -92,10 +92,10 @@
    "where": "North Entrance 2F",
    "map": true,
    "mo": [
-    2,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   }
  ],
  "trainers": [
@@ -161,9 +161,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    2
    ],
-   "lbl": "E"
+   "lbl": "C"
   },
   {
    "class": "Cue Ball",
@@ -256,9 +256,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    3
    ],
-   "lbl": "H"
+   "lbl": "D"
   },
   {
    "class": "Cue Ball",
@@ -324,9 +324,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "D"
+   "lbl": "E"
   },
   {
    "class": "Biker",
@@ -364,9 +364,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   },
   {
    "class": "Biker",
@@ -459,9 +459,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    6
    ],
-   "lbl": "C"
+   "lbl": "G"
   },
   {
    "class": "Cue Ball",
@@ -527,9 +527,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    7
    ],
-   "lbl": "F"
+   "lbl": "H"
   },
   {
    "class": "Young Couple",

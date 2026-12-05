@@ -528,9 +528,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    4
    ],
-   "lbl": "J"
+   "lbl": "E"
   },
   {
    "class": "Swimmer",
@@ -753,9 +753,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    6
    ],
-   "lbl": "E"
+   "lbl": "G"
   },
   {
    "class": "Swimmer",
@@ -793,9 +793,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    7
    ],
-   "lbl": "G"
+   "lbl": "H"
   },
   {
    "class": "Picnicker",
@@ -929,9 +929,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    9
    ],
-   "lbl": "H"
+   "lbl": "J"
   }
  ],
  "verified": true,

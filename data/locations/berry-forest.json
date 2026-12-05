@@ -297,9 +297,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    11
    ],
-   "lbl": "8"
+   "lbl": "12"
   },
   {
    "id": "berry-forest-full-heal",
@@ -309,9 +309,9 @@
    "map": true,
    "mo": [
     0,
-    16
+    5
    ],
-   "lbl": "17"
+   "lbl": "6"
   },
   {
    "id": "berry-forest-max-elixir",
@@ -321,9 +321,9 @@
    "map": true,
    "mo": [
     0,
-    14
+    15
    ],
-   "lbl": "15"
+   "lbl": "16"
   },
   {
    "id": "hidden-berry-forest-razz-berry",
@@ -333,25 +333,13 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "hidden-berry-forest-bluk-berry",
    "name": "Bluk Berry",
-   "hidden": true,
-   "where": "Berry Forest",
-   "map": true,
-   "mo": [
-    0,
-    8
-   ],
-   "lbl": "9"
-  },
-  {
-   "id": "hidden-berry-forest-nanab-berry",
-   "name": "Nanab Berry",
    "hidden": true,
    "where": "Berry Forest",
    "map": true,
@@ -362,6 +350,18 @@
    "lbl": "10"
   },
   {
+   "id": "hidden-berry-forest-nanab-berry",
+   "name": "Nanab Berry",
+   "hidden": true,
+   "where": "Berry Forest",
+   "map": true,
+   "mo": [
+    0,
+    7
+   ],
+   "lbl": "8"
+  },
+  {
    "id": "hidden-berry-forest-wepear-berry",
    "name": "Wepear Berry",
    "hidden": true,
@@ -369,9 +369,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    12
    ],
-   "lbl": "12"
+   "lbl": "13"
   },
   {
    "id": "hidden-berry-forest-oran-berry",
@@ -381,9 +381,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   },
   {
    "id": "hidden-berry-forest-cheri-berry",
@@ -417,13 +417,25 @@
    "map": true,
    "mo": [
     0,
-    12
+    13
    ],
-   "lbl": "13"
+   "lbl": "14"
   },
   {
    "id": "hidden-berry-forest-rawst-berry",
    "name": "Rawst Berry",
+   "hidden": true,
+   "where": "Berry Forest",
+   "map": true,
+   "mo": [
+    0,
+    8
+   ],
+   "lbl": "9"
+  },
+  {
+   "id": "hidden-berry-forest-aspear-berry",
+   "name": "Aspear Berry",
    "hidden": true,
    "where": "Berry Forest",
    "map": true,
@@ -434,20 +446,20 @@
    "lbl": "7"
   },
   {
-   "id": "hidden-berry-forest-aspear-berry",
-   "name": "Aspear Berry",
+   "id": "hidden-berry-forest-persim-berry",
+   "name": "Persim Berry",
    "hidden": true,
    "where": "Berry Forest",
    "map": true,
    "mo": [
     0,
-    5
+    0
    ],
-   "lbl": "6"
+   "lbl": "1"
   },
   {
-   "id": "hidden-berry-forest-persim-berry",
-   "name": "Persim Berry",
+   "id": "hidden-berry-forest-pinap-berry",
+   "name": "Pinap Berry",
    "hidden": true,
    "where": "Berry Forest",
    "map": true,
@@ -458,18 +470,6 @@
    "lbl": "4"
   },
   {
-   "id": "hidden-berry-forest-pinap-berry",
-   "name": "Pinap Berry",
-   "hidden": true,
-   "where": "Berry Forest",
-   "map": true,
-   "mo": [
-    0,
-    2
-   ],
-   "lbl": "3"
-  },
-  {
    "id": "hidden-berry-forest-lum-berry",
    "name": "Lum Berry",
    "hidden": true,
@@ -477,9 +477,9 @@
    "map": true,
    "mo": [
     0,
-    15
+    16
    ],
-   "lbl": "16"
+   "lbl": "17"
   }
  ],
  "gifts": [
@@ -491,9 +491,9 @@
    "map": true,
    "mo": [
     0,
-    13
+    14
    ],
-   "lbl": "14"
+   "lbl": "15"
   }
  ],
  "trainers": [],

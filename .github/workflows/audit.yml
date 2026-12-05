@@ -24,6 +24,7 @@ jobs:
       - run: node tests/grind.js
       - run: node tests/autoteam.js
       - run: node tests/item_maps.js
+      - run: node tests/walk_order.js
       - run: node tests/map_trainer_cards.js
       - run: node tests/map_exits.js
       - run: node tests/map_zones.js

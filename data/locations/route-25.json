@@ -294,10 +294,10 @@
    "where": "Sea Cottage",
    "map": true,
    "mo": [
-    1,
-    0
+    0,
+    5
    ],
-   "lbl": "1",
+   "lbl": "6",
    "forced": "story"
   }
  ],

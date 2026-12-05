@@ -33,7 +33,7 @@
    "where": "Copycats House 2F",
    "map": true,
    "mo": [
-    1,
+    0,
     0
    ],
    "lbl": "1"
@@ -47,10 +47,10 @@
    "where": "Gym",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "item-mr-psychics-house-tm29",
@@ -59,10 +59,10 @@
    "where": "Mr Psychics House",
    "map": true,
    "mo": [
-    4,
-    0
+    0,
+    2
    ],
-   "lbl": "1"
+   "lbl": "3"
   },
   {
    "id": "mon-dojo-hitmonlee-lv-25-choose-one",
@@ -144,7 +144,7 @@
    "area": "Dojo",
    "map": true,
    "mo": [
-    2,
+    0,
     1
    ],
    "lbl": "B"
@@ -243,7 +243,7 @@
    "area": "Dojo",
    "map": true,
    "mo": [
-    2,
+    0,
     2
    ],
    "lbl": "C"
@@ -342,7 +342,7 @@
    "area": "Dojo",
    "map": true,
    "mo": [
-    2,
+    0,
     3
    ],
    "lbl": "D"
@@ -412,7 +412,7 @@
    "area": "Dojo",
    "map": true,
    "mo": [
-    2,
+    0,
     0
    ],
    "lbl": "A"
@@ -455,7 +455,7 @@
    "area": "Dojo",
    "map": true,
    "mo": [
-    2,
+    0,
     4
    ],
    "lbl": "E"
@@ -549,10 +549,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    6
+    0,
+    8
    ],
-   "lbl": "G"
+   "lbl": "I"
   },
   {
    "class": "Psychic",
@@ -645,10 +645,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    7
+    0,
+    5
    ],
-   "lbl": "H"
+   "lbl": "F"
   },
   {
    "class": "Channeler",
@@ -687,10 +687,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    3
+    0,
+    7
    ],
-   "lbl": "D"
+   "lbl": "H"
   },
   {
    "class": "Psychic",
@@ -753,10 +753,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    4
+    0,
+    6
    ],
-   "lbl": "E"
+   "lbl": "G"
   },
   {
    "class": "Psychic",
@@ -793,10 +793,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    0
+    0,
+    11
    ],
-   "lbl": "A"
+   "lbl": "L"
   },
   {
    "class": "Channeler",
@@ -861,10 +861,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    1
+    0,
+    10
    ],
-   "lbl": "B"
+   "lbl": "K"
   },
   {
    "class": "Psychic",
@@ -981,10 +981,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    2
+    0,
+    9
    ],
-   "lbl": "C"
+   "lbl": "J"
   },
   {
    "class": "Leader",
@@ -1108,10 +1108,10 @@
    "area": "Gym",
    "map": true,
    "mo": [
-    3,
-    5
+    0,
+    12
    ],
-   "lbl": "F"
+   "lbl": "M"
   }
  ],
  "verified": true,
