@@ -8,6 +8,10 @@ that has a spot with map: true.
 
 Exits: every door and walkable map edge gets a label with where it leads (exits()), linking to that map.
 
+Special spots (special, ground): one-off wild battles (legendaries, Kecleon, Pokémon disguised as item balls) and
+berry trees come from the build as markers; Dive spots and Mach/Acro Bike tiles are worked out here from tile
+behaviour, as runs along a row ([x, y, length, kind], kind d dive, m Mach Bike, r Acro Bike), drawn over the tiles.
+
 Tile letters: # blocked (walls, trees, rocks, buildings), . walkable, g tall grass, w water, f waterfall, s sand,
 i ice, l ledge (jump down).
 """
@@ -111,6 +115,29 @@ def _raw_enc(world, name):
         mid = int.from_bytes(raw[i:i + 2], 'little') & 0x3FF
         a, j = (tabs[0], mid) if mid < world.num_primary else (tabs[1], mid - world.num_primary)
         out.append(a[j] if j < len(a) else 0)
+    return out
+
+def _zone_kinds(world):
+    """Tile behaviour -> special zone: d deep water you can Dive in, m Mach Bike (muddy slopes, cracked floors),
+    r Acro Bike (rails and bumpy slopes)."""
+    out = {b: 'd' for b in getattr(world, 'diveable', ())}
+    for k, v in world.mb.items():
+        if k in ('MB_MUDDY_SLOPE', 'MB_CRACKED_FLOOR'): out[v] = 'm'
+        elif k == 'MB_BUMPY_SLOPE' or k.endswith('_RAIL'): out[v] = 'r'
+    return out
+
+def zones(world, cells, w, h, kinds=None):
+    """Runs of special tiles along each row: [[x, y, length, kind], ...]."""
+    kinds = kinds if kinds is not None else _zone_kinds(world)
+    out = []
+    for y in range(h):
+        x = 0
+        while x < w:
+            k = kinds.get(cells[y * w + x][2])
+            e = x + 1
+            while k and e < w and kinds.get(cells[y * w + e][2]) == k: e += 1
+            if k: out.append([x, y, e - x, k])
+            x = e
     return out
 
 def letter(i):
@@ -266,11 +293,13 @@ def exits(world, name, w, h, blocked, place_maps, locs):
         out.append({'x': x, 'y': y, 'side': side, **d})
     return out
 
-def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
+def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, special_pos=None):
     """item_pos: (location id, item id) -> (map name, x, y, elevation, underfoot).
     place_maps: map name -> (location id, area name) for every map that belongs to a place in the app.
     trainer_pos: (location id, trainer id) -> (map name, [(x, y), ...]) where that trainer stands.
     gift_pos: (location id, gift id) -> (map name, [(x, y), ...]) where the person who gives it stands.
+    special_pos: map name -> [{x, y, k, name, note, later?, need?}]: one-off wild battles (k 'mon') and berry trees
+    (k 'berry'), drawn as plain markers with no number (nothing to tick off on the map).
 
     Labels: things you collect (items and the people who give you something) are numbered 1, 2, 3 and trainers lettered
     A, B, C, in walk order; each one's label and place in that order go onto the location data too (lbl, mo), so the
@@ -283,6 +312,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
     for (lid, tid), (name, spots) in trainer_pos.items():
         for x, y in spots: trainers_on.setdefault(name, []).append((lid, tid, x, y))
     obst = getattr(world, 'obstacles', {})
+    zk = _zone_kinds(world)
     files = {}
     def stage_num(st):
         """A thing's stage: a story stage number, or a place id (a trainer you fight when the story reaches there)."""
@@ -321,16 +351,17 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
                     tr['see'], tr['face'] = see, facing(ev.get('movement_type'), ev.get('trainer_type'))
                     tr['rays'] = sight_rays(world, name, x, y, tr['face'], see)
             trainers.append(tr)
+        special = [dict(s) for s in (special_pos or {}).get(name, [])]
         # a map with nothing to find or fight is left out (Pokémon Centers, Marts, plain houses), except the outdoors
         kinds = wild_kinds(loc, area)
         enc = enc_tiles(world, name, kinds) if kinds else ''
         has_wild = any(not r.startswith('0x') for r in enc.split(',') if r)
-        if not items and not trainers and not gifts and area != 'Outside' and not has_wild: continue
+        if not items and not trainers and not gifts and not special and area != 'Outside' and not has_wild: continue
         g = world.grid(name)
         if not g: continue
         w, h, cells = g
         m = world.maps[name]
-        spots = {(i['x'], i['y']) for i in items} | {(t['x'], t['y']) for t in trainers} | {(g['x'], g['y']) for g in gifts}
+        spots = {(i['x'], i['y']) for i in items} | {(t['x'], t['y']) for t in trainers} | {(g['x'], g['y']) for g in gifts} | {(s['x'], s['y']) for s in special}
         objs = []
         for ev in m.get('object_events') or []:
             if not isinstance(ev.get('x'), int) or (ev['x'], ev['y']) in spots: continue
@@ -355,6 +386,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
             'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs, 'enc': enc,
             'doors': [list(d) for d in sorted({(e['x'], e['y']) for e in m.get('warp_events') or [] if isinstance(e.get('x'), int)})],
             'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})],
+            'special': sorted(special, key=lambda s: (bool(s.get('later')), s['y'], s['x'])), 'ground': zones(world, cells, w, h, zk),
             'exits': exits(world, name, w, h, lambda x, y: cls(cells[y * w + x][0], cells[y * w + x][2]) == '#', place_maps, locs)})
     for lid, ms in files.items():
         srt = lambda t: (bool(t.get('later')), t['_s'], t['_k'], t['y'], t['x'])
