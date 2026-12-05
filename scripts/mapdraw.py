@@ -31,6 +31,92 @@ def _classes(world):
         return '.'
     return cls
 
+# which way a trainer looks, from their movement type: one letter per direction (u, d, l, r); turning, wandering and
+# hidden trainers look every way
+def facing(mt, tt=''):
+    mt = (mt or '').upper()
+    if any(k in (tt or '').upper() for k in ('BURIED', 'SEE_ALL')): return 'udlr'
+    if any(k in mt for k in ('ROTATE', 'LOOK_AROUND', 'WANDER', 'SEQUENCE', 'COPY_PLAYER', 'DISGUISE', 'BURIED', 'INVISIBLE')): return 'udlr'
+    words = mt.replace('MOVEMENT_TYPE_', '').split('_')
+    out = ''.join(c for w, c in (('UP', 'u'), ('DOWN', 'd'), ('LEFT', 'l'), ('RIGHT', 'r')) if w in words)
+    return out or 'udlr'
+
+# how far a trainer sees each way: out from them until something stops them (a wall, a change of height, another person)
+def sight_rays(world, name, x, y, face, see):
+    g = world.grid(name)
+    if not g: return {}
+    w, h, cells = g
+    people = {(e['x'], e['y']) for e in world.maps[name].get('object_events') or [] if isinstance(e.get('x'), int)} - {(x, y)}
+    e0, out = cells[y * w + x][1], {}
+    for f in face:
+        dx, dy = {'u': (0, -1), 'd': (0, 1), 'l': (-1, 0), 'r': (1, 0)}[f]
+        n = 0
+        for k in range(1, see + 1):
+            tx, ty = x + dx * k, y + dy * k
+            if not (0 <= tx < w and 0 <= ty < h) or (tx, ty) in people: break
+            c = cells[ty * w + tx]
+            if c[0] or (c[1] not in (0, 15) and e0 not in (0, 15) and c[1] != e0): break
+            n = k
+        if n: out[f] = n
+    return out
+
+# tiles where wild Pokémon can appear: land (1) or water (2), from the tile's behaviour (Emerald: grass, long grass,
+# deep sand, cave floor, ash, footprints, indoor encounter tiles; any surfable water) or, in FireRed/LeafGreen, the
+# encounter type stored with each tile
+ENC_LAND = {'MB_TALL_GRASS', 'MB_LONG_GRASS', 'MB_UNUSED_05', 'MB_DEEP_SAND', 'MB_CAVE', 'MB_INDOOR_ENCOUNTER', 'MB_ASHGRASS', 'MB_FOOTPRINTS'}
+# which kinds of wild tile have Pokémon here: '1' land (grass, cave floor), '2' water (Surf, rods, Dive) -- the place's
+# list for this area, the same one the app shows when you tap a tile
+LAND_M, WATER_M = {'grass'}, {'surf', 'old-rod', 'good-rod', 'super-rod', 'dive'}
+def wild_kinds(loc, area):
+    encs = loc.get('encounters') or []
+    here = [e for e in encs if not e.get('area') or e['area'] == area] or (encs if area == 'Outside' else [])
+    return ({'1'} if any(e['method'] in LAND_M for e in here) else set()) | ({'2'} if any(e['method'] in WATER_M for e in here) else set())
+
+def enc_tiles(world, name, kinds=('1', '2')):
+    g = world.grid(name)
+    if not g: return ''
+    w, h, cells = g
+    names = {v: k for k, v in world.mb.items()}
+    out = []
+    raw = _raw_enc(world, name)
+    cls = _classes(world)
+    for i, c in enumerate(cells):
+        if raw is not None:
+            # only tiles you can really stand or swim on, drawn as land or water
+            t = cls(c[0], c[2])
+            out.append('2' if raw[i] == 2 and t in 'wf' else '1' if raw[i] == 1 and t not in '#wf' else '0')
+        elif c[2] in world.surfable and c[2] not in world.waterfall: out.append('2')
+        elif names.get(c[2], '') in ENC_LAND: out.append('1')
+        else: out.append('0')
+    out = [c if c in kinds else '0' for c in out]
+    # run lengths: "0x40,1x3,..." keeps the files small
+    rl, prev, n = [], None, 0
+    for ch in out + [None]:
+        if ch == prev: n += 1; continue
+        if prev is not None: rl.append(f'{prev}x{n}')
+        prev, n = ch, 1
+    return ','.join(rl)
+
+def _raw_enc(world, name):
+    """FireRed/LeafGreen keep an encounter type (bits 24-26) in each tile's 32-bit attributes; None for Emerald."""
+    lay = world.layouts.get(world.layout_always(name) or world.maps[name]['layout'])
+    if not lay: return None
+    tabs = []
+    for ts in (lay['primary_tileset'], lay['secondary_tileset']):
+        sym = world.ts_attr.get(ts)
+        if sym not in world.attr_file: tabs.append([]); continue
+        wd, f = world.attr_file[sym]
+        if int(wd) != 32: return None
+        raw = open(world.P(f), 'rb').read()
+        tabs.append([(int.from_bytes(raw[i:i + 4], 'little') >> 24) & 7 for i in range(0, len(raw), 4)])
+    raw = open(world.P(lay['blockdata_filepath']), 'rb').read()
+    out = []
+    for i in range(0, lay['width'] * lay['height'] * 2, 2):
+        mid = int.from_bytes(raw[i:i + 2], 'little') & 0x3FF
+        a, j = (tabs[0], mid) if mid < world.num_primary else (tabs[1], mid - world.num_primary)
+        out.append(a[j] if j < len(a) else 0)
+    return out
+
 def _zone_kinds(world):
     """Tile behaviour -> special zone: d deep water you can Dive in, m Mach Bike (muddy slopes, cracked floors),
     r Acro Bike (rails and bumpy slopes)."""
@@ -291,15 +377,28 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             if l != lid or tid not in tnames or (x, y) in seen: continue
             seen.add((x, y))
             t = tnames[tid]
-            trainers.append({'id': tid, 'x': x, 'y': y, 'name': f"{t.get('class', '')} {t.get('name', '')}".strip(), '_cls': t.get('class')})
+            tr = {'id': tid, 'x': x, 'y': y, 'name': f"{t.get('class', '')} {t.get('name', '')}".strip(), '_cls': t.get('class')}
+            # how far they see and which way they look (sight lines on the map)
+            ev = next((e for e in world.maps[name].get('object_events') or [] if e.get('x') == x and e.get('y') == y
+                       and e.get('trainer_type', 'TRAINER_TYPE_NONE') not in ('TRAINER_TYPE_NONE', '0')), None)
+            if ev:
+                try: see = int(str(ev.get('trainer_sight_or_berry_tree_id', 0)), 0)
+                except ValueError: see = 0
+                if see > 0:
+                    tr['see'], tr['face'] = see, facing(ev.get('movement_type'), ev.get('trainer_type'))
+                    tr['rays'] = sight_rays(world, name, x, y, tr['face'], see)
+            trainers.append(tr)
         special = [dict(s) for s in (special_pos or {}).get(name, [])]
+        kinds = wild_kinds(loc, area)
+        enc = enc_tiles(world, name, kinds) if kinds else ''
+        has_wild = any(not r.startswith('0x') for r in enc.split(',') if r)
         g = world.grid(name)
         if not g: continue
         w, h, cells = g
         ground = zones(world, cells, w, h, zk, dive_ok(world, name))
         # a map with nothing to find or fight is left out (Pokémon Centers, Marts, plain houses), except the outdoors
         # (and a map with a Dive spot, a bike slope or rails on it)
-        if not items and not trainers and not gifts and not special and not ground and area != 'Outside': continue
+        if not items and not trainers and not gifts and not special and not ground and not has_wild and area != 'Outside': continue
         m = world.maps[name]
         spots = {(i['x'], i['y']) for i in items} | {(t['x'], t['y']) for t in trainers} | {(g['x'], g['y']) for g in gifts} | {(s['x'], s['y']) for s in special}
         objs = []
@@ -323,7 +422,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         loc['mapCount'] = loc.get('mapCount', 0) + 1
         files.setdefault(lid, []).append({
             'map': name, 'where': area, 'w': w, 'h': h, 'tiles': ''.join(cls(c[0], c[2]) for c in cells),
-            'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs,
+            'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs, 'enc': enc,
             'doors': [list(d) for d in sorted({(e['x'], e['y']) for e in m.get('warp_events') or [] if isinstance(e.get('x'), int)})],
             'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})],
             'special': sorted(special, key=lambda s: (bool(s.get('later')), s['y'], s['x'])), 'ground': ground,
@@ -354,6 +453,8 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             if p: at[p] = (t['o'], t['lbl'])
         for m in ms:
             m['_k'] = min((t['_k'] for t in m['items'] + m['trainers'] + m['gifts']), default=(float('inf'),))
+            # one walk order over everything on the map (the Next stop card follows it)
+            for i, t in enumerate(sorted(m['items'] + m['gifts'] + m['trainers'], key=lambda t: srt(t) + (t in m['trainers'],))): t['w'] = i
             for kind in ('items', 'trainers', 'gifts'):
                 m[kind].sort(key=lambda t: t['o'])
                 for t in m[kind]:
