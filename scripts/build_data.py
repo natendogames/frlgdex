@@ -851,6 +851,11 @@ _gp = lambda ps: [p[:2] for p in ps if p[3] == 'object_events'] or [p[:2] for p 
 _gpos = {k: (v[0], _gp(scripts_at.positions(v[0], label=v[1]))) for k, v in gift_pos.items()}
 _place_maps = {n: (loc_id(m['region_map_section']), area_name(n, m['region_map_section'])) for n, m in maps.items() if m['region_map_section'] not in SKIP}
 print('item maps', mapdraw.write(world, item_pos, locs, OUT, _place_maps, _tpos, _gpos))
+# hatch what you can't reach on the first visit (with what it needs), and the route line through each map
+def _zone_need(lid, st, why):
+    if lid not in locs or st <= first_visit_until(lid): return None
+    return describe(locs[lid], st, *why)[0]
+print('map zones, route lines', mapdraw.overlays(world, OUT, _place_maps, _zone_need))
 # ---------- gifts you can't walk past ----------
 # A gift handed over in a scene the game runs by itself (a coord event you step on, a map script: scripts/scenes.py),
 # or one the story can't go on without, is marked 'forced' so the Before you leave card doesn't call it easy to miss.

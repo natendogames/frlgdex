@@ -400,3 +400,165 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None):
                     if 'mo' not in dst: dst['mo'], dst['lbl'] = [0, t['o']], t['lbl']
         json.dump({'maps': ms}, open(os.path.join(d, lid + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     return sum(len(v) for v in files.values())
+
+# ---------- come-back-later areas and the route line ----------
+
+def _short(need):
+    """A few words for a label on the map: 'Surf (HM03 from ...)' -> 'Surf', 'the Mach Bike (...)' -> 'Mach Bike'."""
+    s = need.strip()
+    if s.lower().startswith('the '): s = s[4:]
+    for cut in (' (', ': ', '; ', ', '):
+        if cut in s: s = s.split(cut)[0]
+    s = s[:1].upper() + s[1:]
+    return s if len(s) <= 28 else s[:27].rstrip() + '…'
+
+def _corners(path):
+    """A tile path as the points where it turns (plus its ends)."""
+    if len(path) < 3: return [list(p) for p in path]
+    out = [path[0]]
+    for a, b, c in zip(path, path[1:], path[2:]):
+        if (b[0] - a[0], b[1] - a[1]) != (c[0] - b[0], c[1] - b[1]): out.append(b)
+    out.append(path[-1])
+    return [list(p) for p in out]
+
+def overlays(world, out, place_maps, zone_need):
+    """Adds two layers to every drawn map in data/itemmaps (run after write()):
+
+    zones: the parts of a map you can't reach on your first visit, for the app to hatch over and label with what they
+      need (Surf, Cut, Rock Smash, Strength, a story point...). From the reach walk (reach.py): each tile's earliest
+      story point and why. zone_need(place, stage, why) gives the reason in words, or None when that stage still counts
+      as the first visit (the same rule as the place page's "come back later" sections).
+      {'t': one letter per tile ('.' first visit or never walked on, 'a' the first need, 'b' the second...),
+       'n': [[short label, full reason], ...], 'l': [[x, y, need index], ...] where to put a label (one per area)}
+
+    route: the way through on a first visit, for a dotted line: in at the entrance (where the reach walk first stands),
+      along the main route to the exit that leads on in the story (the same rule as the walk order the labels follow),
+      with a spur off it to each thing you collect or fight on the first visit, from where you'd turn off for it.
+      [{'main': [[x, y], ...] (corners only), 'spurs': [[[x, y], ...], ...]}, ...]: one per part of the map you walk
+      separately (Route 104's south half before Petalburg Woods, its north half after)."""
+    d = os.path.join(out, 'itemmaps')
+    best, order = getattr(world, 'best', {}), getattr(world, 'order', {})
+    cls = _classes(world)
+    nzone = nroute = 0
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.json'): continue
+        fp = os.path.join(d, f)
+        data = json.load(open(fp))
+        for m in data['maps']:
+            name = m['map']
+            if name not in place_maps or not world.grid(name): continue
+            lid = place_maps[name][0]
+            w, h, cells = world.grid(name)
+            # --- zones
+            needs, idx, zt = [], {}, ['.'] * (w * h)
+            for y in range(h):
+                for x in range(w):
+                    b = best.get((name, x, y))
+                    if not b: continue
+                    try: txt = zone_need(lid, b[0], b[1])
+                    except Exception: txt = 'Later in the story'
+                    if not txt: continue
+                    if txt not in idx:
+                        if len(needs) >= 52: continue
+                        idx[txt] = len(needs); needs.append([_short(txt), txt])
+                    zt[y * w + x] = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'[idx[txt]]
+            m.pop('zones', None); m.pop('route', None)
+            if needs:
+                # a label in the middle of each area of three tiles or more (on its tile nearest the middle)
+                seen, labels = set(), []
+                for p0 in range(w * h):
+                    if zt[p0] == '.' or p0 in seen: continue
+                    comp, q = [p0], [p0]; seen.add(p0)
+                    while q:
+                        p = q.pop()
+                        x, y = p % w, p // w
+                        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                            p2 = ny * w + nx
+                            if 0 <= nx < w and 0 <= ny < h and p2 not in seen and zt[p2] == zt[p0]: seen.add(p2); comp.append(p2); q.append(p2)
+                    if len(comp) < 3: continue
+                    cx, cy = sum(p % w for p in comp) / len(comp), sum(p // w for p in comp) / len(comp)
+                    p = min(comp, key=lambda p: (p % w - cx) ** 2 + (p // w - cy) ** 2)
+                    labels.append([p % w, p // w, idx_of(zt[p0])])
+                m['zones'] = {'t': ''.join(zt), 'n': needs, 'l': labels}
+                nzone += 1
+            # --- route line
+            routes = _route(world, name, w, h, cells, cls, zt, order, m)
+            if routes: m['route'] = routes; nroute += 1
+        json.dump(data, open(fp, 'w'), ensure_ascii=False, separators=(',', ':'))
+    return nzone, nroute
+
+def idx_of(c):
+    return 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'.index(c)
+
+def _trace(p, dist, back):
+    """The way from a start (distance 0) to p, one of the shortest, keeping straight where it can (fewer turns to draw)."""
+    path, last = [p], None
+    while dist[p]:
+        prev = [r for r in back[p] if dist.get(r) == dist[p] - 1]
+        r = min(prev, key=lambda r: (last is not None and (p[0] - r[0], p[1] - r[1]) != last, r[1], r[0]))
+        last = (p[0] - r[0], p[1] - r[1])
+        if abs(last[0]) + abs(last[1]) == 2: last = (last[0] // 2, last[1] // 2)  # over a ledge
+        path.append(r); p = r
+    return path[::-1]
+
+def _route(world, name, w, h, cells, cls, zt, order, m):
+    walk = lambda x, y: (name, x, y) in order and zt[y * w + x] == '.'
+    tiles = {(x, y) for y in range(h) for x in range(w) if walk(x, y)}
+    doors = {(e['x'], e['y']): e for e in world.maps[name].get('warp_events') or [] if isinstance(e.get('x'), int)}
+    jumps = getattr(world, 'jump', {})
+    def nb(p):
+        x, y = p
+        for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            q = (x + dx, y + dy)
+            if q in tiles: yield q
+            elif 0 <= q[0] < w and 0 <= q[1] < h and cells[q[1] * w + q[0]][2] in jumps and (x + 2 * dx, y + 2 * dy) in tiles:
+                yield (x + 2 * dx, y + 2 * dy)  # over a ledge
+    stops = [t for k in ('items', 'trainers', 'gifts') for t in m.get(k) or [] if not t.get('later')]
+    here = world.stage_of_map(name) or 0
+    out, done = [], set()
+    for start in sorted(tiles, key=lambda p: order[(name, *p)]):
+        if start in done: continue
+        dist, prev, q = {start: 0}, {}, collections.deque([start])
+        while q:
+            p = q.popleft()
+            for n2 in nb(p):
+                if n2 not in dist: dist[n2], prev[n2] = dist[p] + 1, p; q.append(n2)
+        done |= set(dist)
+        mine = [t for t in stops if any(p in dist for p in ((t['x'], t['y']), (t['x'] + 1, t['y']), (t['x'] - 1, t['y']), (t['x'], t['y'] + 1), (t['x'], t['y'] - 1)))]
+        if len(dist) < 8 and not mine: continue
+        # the exit: a door or map edge that leads on (to a place later in the story if there is one, else the one
+        # furthest from where you came in), not the doorway you came in by
+        exits = []
+        for p, e in doors.items():
+            dn = world.by_const.get(e.get('dest_map'))
+            if p in dist and dn and dn != name: exits.append((p, dn))
+        for c in world.maps[name].get('connections') or []:
+            dn = world.by_const.get(c.get('map'))
+            side = {'up': lambda p: p[1] == 0, 'down': lambda p: p[1] == h - 1, 'left': lambda p: p[0] == 0, 'right': lambda p: p[0] == w - 1}.get(c.get('direction'))
+            if side and dn: exits += [(p, dn) for p in dist if side(p)]
+        far = [e for e in exits if dist[e[0]] > 6]
+        ahead = [e for e in far if (world.stage_of_map(e[1]) or 0) > here]
+        pick = max(ahead or far, key=lambda e: dist[e[0]], default=None)
+        back = collections.defaultdict(list)  # the tiles you can step to each tile from
+        for p in dist:
+            for n2 in nb(p): back[n2].append(p)
+        path = _trace(pick[0] if pick else start, dist, back)
+        # spurs: from the main route out to each thing, the short way from where you turn off for it; nearer things
+        # first, and a later spur branches off an earlier one where that's shorter (no side-by-side lines)
+        def spot(t, reach):
+            c = [p for p in ((t['x'], t['y']), (t['x'], t['y'] + 1), (t['x'], t['y'] - 1), (t['x'] - 1, t['y']), (t['x'] + 1, t['y'])) if p in reach]
+            return min(c, key=lambda p: (reach[p], p != (t['x'], t['y']))) if c else None
+        tree, spurs = set(path), []
+        while True:
+            reach, q = {p: 0 for p in tree}, collections.deque(tree)
+            while q:
+                p = q.popleft()
+                for n2 in nb(p):
+                    if n2 not in reach: reach[n2] = reach[p] + 1; q.append(n2)
+            todo = [(reach[p], p) for p in (spot(t, reach) for t in mine) if p is not None and reach[p] > 0]
+            if not todo: break
+            sp = _trace(min(todo)[1], reach, back)
+            tree |= set(sp)
+            spurs.append(_corners(sp))
+        out.append({'main': _corners(path), 'spurs': spurs})
+    return out

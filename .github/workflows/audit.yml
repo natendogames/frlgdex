@@ -28,6 +28,7 @@ jobs:
       - run: node tests/map_trainer_cards.js
       - run: node tests/map_exits.js
       - run: node tests/map_layers.js
+      - run: node tests/map_zones.js
       - run: node tests/world_map.js
       - uses: actions/upload-artifact@v4
         if: always()
