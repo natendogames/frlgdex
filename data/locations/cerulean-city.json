@@ -159,9 +159,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   }
  ],
  "gifts": [
@@ -173,9 +173,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "4",
+   "lbl": "5",
    "forced": "scene"
   },
   {
@@ -186,9 +186,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "5",
+   "lbl": "6",
    "forced": "scene"
   },
   {
@@ -211,9 +211,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    0
    ],
-   "lbl": "6"
+   "lbl": "1"
   },
   {
    "id": "trade-house-3-trade-give-poliwhirl-get-jynx-zynx",
@@ -223,9 +223,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "item-house-5-powder-jar",
@@ -235,9 +235,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   }
  ],
  "trainers": [
@@ -307,9 +307,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    3
    ],
-   "lbl": "A"
+   "lbl": "D"
   },
   {
    "class": "Rival",
@@ -646,9 +646,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "B"
+   "lbl": "A"
   },
   {
    "class": "Picnicker",
@@ -686,9 +686,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Leader",
@@ -761,9 +761,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   }
  ],
  "verified": true,

@@ -702,9 +702,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "E"
+   "lbl": "F"
   },
   {
    "class": "Aroma Lady",
@@ -768,9 +768,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   }
  ],
  "verified": true,

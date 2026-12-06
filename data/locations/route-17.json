@@ -79,9 +79,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "hidden-outside-pp-up",
@@ -91,9 +91,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   },
   {
    "id": "hidden-outside-max-revive",
@@ -349,9 +349,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    4
    ],
-   "lbl": "C"
+   "lbl": "E"
   },
   {
    "class": "Biker",
@@ -578,9 +578,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    2
    ],
-   "lbl": "E"
+   "lbl": "C"
   },
   {
    "class": "Cue Ball",

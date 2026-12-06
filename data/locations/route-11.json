@@ -337,9 +337,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "B"
+   "lbl": "A"
   },
   {
    "class": "Gamer",
@@ -395,9 +395,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "A"
+   "lbl": "B"
   },
   {
    "class": "Youngster",
@@ -464,9 +464,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "C"
+   "lbl": "D"
   },
   {
    "class": "Youngster",
@@ -532,9 +532,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "D"
+   "lbl": "E"
   },
   {
    "class": "Engineer",
@@ -628,9 +628,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    2
    ],
-   "lbl": "E"
+   "lbl": "C"
   },
   {
    "class": "Engineer",
@@ -669,9 +669,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   },
   {
    "class": "Gamer",
@@ -733,9 +733,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    6
    ],
-   "lbl": "F"
+   "lbl": "G"
   },
   {
    "class": "Youngster",

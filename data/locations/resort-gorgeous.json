@@ -244,9 +244,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "D"
+   "lbl": "E"
   },
   {
    "class": "Painter",
@@ -464,9 +464,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Swimmer",

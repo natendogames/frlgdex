@@ -502,9 +502,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    3
    ],
-   "lbl": "B"
+   "lbl": "D"
   },
   {
    "class": "Crush Girl",
@@ -572,9 +572,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   },
   {
    "class": "Camper",
@@ -668,9 +668,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    4
    ],
-   "lbl": "C"
+   "lbl": "E"
   },
   {
    "class": "Swimmer",
@@ -760,9 +760,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    1
    ],
-   "lbl": "E"
+   "lbl": "B"
   },
   {
    "class": "Crush Kin",
@@ -903,9 +903,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "H"
+   "lbl": "G"
   },
   {
    "class": "Black Belt",
@@ -974,9 +974,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    7
    ],
-   "lbl": "G"
+   "lbl": "H"
   },
   {
    "class": "Crush Girl",

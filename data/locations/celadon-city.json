@@ -240,9 +240,9 @@
    "map": true,
    "mo": [
     0,
-    13
+    7
    ],
-   "lbl": "14"
+   "lbl": "8"
   },
   {
    "id": "hidden-game-corner-coins-2",
@@ -252,9 +252,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    6
    ],
-   "lbl": "11"
+   "lbl": "7"
   },
   {
    "id": "hidden-game-corner-coins-3",
@@ -264,9 +264,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    5
    ],
-   "lbl": "9"
+   "lbl": "6"
   },
   {
    "id": "hidden-game-corner-coins-4",
@@ -300,9 +300,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    8
    ],
-   "lbl": "8"
+   "lbl": "9"
   },
   {
    "id": "hidden-game-corner-coins-7",
@@ -324,13 +324,25 @@
    "map": true,
    "mo": [
     0,
+    10
+   ],
+   "lbl": "11"
+  },
+  {
+   "id": "hidden-game-corner-coins-9",
+   "name": "Coins ×10",
+   "hidden": true,
+   "where": "Game Corner",
+   "map": true,
+   "mo": [
+    0,
     11
    ],
    "lbl": "12"
   },
   {
-   "id": "hidden-game-corner-coins-9",
-   "name": "Coins ×10",
+   "id": "hidden-game-corner-coins-10",
+   "name": "Coins ×40",
    "hidden": true,
    "where": "Game Corner",
    "map": true,
@@ -341,18 +353,6 @@
    "lbl": "13"
   },
   {
-   "id": "hidden-game-corner-coins-10",
-   "name": "Coins ×40",
-   "hidden": true,
-   "where": "Game Corner",
-   "map": true,
-   "mo": [
-    0,
-    14
-   ],
-   "lbl": "15"
-  },
-  {
    "id": "hidden-game-corner-coins-11",
    "name": "Coins ×100",
    "hidden": true,
@@ -360,9 +360,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    13
    ],
-   "lbl": "7"
+   "lbl": "14"
   },
   {
    "id": "hidden-game-corner-coins-12",
@@ -372,9 +372,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    14
    ],
-   "lbl": "6"
+   "lbl": "15"
   }
  ],
  "gifts": [
@@ -410,9 +410,9 @@
    "map": true,
    "mo": [
     0,
-    17
+    16
    ],
-   "lbl": "18"
+   "lbl": "17"
   },
   {
    "id": "item-restaurant-coin-case",
@@ -422,9 +422,9 @@
    "map": true,
    "mo": [
     0,
-    16
+    17
    ],
-   "lbl": "17"
+   "lbl": "18"
   },
   {
    "id": "mon-game-corner-prize-room-abra-lv-9-for-180-coins",

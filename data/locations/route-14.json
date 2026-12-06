@@ -395,9 +395,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "C"
+   "lbl": "D"
   },
   {
    "class": "Bird Keeper",
@@ -490,9 +490,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   },
   {
    "class": "Biker",
@@ -581,9 +581,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    7
    ],
-   "lbl": "I"
+   "lbl": "H"
   },
   {
    "class": "Biker",
@@ -688,9 +688,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    8
    ],
-   "lbl": "E"
+   "lbl": "I"
   },
   {
    "class": "Biker",
@@ -754,9 +754,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    5
    ],
-   "lbl": "H"
+   "lbl": "F"
   },
   {
    "class": "Biker",
@@ -874,9 +874,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Bird Keeper",

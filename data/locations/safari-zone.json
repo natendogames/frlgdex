@@ -1216,9 +1216,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    8
    ],
-   "lbl": "7"
+   "lbl": "9"
   },
   {
    "id": "north-tm47",
@@ -1228,9 +1228,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    7
    ],
-   "lbl": "6"
+   "lbl": "8"
   },
   {
    "id": "north-quick-claw",
@@ -1276,9 +1276,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    6
    ],
-   "lbl": "9"
+   "lbl": "7"
   },
   {
    "id": "west-max-revive",
@@ -1288,9 +1288,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    5
    ],
-   "lbl": "8"
+   "lbl": "6"
   },
   {
    "id": "hidden-west-revive",

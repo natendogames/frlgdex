@@ -624,9 +624,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    3
    ],
-   "lbl": "G"
+   "lbl": "D"
   },
   {
    "class": "Beauty",
@@ -689,9 +689,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Picnicker",
@@ -755,9 +755,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    5
    ],
-   "lbl": "D"
+   "lbl": "F"
   },
   {
    "class": "Picnicker",
@@ -877,9 +877,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    6
    ],
-   "lbl": "E"
+   "lbl": "G"
   },
   {
    "class": "Bird Keeper",
