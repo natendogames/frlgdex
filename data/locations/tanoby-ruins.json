@@ -287,9 +287,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   },
   {
    "id": "hidden-tanoby-ruins-heart-scale-2",
@@ -311,9 +311,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    1
    ],
-   "lbl": "4"
+   "lbl": "2"
   },
   {
    "id": "hidden-tanoby-ruins-heart-scale-4",
@@ -323,9 +323,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   }
  ],
  "gifts": [],
@@ -425,9 +425,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   },
   {
    "class": "Gentleman",
@@ -494,9 +494,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "B"
+   "lbl": "A"
   },
   {
    "class": "Painter",
@@ -521,9 +521,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "A"
+   "lbl": "B"
   },
   {
    "class": "Ruin Maniac",
@@ -563,9 +563,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "C"
+   "lbl": "D"
   }
  ],
  "verified": true,

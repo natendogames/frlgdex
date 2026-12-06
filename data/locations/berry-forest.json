@@ -321,9 +321,9 @@
    "map": true,
    "mo": [
     0,
-    15
+    13
    ],
-   "lbl": "16"
+   "lbl": "14"
   },
   {
    "id": "hidden-berry-forest-razz-berry",
@@ -357,9 +357,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    6
    ],
-   "lbl": "9"
+   "lbl": "7"
   },
   {
    "id": "hidden-berry-forest-wepear-berry",
@@ -417,13 +417,25 @@
    "map": true,
    "mo": [
     0,
-    13
+    14
    ],
-   "lbl": "14"
+   "lbl": "15"
   },
   {
    "id": "hidden-berry-forest-rawst-berry",
    "name": "Rawst Berry",
+   "hidden": true,
+   "where": "Berry Forest",
+   "map": true,
+   "mo": [
+    0,
+    8
+   ],
+   "lbl": "9"
+  },
+  {
+   "id": "hidden-berry-forest-aspear-berry",
+   "name": "Aspear Berry",
    "hidden": true,
    "where": "Berry Forest",
    "map": true,
@@ -434,18 +446,6 @@
    "lbl": "8"
   },
   {
-   "id": "hidden-berry-forest-aspear-berry",
-   "name": "Aspear Berry",
-   "hidden": true,
-   "where": "Berry Forest",
-   "map": true,
-   "mo": [
-    0,
-    6
-   ],
-   "lbl": "7"
-  },
-  {
    "id": "hidden-berry-forest-persim-berry",
    "name": "Persim Berry",
    "hidden": true,
@@ -453,9 +453,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "4"
+   "lbl": "3"
   },
   {
    "id": "hidden-berry-forest-pinap-berry",
@@ -465,9 +465,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   },
   {
    "id": "hidden-berry-forest-lum-berry",
@@ -491,9 +491,9 @@
    "map": true,
    "mo": [
     0,
-    14
+    15
    ],
-   "lbl": "15"
+   "lbl": "16"
   }
  ],
  "trainers": [],

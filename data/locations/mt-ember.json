@@ -561,9 +561,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   },
   {
    "id": "hidden-exterior-fire-stone",
@@ -585,9 +585,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   }
  ],
  "gifts": [
@@ -952,9 +952,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "D"
+   "lbl": "E"
   },
   {
    "class": "Crush Girl",
@@ -1025,9 +1025,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   }
  ],
  "verified": true,

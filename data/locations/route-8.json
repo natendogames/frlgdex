@@ -74,9 +74,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "1"
+   "lbl": "2"
   },
   {
    "id": "hidden-outside-lum-berry",
@@ -98,9 +98,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   }
  ],
  "gifts": [],
@@ -384,9 +384,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    5
    ],
-   "lbl": "D"
+   "lbl": "F"
   },
   {
    "class": "Lass",
@@ -530,9 +530,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Lass",
@@ -625,9 +625,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    7
    ],
-   "lbl": "F"
+   "lbl": "H"
   },
   {
    "class": "Super Nerd",
@@ -666,9 +666,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    4
    ],
-   "lbl": "G"
+   "lbl": "E"
   },
   {
    "class": "Lass",
@@ -734,9 +734,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    6
    ],
-   "lbl": "H"
+   "lbl": "G"
   },
   {
    "class": "Biker",

@@ -282,9 +282,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "4"
+   "lbl": "5"
   },
   {
    "id": "water-path-dragon-scale",
@@ -344,9 +344,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "5"
+   "lbl": "4"
   }
  ],
  "trainers": [
@@ -416,9 +416,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    1
    ],
-   "lbl": "A"
+   "lbl": "B"
   },
   {
    "class": "Juggler",
@@ -537,9 +537,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "B"
+   "lbl": "A"
   },
   {
    "class": "Swimmer",

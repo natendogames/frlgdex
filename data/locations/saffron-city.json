@@ -145,9 +145,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "B"
+   "lbl": "A"
   },
   {
    "class": "Black Belt",
@@ -244,9 +244,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Black Belt",
@@ -343,9 +343,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "D"
+   "lbl": "C"
   },
   {
    "class": "Black Belt",
@@ -413,9 +413,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    4
    ],
-   "lbl": "A"
+   "lbl": "E"
   },
   {
    "class": "Black Belt",
@@ -456,9 +456,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Channeler",
@@ -550,9 +550,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    6
    ],
-   "lbl": "I"
+   "lbl": "G"
   },
   {
    "class": "Psychic",
@@ -754,9 +754,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    11
    ],
-   "lbl": "G"
+   "lbl": "L"
   },
   {
    "class": "Psychic",
@@ -794,9 +794,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    9
    ],
-   "lbl": "L"
+   "lbl": "J"
   },
   {
    "class": "Channeler",
@@ -862,9 +862,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    8
    ],
-   "lbl": "K"
+   "lbl": "I"
   },
   {
    "class": "Psychic",
@@ -982,9 +982,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    10
    ],
-   "lbl": "J"
+   "lbl": "K"
   },
   {
    "class": "Leader",

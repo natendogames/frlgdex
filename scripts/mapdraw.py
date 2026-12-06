@@ -64,6 +64,17 @@ def facing(mt, tt=''):
     return out or 'udlr'
 
 # how far a trainer sees each way: out from them until something stops them (a wall, a change of height, another person)
+def sight_tiles(world, name, x, y):
+    """The tiles a trainer standing at x, y sees you from (empty if they don't spot you: a trainer you talk to)."""
+    ev = next((e for e in world.maps[name].get('object_events') or [] if e.get('x') == x and e.get('y') == y
+               and e.get('trainer_type', 'TRAINER_TYPE_NONE') not in ('TRAINER_TYPE_NONE', '0')), None)
+    if not ev: return []
+    try: see = int(str(ev.get('trainer_sight_or_berry_tree_id', 0)), 0)
+    except ValueError: see = 0
+    if see <= 0: return []
+    rays = sight_rays(world, name, x, y, facing(ev.get('movement_type'), ev.get('trainer_type')), see)
+    return [(x + dx * k, y + dy * k) for f, n in rays.items() for dx, dy in [{'u': (0, -1), 'd': (0, 1), 'l': (-1, 0), 'r': (1, 0)}[f]] for k in range(1, n + 1)]
+
 def sight_rays(world, name, x, y, face, see):
     g = world.grid(name)
     if not g: return {}
@@ -176,7 +187,7 @@ def zones(world, cells, w, h, kinds=None, dive=True):
 def letter(i):
     return (letter(i // 26 - 1) if i >= 26 else '') + chr(65 + i % 26)
 
-def place_walk(world, names, place_of):
+def place_walk(world, names, place_of, stops=None):
     """How a player walks a place (all its maps: a route and its houses, a cave's floors) on a first visit: in at the
     entrance (the first tile the reach walk stands on), along the main route to the exit that leads on in the story,
     through whatever doors, stairs and ladders that takes, stepping into each side branch (a dead end, a house, a floor
@@ -236,13 +247,26 @@ def place_walk(world, names, place_of):
                 if n2 in tiles and n2 not in part and stage[n2] == stage[k]: part[n2] = i; comp.append(n2); q.append(n2)
         parts.append(comp)
     here = min((world.stage_of_map(n) or 0) for n in names)
-    keys = [_part_key(world, comp[0], set(comp), links, place_of, here) for comp in parts]
+    outside = lambda n: world.maps[n].get('map_type') in ('MAP_TYPE_ROUTE', 'MAP_TYPE_TOWN', 'MAP_TYPE_CITY', 'MAP_TYPE_OCEAN_ROUTE')
+    def walk_key(comp):
+        if outside(comp[0][0]): return _part_key(world, comp[0], set(comp), links, place_of, here, stops or {})
+        reg = set(comp)
+        anchor = _part_key_anchor(world, comp[0], reg, links, place_of, here)
+        def at(st):  # met on its own tile, or from beside it (a person on a tile you can't walk)
+            n, x, y = st
+            c = [anchor(q) for q in [st] + [(n, x + a, y + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))] if q in reg]
+            return min(c) if c else (float('inf'), 1, 0, 0, 0)
+        return at
+    keys = [walk_key(comp) for comp in parts]
     def key(n, x, y):
-        c = [(part[q],) + keys[part[q]](q) for q in [(n, x, y)] + [(n, x + a, y + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))] if q in part]
+        c = [(i,) + k((n, x, y)) for i, k in enumerate(keys)]
+        c = [t for t in c if t[1] != float('inf')]
         return min(c) if c else inf
     return key
 
-def _part_key(world, ent, region, links, place_of, here):
+# Indoors (caves, gyms, towers) the walk numbers things by where along the main route you turn off for them, one floor at
+# a time; outdoors (routes, towns) by the shortest tour (_part_key). The two are chosen by the map you walk in on.
+def _part_key_anchor(world, ent, region, links, place_of, here):
     """Walk order inside one part of a place, entered at ent: (main-route index, 0 for a side branch / 1 on the route,
     steps from the route to the map the tile is on, steps from the route) for a tile of the part."""
     lid = place_of(ent[0])
@@ -303,6 +327,129 @@ def _part_key(world, ent, region, links, place_of, here):
         if later: i = run_end[i]
         return (i, 1 if p in on else 0, int(later), e, steps)  # a side branch before the main route at the same point
     return key
+
+def _part_key(world, ent, region, links, place_of, here, stops=None):
+    stops = stops or {}
+    """Walk order inside one part of a place, entered at ent: (main-route index, 0 for a side branch / 1 on the route,
+    steps from the route to the map the tile is on, steps from the route) for a tile of the part."""
+    lid = place_of(ent[0])
+    dist, prev, q, exits = {ent: 0}, {}, collections.deque([ent]), []
+    while q:
+        p = q.popleft()
+        for n2 in links(p):
+            if n2 in region:
+                if n2 not in dist: dist[n2], prev[n2] = dist[p] + 1, p; q.append(n2)
+            elif n2[0] in world.maps and place_of(n2[0]) != lid:
+                exits.append((p, n2[0]))  # a door or map edge out of the place
+    # the exit: one that leads on (to a place later in the story if there is one, else the one furthest from where you
+    # came in), not the doorway you came in by
+    far = [e for e in exits if dist[e[0]] > 6]
+    ahead = [e for e in far if (world.stage_of_map(e[1]) or 0) > here]
+    pick = max(ahead or far, key=lambda e: dist[e[0]], default=None)
+    path, p = [], pick[0] if pick else ent  # a dead end (a house, a tower): it all branches off the way in
+    while p != ent: path.append(p); p = prev[p]
+    path.append(ent); path.reverse()
+    # The walk is a tour of the things to find and fight: the shortest way from the way in, through every one of them,
+    # to the way on (so side branches are finished as you pass them, and a trainer and the item beside them come
+    # together). The tour numbers the items and letters the trainers. It goes by the way you'd really walk: ledges only
+    # down, a trainer is met where they spot you, outdoors a house is a short step in from its door, and inside a cave
+    # or building you finish the floor you are on before a side ladder or stairs (a long way, so the rest of the floor
+    # is nearer). If the rest is back up a ledge you came down, you walk round (a long way too).
+    outdoor = lambda n: world.maps[n].get('map_type') in ('MAP_TYPE_ROUTE', 'MAP_TYPE_TOWN', 'MAP_TYPE_CITY', 'MAP_TYPE_OCEAN_ROUTE')
+    def cost(a, b):
+        if a[0] == b[0]: return 30 if abs(a[1] - b[1]) + abs(a[2] - b[2]) > 1 else 1  # a hop down a ledge: you can't come back up
+        return 1 if outdoor(a[0]) and outdoor(b[0]) else 3 if outdoor(a[0]) or outdoor(b[0]) else 40
+    def dists(src):
+        dist, heap, tick = {src: 0}, [(0, 0, src)], 0
+        while heap:
+            c, _, p = heapq.heappop(heap)
+            if dist[p] != c: continue
+            for n2 in links(p):
+                if n2 not in region: continue
+                c2 = c + cost(p, n2)
+                if c2 < dist.get(n2, 1 << 30): dist[n2] = c2; tick += 1; heapq.heappush(heap, (c2, tick, n2))
+        return dist
+    from_ent = dists(ent)
+    BIG = 100000
+    reps = {}  # thing -> the tile you meet it at: beside it, or where it sees you; the nearest to the way in
+    for st, sees in stops.items():
+        n, x, y = st
+        near = [q for q in [st] + [(n, x + a, y + b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))] if q in region]
+        if near[:1] == [st]: near = [st]
+        cand = [q for q in list(near) + [q for q in sees if q in region] if q in from_ent]
+        if cand: reps[st] = min(cand, key=lambda q: (from_ent[q], q))
+    things = sorted(reps)
+    tiles = [ent] + [reps[st] for st in things] + ([pick[0]] if pick else [])
+    k = len(things)
+    D = [dists(t) if i else from_ent for i, t in enumerate(tiles)]
+    def d(a, b): return D[a].get(tiles[b], BIG)
+    end = k + 1 if pick else None
+    seq = _tour(k, d, end)
+    order_of = {things[i - 1]: n for n, i in enumerate(seq)}
+    def key(st):
+        return (order_of[st], 0, 0, 0, 0) if st in order_of else (float('inf'), 1, 0, 0, 0)
+    return key
+
+def _tour(k, d, end):
+    """The shortest way to visit things 1..k, starting at node 0 and (if end) finishing at node end (= k + 1), given the
+    cost d(a, b) of going from a to b (not symmetric: ledges). Exactly for up to 13 things, else nearest-first improved
+    by reversing stretches and moving single things, from a few starts."""
+    if k == 0: return []
+    INF = float('inf')
+    # Of the tours that are equally short, the one that gets to each thing soonest wins (a thing on the way in is
+    # picked up on the way in, not on the way back): the length counts for M, each step also once for every thing
+    # still to come.
+    M = 100000
+    fin = (lambda j: d(j, end) * M) if end else (lambda j: 0)
+    if k <= 13:
+        n = 1 << k
+        dp = [[INF] * k for _ in range(n)]
+        par = [[-1] * k for _ in range(n)]
+        for j in range(k): dp[1 << j][j] = d(0, j + 1) * (M + k)
+        for m in range(1, n):
+            row = dp[m]
+            for j in range(k):
+                c = row[j]
+                if c == INF or not (m >> j) & 1: continue
+                for t in range(k):
+                    if (m >> t) & 1: continue
+                    m2, c2 = m | (1 << t), c + d(j + 1, t + 1) * (M + k - bin(m).count('1'))
+                    if c2 < dp[m2][t]: dp[m2][t] = c2; par[m2][t] = j
+        full = n - 1
+        j = min(range(k), key=lambda j: (dp[full][j] + fin(j + 1), j))
+        seq, m = [], full
+        while j >= 0:
+            seq.append(j + 1); pj = par[m][j]; m ^= 1 << j; j = pj
+        return seq[::-1]
+    def total(seq):
+        t, prev = 0, 0
+        for i, a in enumerate(seq): t += d(prev, a) * (M + k - i); prev = a
+        return t + (d(prev, end) * M if end else 0)
+    import random
+    rnd = random.Random(7)
+    best, best_t = None, INF
+    for r in range(6):
+        left, seq, prev = set(range(1, k + 1)), [], 0
+        while left:
+            pool = sorted(left, key=lambda b: (d(prev, b), b))
+            nxt = pool[0] if r == 0 else rnd.choice(pool[:3])
+            seq.append(nxt); left.discard(nxt); prev = nxt
+        t, improved = total(seq), True
+        while improved:
+            improved = False
+            for a in range(k):
+                for b in range(a + 1, k + 1):
+                    cand = seq[:a] + seq[a:b][::-1] + seq[b:]
+                    c = total(cand)
+                    if c < t: seq, t, improved = cand, c, True
+            for a in range(k):
+                for b in range(k):
+                    if a == b: continue
+                    cand = seq[:a] + seq[a + 1:]; cand.insert(b, seq[a])
+                    c = total(cand)
+                    if c < t: seq, t, improved = cand, c, True
+        if t < best_t: best, best_t = seq, t
+    return best
 
 SIDES = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
 
@@ -379,9 +526,16 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         return min((world.stage_of_map(n) or 0 for n, (l, a) in place_maps.items() if l == st), default=0) if st else 0
     walks = {}
     place_of = lambda n: place_maps.get(n, (None,))[0]
+    # where the things to find and fight are (the walk takes the shorter side branches first, the one with the farthest
+    # thing last)
+    # (a trainer is met where they spot you: the tiles they can see, as well as beside them)
+    stop_tiles = {(n, x, y): () for n, v in items_on.items() for _, _, pos in v for x, y in [pos[1:3]]}
+    stop_tiles.update({(n, x, y): () for n, v in gifts_on.items() for _, _, x, y in v})
+    for n, v in trainers_on.items():
+        for _, _, x, y in v: stop_tiles[(n, x, y)] = [(n, tx, ty) for tx, ty in sight_tiles(world, n, x, y)]
     def place_key(name, x, y):
         lid = place_of(name)
-        if lid not in walks: walks[lid] = place_walk(world, [n for n in place_maps if place_of(n) == lid], place_of)
+        if lid not in walks: walks[lid] = place_walk(world, [n for n in place_maps if place_of(n) == lid], place_of, stop_tiles)
         return walks[lid](name, x, y)
     for name in sorted(place_maps):
         lid, area = place_maps[name]
@@ -484,6 +638,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
             for kind in ('items', 'trainers', 'gifts'):
                 m[kind].sort(key=lambda t: t['o'])
                 for t in m[kind]:
+                    t['pt'] = t['_k'][0] if t['_k'][0] != float('inf') else -1  # which stretch of the place's walk (parts reached on separate trips)
                     for f in ('_k', '_s', '_ld', '_cls'): t.pop(f, None)
     d = os.path.join(out, 'itemmaps')
     os.makedirs(d, exist_ok=True)

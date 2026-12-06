@@ -181,9 +181,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "B"
+   "lbl": "A"
   },
   {
    "class": "Bird Keeper",
@@ -224,9 +224,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Bird Keeper",
@@ -346,9 +346,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    2
    ],
-   "lbl": "A"
+   "lbl": "C"
   }
  ],
  "verified": true,

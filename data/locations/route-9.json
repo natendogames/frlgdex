@@ -66,9 +66,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    2
    ],
-   "lbl": "5"
+   "lbl": "3"
   },
   {
    "id": "hidden-outside-ether",
@@ -90,9 +90,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "4"
+   "lbl": "5"
   },
   {
    "id": "hidden-outside-chesto-berry",
@@ -102,9 +102,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   }
  ],
  "gifts": [],
@@ -516,9 +516,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    6
    ],
-   "lbl": "F"
+   "lbl": "G"
   },
   {
    "class": "Bug Catcher",
@@ -589,9 +589,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "E"
+   "lbl": "F"
   },
   {
    "class": "Hiker",
@@ -681,9 +681,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    7
    ],
-   "lbl": "G"
+   "lbl": "H"
   },
   {
    "class": "Picnicker",
@@ -722,9 +722,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    8
    ],
-   "lbl": "H"
+   "lbl": "I"
   },
   {
    "class": "Hiker",
@@ -789,9 +789,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    4
    ],
-   "lbl": "I"
+   "lbl": "E"
   }
  ],
  "verified": true,

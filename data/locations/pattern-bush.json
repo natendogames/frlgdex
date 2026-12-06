@@ -204,9 +204,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "C"
+   "lbl": "B"
   },
   {
    "class": "Bug Catcher",
@@ -271,9 +271,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    6
    ],
-   "lbl": "E"
+   "lbl": "G"
   },
   {
    "class": "Bug Catcher",
@@ -314,9 +314,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "B"
+   "lbl": "C"
   },
   {
    "class": "Ruin Maniac",
@@ -412,9 +412,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "G"
+   "lbl": "F"
   },
   {
    "class": "Lass",
@@ -640,9 +640,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "F"
+   "lbl": "E"
   },
   {
    "class": "Lass",
@@ -755,9 +755,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    8
    ],
-   "lbl": "K"
+   "lbl": "I"
   },
   {
    "class": "Bug Catcher",
@@ -876,9 +876,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    9
    ],
-   "lbl": "I"
+   "lbl": "J"
   },
   {
    "class": "Pokémon Breeder",
@@ -966,9 +966,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    10
    ],
-   "lbl": "J"
+   "lbl": "K"
   },
   {
    "class": "Camper",
