@@ -835,24 +835,42 @@ def _route(world, name, w, h, cells, cls, zt, order, m):
         back = collections.defaultdict(list)  # the tiles you can step to each tile from
         for p in dist:
             for n2 in nb(p): back[n2].append(p)
-        path = _trace(pick[0] if pick else start, dist, back)
-        # spurs: from the main route out to each thing, the short way from where you turn off for it; nearer things
-        # first, and a later spur branches off an earlier one where that's shorter (no side-by-side lines)
+        # one walk: in at the entrance, to each thing in its numbered/lettered order (the same walk the labels follow),
+        # then out by the exit; each leg is a shortest legal way from where you stand
         def spot(t, reach):
             c = [p for p in ((t['x'], t['y']), (t['x'], t['y'] + 1), (t['x'], t['y'] - 1), (t['x'] - 1, t['y']), (t['x'] + 1, t['y'])) if p in reach]
             return min(c, key=lambda p: (reach[p], p != (t['x'], t['y']))) if c else None
+        def leg(cur, pick_target):
+            reach, q = {cur: 0}, collections.deque([cur])
+            while q:
+                p = q.popleft()
+                for n2 in nb(p):
+                    if n2 not in reach: reach[n2] = reach[p] + 1; q.append(n2)
+            tgt = pick_target(reach)
+            return _trace(tgt, reach, back) if tgt is not None else [cur]
+        exit_tiles = next((ps for k, ps in groups.items() if ps and pick and min(ps, key=lambda p: (dist[p], p)) == pick[0] and k[2] == pick[1]), [])
+        path, cur, left = [start], start, []
+        for t in sorted(mine, key=lambda t: t.get('w', 0)):
+            sp = leg(cur, lambda reach, t=t: spot(t, reach))
+            if len(sp) == 1 and spot(t, {cur: 0}) is None:  # not reachable from here (a ledge behind you): a side trip below
+                left.append(t); continue
+            path += sp[1:]; cur = sp[-1]
+        if pick:  # out by the nearest tile of the exit from where you stand
+            sp = leg(cur, lambda reach: min((p for p in exit_tiles if p in reach), key=lambda p: (reach[p], p), default=None))
+            path += sp[1:]
+        # things only reachable from the way you went (not from where you stood after the one before): out and back
         tree, spurs = set(path), []
-        while True:
+        while left:
             reach, q = {p: 0 for p in tree}, collections.deque(tree)
             while q:
                 p = q.popleft()
                 for n2 in nb(p):
                     if n2 not in reach: reach[n2] = reach[p] + 1; q.append(n2)
-            todo = [(reach[p], p) for p in (spot(t, reach) for t in mine) if p is not None and reach[p] > 0]
+            todo = [(reach[p], p) for p in (spot(t, reach) for t in left) if p is not None and reach[p] > 0]
             if not todo: break
             sp = _trace(min(todo)[1], reach, back)
-            tree |= set(sp)
-            spurs.append(_corners(sp))
+            tree |= set(sp); spurs.append(_corners(sp))
+            left = [t for t in left if spot(t, {p: 0 for p in tree}) is None]
         out.append({'main': _corners(path), 'spurs': spurs})
     # first-visit things the walk never reaches (behind switches, gates, tides it can't solve): no line for this map
     inzone = lambda t: zt[t['y'] * w + t['x']] != '.'
