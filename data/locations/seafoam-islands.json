@@ -890,9 +890,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    5
    ],
-   "lbl": "7"
+   "lbl": "6"
   },
   {
    "id": "hidden-b4f-water-stone",
@@ -902,9 +902,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    6
    ],
-   "lbl": "6"
+   "lbl": "7"
   }
  ],
  "gifts": [],

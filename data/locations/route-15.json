@@ -259,9 +259,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    3
    ],
-   "lbl": "A"
+   "lbl": "D"
   },
   {
    "class": "Biker",
@@ -352,9 +352,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    4
    ],
-   "lbl": "B"
+   "lbl": "E"
   },
   {
    "class": "Beauty",
@@ -418,9 +418,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    5
    ],
-   "lbl": "C"
+   "lbl": "F"
   },
   {
    "class": "Picnicker",
@@ -486,9 +486,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    0
    ],
-   "lbl": "D"
+   "lbl": "A"
   },
   {
    "class": "Beauty",
@@ -550,9 +550,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    6
    ],
-   "lbl": "E"
+   "lbl": "G"
   },
   {
    "class": "Picnicker",
@@ -639,9 +639,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    7
    ],
-   "lbl": "F"
+   "lbl": "H"
   },
   {
    "class": "Crush Kin",
@@ -711,9 +711,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    1
    ],
-   "lbl": "G"
+   "lbl": "B"
   },
   {
    "class": "Bird Keeper",
@@ -809,9 +809,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    8
    ],
-   "lbl": "H"
+   "lbl": "I"
   },
   {
    "class": "Bird Keeper",
@@ -931,9 +931,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    9
    ],
-   "lbl": "I"
+   "lbl": "J"
   },
   {
    "class": "Picnicker",
@@ -969,9 +969,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    2
    ],
-   "lbl": "J"
+   "lbl": "C"
   },
   {
    "class": "Picnicker",

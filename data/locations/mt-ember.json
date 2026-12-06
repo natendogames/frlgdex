@@ -549,9 +549,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   },
   {
    "id": "exterior-dire-hit",
@@ -561,9 +561,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "3"
+   "lbl": "2"
   },
   {
    "id": "hidden-exterior-fire-stone",
@@ -952,9 +952,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    3
    ],
-   "lbl": "E"
+   "lbl": "D"
   },
   {
    "class": "Crush Girl",
@@ -1025,9 +1025,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "D"
+   "lbl": "E"
   }
  ],
  "verified": true,
