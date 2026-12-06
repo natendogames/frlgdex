@@ -805,7 +805,7 @@ def _route(world, name, w, h, cells, cls, zt, order, m):
                 yield (x + 2 * dx, y + 2 * dy)  # over a ledge, its way only
     stops = [t for k in ('items', 'trainers', 'gifts') for t in m.get(k) or [] if not t.get('later')]
     here = world.stage_of_map(name) or 0
-    out, done, covered = [], set(), set()
+    out, done, covered, walked = [], set(), set(), set()
     for start in sorted(tiles, key=lambda p: order[(name, *p)]):
         if start in done: continue
         dist, prev, q = {start: 0}, {}, collections.deque([start])
@@ -814,7 +814,9 @@ def _route(world, name, w, h, cells, cls, zt, order, m):
             for n2 in nb(p):
                 if n2 not in dist: dist[n2], prev[n2] = dist[p] + 1, p; q.append(n2)
         done |= set(dist)
-        mine = [t for t in stops if any(p in dist for p in ((t['x'], t['y']), (t['x'] + 1, t['y']), (t['x'] - 1, t['y']), (t['x'], t['y'] + 1), (t['x'], t['y'] - 1)))]
+        # things an earlier trip's line already covers aren't walked again (a later entrance to the same ground, e.g. back in
+        # from the next place over a ledge, comes after you've already been through here)
+        mine = [t for t in stops if (t['x'], t['y'], t['id']) not in covered and any(p in dist for p in ((t['x'], t['y']), (t['x'] + 1, t['y']), (t['x'] - 1, t['y']), (t['x'], t['y'] + 1), (t['x'], t['y'] - 1)))]
         if len(dist) < 8 and not mine: continue
         covered |= {(t['x'], t['y'], t['id']) for t in mine}
         # the exit: a door or map edge that leads on (to a place later in the story if there is one, else the one
@@ -857,7 +859,9 @@ def _route(world, name, w, h, cells, cls, zt, order, m):
             path += sp[1:]; cur = sp[-1]
         if pick:  # out by the nearest tile of the exit from where you stand
             sp = leg(cur, lambda reach: min((p for p in exit_tiles if p in reach), key=lambda p: (reach[p], p), default=None))
-            path += sp[1:]
+            # the way on stops where it joins ground an earlier trip's line already walked (you are back on a known way)
+            cut = next((i for i, p in enumerate(sp) if i and p in walked), None)
+            path += (sp[1:cut] if cut else sp[1:])  # ends on the tile before it, next to the known way
         # things only reachable from the way you went (not from where you stood after the one before): out and back
         tree, spurs = set(path), []
         while left:
@@ -871,6 +875,8 @@ def _route(world, name, w, h, cells, cls, zt, order, m):
             sp = _trace(min(todo)[1], reach, back)
             tree |= set(sp); spurs.append(_corners(sp))
             left = [t for t in left if spot(t, {p: 0 for p in tree}) is None]
+        if not mine and len(set(path) & walked) * 3 >= len(set(path)): continue  # nothing new here and mostly walked already
+        walked |= tree
         out.append({'main': _corners(path), 'spurs': spurs})
     # first-visit things the walk never reaches (behind switches, gates, tides it can't solve): no line for this map
     inzone = lambda t: zt[t['y'] * w + t['x']] != '.'
