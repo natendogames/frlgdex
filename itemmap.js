@@ -2,7 +2,7 @@
 // "Show on map": a drawing of the map an item or trainer is on, with a marker on its exact tile. The maps are drawn at build time
 // from the game's tile data (scripts/mapdraw.py writes data/itemmaps/<place>.json), not from its artwork. Shared by
 // the FireRed/LeafGreen, Emerald and Seaglass apps. Page: #/spot/<place id>/<item id | trainer:<id> | gift:<id> | all>.
-const SPOT_FILL = { '#': 'url(#sp-wall)', g: 'url(#sp-grass)', w: 'url(#sp-water)', f: 'url(#sp-fall)', s: 'url(#sp-sand)', i: 'var(--map-ice)', l: 'var(--map-ledge)',
+const SPOT_FILL = { '#': 'url(#sp-wall)', g: 'url(#sp-grass)', w: 'url(#sp-water)', f: 'url(#sp-fall)', s: 'url(#sp-sand)', i: 'var(--map-ice)', l: 'var(--map-ledge)', '»': 'var(--map-ledge)', '«': 'var(--map-ledge)', '⌃': 'var(--map-ledge)',
   t: 'var(--map-thin)', x: 'var(--map-cracked-ice)', k: 'url(#sp-crack)', o: 'var(--map-hole)', S: 'var(--map-stop)', '→': 'var(--map-spin)', '←': 'var(--map-spin)', '↑': 'var(--map-spin)', '↓': 'var(--map-spin)' };
 // our own simple tile drawings: grass tufts, water ripples, sand specks, a rough wall
 const SPOT_DEFS = `<defs>
@@ -223,7 +223,7 @@ function spotSteps(m, a, b) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy;
       const tc = nx < 0 || ny < 0 || nx >= W || ny >= H ? '#' : m.tiles[ny * W + nx];
-      if (tc === '#' || tc === 'w' || tc === 'f' || (tc === 'l' && dy <= 0) || seen[ny * W + nx]) continue;  // no swimming, no climbing ledges
+      if (tc === '#' || tc === 'w' || tc === 'f' || (tc === 'l' && dy !== 1) || (tc === '»' && dx !== 1) || (tc === '«' && dx !== -1) || (tc === '⌃' && dy !== -1) || seen[ny * W + nx]) continue;  // no swimming, ledges only the way they jump
       seen[ny * W + nx] = 1; q.push([nx, ny, d + 1]);
     }
   }
@@ -257,7 +257,9 @@ function spotSvg(m, loc, target, checks, opts) {
       if (SPOT_FILL[c]) r += `<rect x="${x * T}" y="${y * T}" width="${(e - x) * T}" height="${T}" fill="${SPOT_FILL[c]}"/>`;
       if ('→←↑↓'.includes(c)) for (let k = x; k < e; k++) r += `<text x="${k * T + 4}" y="${y * T + 6.5}" text-anchor="middle" font-size="7" font-weight="700" fill="var(--map-spin-ink)">${c}</text>`;
       if (c === 'S') for (let k = x; k < e; k++) r += `<rect x="${k * T + 2}" y="${y * T + 2}" width="4" height="4" fill="var(--map-spin-ink)"/>`;
-      if (c === 'l') for (let k = x; k < e; k++) r += `<path d="M${k * T + 1} ${y * T + 2}l3 4l3-4" fill="none" stroke="var(--map-ink)" stroke-width="1"/>`;
+      // ledges: one arrow each, the way you can jump (down, right, left or up)
+      const LD = { l: 'l3 4l3-4', '»': 'l4 3l-4 3', '«': 'm4 0l-4 3l4 3', '⌃': 'm3 0l3 4m-6 0l3-4' };
+      if (LD[c]) for (let k = x; k < e; k++) r += `<path d="M${k * T + (c === '»' ? 2 : c === '«' ? 1 : 1)} ${y * T + 2}${LD[c]}" fill="none" stroke="var(--map-ink)" stroke-width="1"/>`;
       x = e;
     }
   }
@@ -385,7 +387,7 @@ function spotKey(m, loc, target, checks, opts) {
       : `<div class="spotlater"><b>Come back later (${laterRows.length})</b><span class="note"> · dashed labels on the map</span></div>${laterRows.join('')}` : ''}</details>` : '';
 }
 // ---- puzzle solutions (scripts/puzzles.py): ice you slide on, thin ice, cracked floors, spin tiles
-const PZ_KIND = { warp: 'Warp pads', boulder: 'Boulders', ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor', entry: 'Other way in' };
+const PZ_KIND = { warp: 'Warp pads', boulder: 'Boulders', ice: 'Ice floor', spin: 'Spinning tiles', thin: 'Thin ice', cracked: 'Cracked floor', maze: 'Maze', buttons: 'Buttons and doors' };
 const PZ_ARROW = { U: '↑', D: '↓', L: '←', R: '→' };
 // what a puzzle gets you to, in words: the item, or the place the nearest way out leads
 function spotPzGoal(m, p) {
@@ -460,7 +462,8 @@ function spotPuzzleCard(m, p) {
     spin: 'The arrows push you along until a stop square or a wall. Step on one and let it carry you: you stop at each numbered dot.',
     thin: 'Each thin ice square cracks when you step on it and breaks the second time: walk every square of a patch exactly once, never back over one. The stairs only appear once enough ice has been walked (the next patch up opens after each full patch).',
     boulder: 'Walk into a boulder to push it one square (Strength). Each numbered arrow shows where a boulder starts and where it ends up; do them in order. A boulder never moves into a wall, another boulder or a doorway, so push it only the way shown.',
-    entry: 'Part of this floor has no walkable way in from the stairs. Take the warp from the other floor named in the first step; the line is the walk from where it lands you.',
+    maze: 'A plain maze: follow the line. Trees on the way need Cut (face the tree and press A). The end door opens with A from the square in front of it.',
+    buttons: 'Floor buttons open or swing the doors (the line goes through doors drawn as walls once the button before it is pressed). Stepping on a button always presses it, so follow the line exactly, in order. Rocks on the way need Rock Smash.',
     cracked: 'Each cracked floor square breaks after you step on it, and only the Mach Bike at top speed (hold B) gets you across without dropping through. Never ride back over a square, and keep off the holes already in the floor.'
   }[p.kind] || '';
   return `<div class="card spotpuzzle"><div class="spothead"><b>${esc(spotPzTitle(m, p))}</b></div><p class="note">${esc(how)}</p>
@@ -481,7 +484,7 @@ function spotWords(m, t) {
 const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var(--map-target)"></i>Selected</span><span><i class="dia"></i>Hidden item</span><span><i class="dot"></i>Item ball</span>
     <span><i class="dot" style="background:var(--map-gift)"></i>Gives you something</span><span><i class="dot" style="background:var(--map-trainer)"></i>Trainer</span><span><i class="dot" style="background:var(--map-done)"></i>Beaten trainer</span><span><i class="dot" style="background:var(--map-person)"></i>Other person</span>
     <span><i style="background:var(--map-grass)"></i>Tall grass</span><span><i style="background:var(--map-water)"></i>Water</span><span><i style="background:var(--map-wall)"></i>Wall, tree or rock</span>
-    <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (jump down)</span>
+    <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (arrow: the way you can jump)</span>
     <span><i class="sight"></i>Trainer can see you here</span><span><i class="wild"></i>Wild Pokémon (tap to see which)</span>
     <span data-sp="puzzle"><i style="background:var(--map-puzzle)"></i>Puzzle route</span><span data-sp="thin"><i style="background:var(--map-thin)"></i>Thin ice</span><span data-sp="crackedfloor"><i style="background:var(--map-crack)"></i>Cracked floor</span><span data-sp="hole"><i style="background:var(--map-hole)"></i>Hole</span><span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span>
     <span data-sp="mon"><i class="star"></i>One-off battle (legendary, hidden or disguised Pokémon)</span><span data-sp="berry"><i class="dot" style="background:var(--map-berry)"></i>Berry tree or soft soil</span>

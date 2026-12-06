@@ -20,6 +20,18 @@ i ice, l ledge (jump down).
 import collections, heapq, json, os
 import puzzles
 
+# ledge tiles (jump over in one direction only): l = down (south), » east, « west, ⌃ north
+LEDGE = {'S': 'l', 'E': '»', 'W': '«', 'N': '⌃'}
+LEDGE_DIR = {v: k for k, v in LEDGE.items()}
+
+def step_ok(world, cells, w, ax, ay, bx, by):
+    """Can you walk from tile a to the adjacent tile b (both on the map)? Two tiles of different height (neither 0 or
+    15, which are ramps and flat floors) can't be walked between, except in water. Collision and ledges are the caller's:
+    only tiles the reach walk stood on are used, and ledges are hopped in their own direction only."""
+    ca, cb = cells[ay * w + ax], cells[by * w + bx]
+    if ca[2] in world.surfable or cb[2] in world.surfable: return True
+    return not (ca[1] != cb[1] and ca[1] not in (0, 15) and cb[1] not in (0, 15))
+
 def _classes(world):
     names = {v: k for k, v in world.mb.items()}
     def cls(coll, beh):
@@ -33,7 +45,7 @@ def _classes(world):
         if n == 'MB_STOP_SPINNING': return 'S'
         if beh in world.waterfall: return 'f'
         if beh in world.surfable: return 'w'
-        if beh in world.jump: return 'l'
+        if beh in world.jump: return LEDGE[world.jump[beh]]
         if coll: return '#'
         if 'TALL_GRASS' in n or 'LONG_GRASS' in n or n == 'MB_ASHGRASS': return 'g'
         if 'SAND' in n: return 's'
@@ -204,8 +216,8 @@ def place_walk(world, names, place_of):
         for dname, (dx, dy) in (('S', (0, 1)), ('N', (0, -1)), ('E', (1, 0)), ('W', (-1, 0))):
             nx, ny = x + dx, y + dy
             if 0 <= nx < w and 0 <= ny < h:
-                out.append((n, nx, ny))
-                if cells[ny * w + nx][2] in jumps: out.append((n, nx + dx, ny + dy))  # across a ledge
+                if step_ok(world, cells, w, x, y, nx, ny): out.append((n, nx, ny))
+                if jumps.get(cells[ny * w + nx][2]) == dname: out.append((n, nx + dx, ny + dy))  # across a ledge, its way only
                 continue
             for d, dm, off in conns[n]:
                 if {'up': 'N', 'down': 'S', 'right': 'E', 'left': 'W'}.get(d) != dname or not dm or not world.grid(dm): continue
@@ -408,8 +420,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         order = {(x, y): o for (n, x, y), o in getattr(world, 'order', {}).items() if n == name}
         ent = min(order, key=order.get) if order else None
         pz = puzzles.solve(world, name, [{'x': i['x'], 'y': i['y'], 'name': i['name']} for i in items], ent,
-                         [{'x': t['x'], 'y': t['y'], 'name': t['name']} for t in trainers],
-                         [{'x': g['x'], 'y': g['y'], 'name': g['name']} for g in gifts])
+                         [{'x': t['x'], 'y': t['y'], 'name': t['name']} for t in trainers])
         ground = zones(world, cells, w, h, zk, dive_ok(world, name))
         # a map with nothing to find or fight is left out (Pokémon Centers, Marts, plain houses), except the outdoors
         # (and a map with a Dive spot, a bike slope or rails on it)
@@ -548,6 +559,7 @@ def overlays(world, out, place_maps, zone_need):
     best, order = getattr(world, 'best', {}), getattr(world, 'order', {})
     cls = _classes(world)
     nzone = nroute = 0
+    elev = {}
     for f in sorted(os.listdir(d)):
         if not f.endswith('.json'): continue
         fp = os.path.join(d, f)
@@ -590,11 +602,23 @@ def overlays(world, out, place_maps, zone_need):
                 m['zones'] = {'t': ''.join(zt), 'n': needs, 'l': labels}
                 nzone += 1
             # --- route line
+            elev[name] = _rle([c[1] for c in cells])
             routes, missed = _route(world, name, w, h, cells, cls, zt, order, m)
             if missed: m['noroute'] = missed  # things the walk can't reach (a puzzle): no line, the page says so
             elif routes: m['route'] = routes; nroute += 1
         json.dump(data, open(fp, 'w'), ensure_ascii=False, separators=(',', ':'))
+    # tile heights for tests/route_legal.js (the walk's step rule is checked against them, separately from the solver)
+    os.makedirs(os.path.join(out, 'verify'), exist_ok=True)
+    json.dump(elev, open(os.path.join(out, 'verify', 'route-elev.json'), 'w'), separators=(',', ':'))
     return nzone, nroute
+
+def _rle(vals):
+    out, i = [], 0
+    while i < len(vals):
+        j = i
+        while j < len(vals) and vals[j] == vals[i]: j += 1
+        out.append(f'{vals[i]}*{j - i}'); i = j
+    return ','.join(out)
 
 ZC = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 def idx_of(c):
@@ -620,9 +644,10 @@ def _route(world, name, w, h, cells, cls, zt, order, m):
         x, y = p
         for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
             q = (x + dx, y + dy)
-            if q in tiles: yield q
-            elif 0 <= q[0] < w and 0 <= q[1] < h and cells[q[1] * w + q[0]][2] in jumps and (x + 2 * dx, y + 2 * dy) in tiles:
-                yield (x + 2 * dx, y + 2 * dy)  # over a ledge
+            if q in tiles:
+                if step_ok(world, cells, w, x, y, *q): yield q
+            elif 0 <= q[0] < w and 0 <= q[1] < h and jumps.get(cells[q[1] * w + q[0]][2]) == {(0, 1): 'S', (0, -1): 'N', (1, 0): 'E', (-1, 0): 'W'}[(dx, dy)] and (x + 2 * dx, y + 2 * dy) in tiles:
+                yield (x + 2 * dx, y + 2 * dy)  # over a ledge, its way only
     stops = [t for k in ('items', 'trainers', 'gifts') for t in m.get(k) or [] if not t.get('later')]
     here = world.stage_of_map(name) or 0
     out, done, covered = [], set(), set()

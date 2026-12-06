@@ -342,9 +342,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "3"
+   "lbl": "4"
   },
   {
    "id": "1f-tm02",
@@ -354,9 +354,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   },
   {
    "id": "hidden-1f-ultra-ball",
@@ -378,9 +378,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    1
    ],
-   "lbl": "4"
+   "lbl": "2"
   },
   {
    "id": "2f-guard-spec",
@@ -870,9 +870,9 @@
    "map": true,
    "mo": [
     0,
-    6
+    4
    ],
-   "lbl": "G"
+   "lbl": "E"
   },
   {
    "class": "Black Belt",
@@ -1037,9 +1037,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    5
    ],
-   "lbl": "E"
+   "lbl": "F"
   },
   {
    "class": "Juggler",
@@ -1077,9 +1077,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    6
    ],
-   "lbl": "F"
+   "lbl": "G"
   },
   {
    "class": "Poké Maniac",

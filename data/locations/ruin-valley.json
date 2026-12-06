@@ -246,9 +246,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "3"
+   "lbl": "2"
   },
   {
    "id": "ruin-valley-full-restore",
@@ -270,9 +270,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "2"
+   "lbl": "3"
   }
  ],
  "gifts": [],
@@ -342,9 +342,9 @@
    "map": true,
    "mo": [
     0,
-    4
+    1
    ],
-   "lbl": "E"
+   "lbl": "B"
   },
   {
    "class": "Ruin Maniac",
@@ -413,9 +413,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    4
    ],
-   "lbl": "D"
+   "lbl": "E"
   },
   {
    "class": "Ruin Maniac",
@@ -456,9 +456,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    3
    ],
-   "lbl": "C"
+   "lbl": "D"
   },
   {
    "class": "Ruin Maniac",
@@ -554,9 +554,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    2
    ],
-   "lbl": "B"
+   "lbl": "C"
   },
   {
    "class": "Hiker",

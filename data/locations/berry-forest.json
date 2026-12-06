@@ -297,9 +297,9 @@
    "map": true,
    "mo": [
     0,
-    11
+    9
    ],
-   "lbl": "12"
+   "lbl": "10"
   },
   {
    "id": "berry-forest-full-heal",
@@ -333,9 +333,9 @@
    "map": true,
    "mo": [
     0,
-    1
+    0
    ],
-   "lbl": "2"
+   "lbl": "1"
   },
   {
    "id": "hidden-berry-forest-bluk-berry",
@@ -345,9 +345,9 @@
    "map": true,
    "mo": [
     0,
-    9
+    10
    ],
-   "lbl": "10"
+   "lbl": "11"
   },
   {
    "id": "hidden-berry-forest-nanab-berry",
@@ -357,9 +357,9 @@
    "map": true,
    "mo": [
     0,
-    7
+    8
    ],
-   "lbl": "8"
+   "lbl": "9"
   },
   {
    "id": "hidden-berry-forest-wepear-berry",
@@ -381,9 +381,9 @@
    "map": true,
    "mo": [
     0,
-    2
+    1
    ],
-   "lbl": "3"
+   "lbl": "2"
   },
   {
    "id": "hidden-berry-forest-cheri-berry",
@@ -393,9 +393,9 @@
    "map": true,
    "mo": [
     0,
-    10
+    11
    ],
-   "lbl": "11"
+   "lbl": "12"
   },
   {
    "id": "hidden-berry-forest-chesto-berry",
@@ -429,9 +429,9 @@
    "map": true,
    "mo": [
     0,
-    8
+    7
    ],
-   "lbl": "9"
+   "lbl": "8"
   },
   {
    "id": "hidden-berry-forest-aspear-berry",
@@ -453,9 +453,9 @@
    "map": true,
    "mo": [
     0,
-    0
+    3
    ],
-   "lbl": "1"
+   "lbl": "4"
   },
   {
    "id": "hidden-berry-forest-pinap-berry",
@@ -465,9 +465,9 @@
    "map": true,
    "mo": [
     0,
-    3
+    2
    ],
-   "lbl": "4"
+   "lbl": "3"
   },
   {
    "id": "hidden-berry-forest-lum-berry",
