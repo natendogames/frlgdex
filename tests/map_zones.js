@@ -70,6 +70,7 @@ const fails = [], fail = m => fails.push(m);
     if (hasZ && !h.includes('class="spotzone"')) fail(`${lid}: no hatched areas on the page`);
     if (hasZ && !h.includes('sp-later')) fail(`${lid}: no hatch pattern`);
     if (ms.some(m => (m.route || []).some(r => r.main.length > 1)) && !h.includes('class="spotroute"')) fail(`${lid}: no route line on the page`);
+    for (const m of ms) for (const r of m.route || []) if (r.from && !h.includes('>from ' + app.get('esc')(r.from) + '<')) fail(`${lid} ${m.map}: a later trip is labelled "from ${r.from}" but the page does not show it`);
     if ((hasZ || hasR) && !h.includes('data-spotopt="first"')) fail(`${lid}: no First visit only switch`);
   }
   // First visit only: hatched areas fogged, come-back-later markers gone

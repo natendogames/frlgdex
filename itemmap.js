@@ -64,7 +64,11 @@ function spotRoute(m) {
     for (const sp of part.spurs) r += `<polyline class="spotspur" points="${pts(sp)}" fill="none" stroke="var(--map-route)" stroke-width="1.4" stroke-dasharray="1.5 2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`;
     const [x0, y0] = part.main[0];
     if (part.main.length > 1) r += `<polyline class="spotroute" points="${pts(part.main)}" fill="none" stroke="var(--map-route)" stroke-width="2.4" stroke-dasharray="2.5 3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sp-arrow)"/>`;
-    r += `<circle class="spotstart" cx="${x0 * T + 4}" cy="${y0 * T + 4}" r="3" fill="var(--map-route)"><title>Start here on your first visit</title></circle>`;
+    r += `<circle class="spotstart" cx="${x0 * T + 4}" cy="${y0 * T + 4}" r="3" fill="var(--map-route)"><title>${part.from ? 'Start here when you come in from ' + esc(part.from) : 'Start here on your first visit'}</title></circle>`;
+    if (part.from) {  // a later trip: say where you come in from (the way in you took first is the unlabelled one)
+      const tx = x0 * T + 4, anchor = tx > (m.w * T) / 2 ? 'end' : 'start', lx = anchor === 'end' ? tx - 6 : tx + 6, ly = y0 * T + (y0 < 3 ? 12 : -2);
+      r += `<text class="spotfrom" x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="5.5" font-weight="700" fill="var(--map-route)" stroke="var(--map-floor)" stroke-width="1.6" paint-order="stroke" pointer-events="none">from ${esc(part.from)}</text>`;
+    }
   }
   return r;
 }
@@ -489,7 +493,7 @@ const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var
     <span data-sp="puzzle"><i style="background:var(--map-puzzle)"></i>Puzzle route</span><span data-sp="thin"><i style="background:var(--map-thin)"></i>Thin ice</span><span data-sp="crackedfloor"><i style="background:var(--map-crack)"></i>Cracked floor</span><span data-sp="hole"><i style="background:var(--map-hole)"></i>Hole</span><span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span>
     <span data-sp="mon"><i class="star"></i>One-off battle (legendary, hidden or disguised Pokémon)</span><span data-sp="berry"><i class="dot" style="background:var(--map-berry)"></i>Berry tree or soft soil</span>
     <span data-sp="d"><i style="background:var(--map-dive)"></i>Dive spot (deep water)</span><span data-sp="m"><i style="background:var(--map-mach)"></i>Mach Bike slope</span><span data-sp="r"><i style="background:var(--map-acro)"></i>Acro Bike rail or slope</span>
-    <span><i class="hatch"></i>Come back later (the label says what it needs)</span><span><i class="route"></i>The way through on a first visit</span></div>`;
+    <span><i class="hatch"></i>Come back later (the label says what it needs)</span><span><i class="route"></i>The way through on a first visit (a second line labelled "from…" is a later trip, from where you come back in)</span></div>`;
 // Things on the map follow your game progress: what the page lists as later (applyProgress) is what the map shows as
 // later, and one-off battles and berry trees open once their need is met.
 function spotSync(d, loc) {
