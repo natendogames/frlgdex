@@ -34,6 +34,7 @@ jobs:
       - run: node tests/map_zones.js
       - run: node tests/route_legal.js
       - run: node tests/walk_tour.js
+      - run: node tests/route_order.js
       - run: node tests/world_map.js
       - run: node tests/map_special.js
       - run: node tests/progress.js
