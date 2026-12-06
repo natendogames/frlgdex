@@ -59,15 +59,23 @@ function spotZones(m, first) {
 // the way through on a first visit: a dotted line from the way in to the way on, and a thinner one off to each thing
 function spotRoute(m) {
   const T = 8, pts = p => p.map(([x, y]) => `${x * T + 4},${y * T + 4}`).join(' ');
+  const W = m.w * T, H = m.h * T, taken = (m.exits || []).map(e => spotExitBox(e, W, H)).concat(['items', 'trainers', 'gifts'].flatMap(k => m[k] || []).map(t => ({ cx: t.x * T + 11, cy: t.y * T - 2, wd: 14, hh: 12 })));
   let r = '';
   for (const part of m.route || []) {
     for (const sp of part.spurs) r += `<polyline class="spotspur" points="${pts(sp)}" fill="none" stroke="var(--map-route)" stroke-width="1.4" stroke-dasharray="1.5 2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`;
     const [x0, y0] = part.main[0];
     if (part.main.length > 1) r += `<polyline class="spotroute" points="${pts(part.main)}" fill="none" stroke="var(--map-route)" stroke-width="2.4" stroke-dasharray="2.5 3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#sp-arrow)"/>`;
     r += `<circle class="spotstart" cx="${x0 * T + 4}" cy="${y0 * T + 4}" r="3" fill="var(--map-route)"><title>${part.from ? 'Start here when you come in from ' + esc(part.from) : 'Start here on your first visit'}</title></circle>`;
-    if (part.from) {  // a later trip: say where you come in from (the way in you took first is the unlabelled one)
-      const tx = x0 * T + 4, anchor = tx > (m.w * T) / 2 ? 'end' : 'start', lx = anchor === 'end' ? tx - 6 : tx + 6, ly = y0 * T + (y0 < 3 ? 12 : -2);
-      r += `<text class="spotfrom" x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="5.5" font-weight="700" fill="var(--map-route)" stroke="var(--map-floor)" stroke-width="1.6" paint-order="stroke" pointer-events="none">from ${esc(part.from)}</text>`;
+    if (part.from) {  // a later trip: a badge saying where you come in from, kept clear of the exit labels and the other badges
+      const text = `Start: from ${part.from}`.length > 30 ? `Start: from ${part.from}`.slice(0, 29) + '…' : `Start: from ${part.from}`, wd = 6 + text.length * 3.7, hh = 9;
+      const sx = x0 * T + 4, sy = y0 * T + 4, hit = (a, b) => Math.abs(a.cx - b.cx) < (a.wd + b.wd) / 2 + 1 && Math.abs(a.cy - b.cy) < (a.hh + b.hh) / 2 + 1;
+      const cand = [];  // spots around the start dot, nearest first, inside the map
+      for (let dy = -48; dy <= 48; dy += 6) for (let dx = -64; dx <= 64; dx += 8) cand.push({ cx: sx + dx, cy: sy + dy, wd, hh, d: Math.hypot(dx * 0.6, dy) + (Math.abs(dy) < 8 && Math.abs(dx) < wd / 2 + 6 ? 40 : 0) });
+      const inside = c => c.cx - wd / 2 >= 1 && c.cx + wd / 2 <= W - 1 && c.cy - hh / 2 >= 1 && c.cy + hh / 2 <= H - 1;
+      const ok = cand.filter(inside).sort((a, b) => a.d - b.d);
+      const box = ok.find(c => !taken.some(t => hit(c, t))) || ok.sort((a, b) => taken.filter(t => hit(a, t)).length - taken.filter(t => hit(b, t)).length || a.d - b.d)[0] || { cx: Math.min(Math.max(sx, wd / 2 + 1), W - wd / 2 - 1), cy: Math.min(Math.max(sy, hh / 2 + 1), H - hh / 2 - 1), wd, hh };
+      taken.push(box);
+      r += `<g class="spotfrom"><title>${esc(text)}</title><rect x="${box.cx - wd / 2}" y="${box.cy - hh / 2}" width="${wd}" height="${hh}" rx="4" fill="var(--map-badge)" stroke="var(--map-route)" stroke-width="1"/><text x="${box.cx}" y="${box.cy + 2.5}" text-anchor="middle" font-size="6.2" font-weight="700" fill="var(--map-route)">${esc(text)}</text></g>`;
     }
   }
   return r;
@@ -114,13 +122,17 @@ const SPOT_ARROW = { up: '↑', down: '↓', left: '←', right: '→', door: ''
 // (the map you came from goes along, so the new map opens scrolled to the way back)
 const spotExitHref = (e, from) => e.map ? spotHref(e.loc, 'map:' + e.map + (from ? '~' + from : '')) : e.loc ? `#/loc/${e.loc}` : '';
 const spotExitName = e => (SPOT_ARROW[e.side] ? SPOT_ARROW[e.side] + ' ' : '') + e.to;
-function spotExitLabel(e, W, H, from) {
-  const T = 8, full = spotExitName(e), text = full.length > 20 ? full.slice(0, 19) + '…' : full, href = spotExitHref(e, from);
+function spotExitBox(e, W, H) {
+  const T = 8, full = spotExitName(e), text = full.length > 20 ? full.slice(0, 19) + '…' : full;
   const wd = 6 + text.length * 4.1, hh = 10;
   // just inside the edge it leads off, or just above the door
   let cx = e.x * T + 4, cy = e.side === 'down' ? H - hh / 2 - 1 : e.side === 'up' ? hh / 2 + 1 : e.y * T + 4 - (e.side === 'door' ? 9 : 0);
   if (e.side === 'left') cx = wd / 2 + 1; else if (e.side === 'right') cx = W - wd / 2 - 1;
   cx = Math.min(Math.max(cx, wd / 2 + 1), W - wd / 2 - 1); cy = Math.min(Math.max(cy, hh / 2 + 1), H - hh / 2 - 1);
+  return { full, text, wd, hh, cx, cy };
+}
+function spotExitLabel(e, W, H, from) {
+  const href = spotExitHref(e, from), { full, text, wd, hh, cx, cy } = spotExitBox(e, W, H);
   const g = `<title>${esc(full)}</title><rect x="${cx - wd / 2}" y="${cy - hh / 2}" width="${wd}" height="${hh}" rx="3" fill="var(--map-exit)" opacity=".92"/><text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7.2" font-weight="700" fill="var(--map-exit-ink)">${esc(text)}</text>`;
   return href ? `<a href="${href}" class="spotexit">${g}</a>` : `<g class="spotexit">${g}</g>`;
 }

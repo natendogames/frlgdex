@@ -765,7 +765,7 @@ def overlays(world, out, place_maps, zone_need):
                 for i, r in enumerate(routes):
                     sx, sy = r['main'][0]
                     e = next((e for e in m.get('exits', []) if abs(e['x'] - sx) + abs(e['y'] - sy) <= 1), None)
-                    if i and e: r['from'] = e['to']
+                    if i and e and e.get('loc') and e['loc'] != lid: r['from'] = e['to']  # (a way in from another place; floors and rooms of this place aren't labelled)
                 m['route'] = routes; nroute += 1
         json.dump(data, open(fp, 'w'), ensure_ascii=False, separators=(',', ':'))
     # tile heights for tests/route_legal.js (the walk's step rule is checked against them, separately from the solver)
