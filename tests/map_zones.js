@@ -70,6 +70,16 @@ const fails = [], fail = m => fails.push(m);
     if (hasZ && !h.includes('class="spotzone"')) fail(`${lid}: no hatched areas on the page`);
     if (hasZ && !h.includes('sp-later')) fail(`${lid}: no hatch pattern`);
     if (ms.some(m => (m.route || []).some(r => r.main.length > 1)) && !h.includes('class="spotroute"')) fail(`${lid}: no route line on the page`);
+    // a trip's start badge must not sit on an exit label or another start badge (the page's own boxes, read back)
+    { const box = html => { const m = /<rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/.exec(html); return m && { x: +m[1], y: +m[2], w: +m[3], h: +m[4] }; };
+      const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+      for (const svg of h.split('<svg').slice(1)) {
+        const froms = [...svg.matchAll(/<g class="spotfrom">.*?<\/g>/gs)].map(x => box(x[0])).filter(Boolean);
+        const exits = [...svg.matchAll(/class="spotexit">.*?<\/(?:g|a)>/gs)].map(x => box(x[0])).filter(Boolean);
+        froms.forEach((a, i) => { if (exits.some(b => hit(a, b)) || froms.some((b, j) => j > i && hit(a, b))) fail(`${lid}: a "Start: from" badge overlaps an exit label or another badge`); });
+        total += 0;
+      } }
+    for (const m of ms) for (const r of m.route || []) if (r.from && !h.includes('>Start: from ' + app.get('esc')(r.from.slice(0, 12)))) fail(`${lid} ${m.map}: a later trip is labelled "from ${r.from}" but the page does not show it`);
     if ((hasZ || hasR) && !h.includes('data-spotopt="first"')) fail(`${lid}: no First visit only switch`);
   }
   // First visit only: hatched areas fogged, come-back-later markers gone

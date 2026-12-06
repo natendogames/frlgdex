@@ -2,7 +2,8 @@
 //  1. a later part never re-walks an earlier part: no more than 30% of its tiles are tiles an earlier part walked
 //     (a second way in to the same ground comes after you have already been through it)
 //  2. no two parts end on the same tile (they would be leaving by the same way)
-//  3. outdoors, the line retraces no more than half its tiles (it is one walk, not a trunk with back-and-forth);
+//  3. a later part that starts at a way in from another place says where it comes in from (the label on the map)
+//  4. outdoors, the line retraces no more than half its tiles (it is one walk, not a trunk with back-and-forth);
 //     one explained exception below. Indoors (caves, gyms, towers) a branching map has to be walked in and out of
 //     dead-end rooms, so retracing there is not limited; walk_tour.js checks it is no longer than nearest-first.
 // Run: node tests/route_sense.js
@@ -21,6 +22,9 @@ for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
       parts++;
       const t = tilesOf(r.main), keys = t.map(p => p + ''), set = new Set(keys);
       if (i && [...set].filter(k => seen.has(k)).length > 0.3 * set.size) fails.push(`${at}: part ${i + 1} re-walks ${Math.round(100 * [...set].filter(k => seen.has(k)).length / set.size)}% of an earlier part`);
+      const ex = (m.exits || []).find(e => Math.abs(e.x - r.main[0][0]) + Math.abs(e.y - r.main[0][1]) <= 1);
+      if (i && ex && ex.loc && ex.loc !== lid && r.from !== ex.to) fails.push(`${at}: part ${i + 1} starts at the way in from ${ex.to} but is not labelled with it`);
+      if (r.from && (!i || !ex || ex.to !== r.from)) fails.push(`${at}: part ${i + 1} is labelled "from ${r.from}" but does not start there`);
       const end = keys[keys.length - 1];
       if (ends.has(end)) fails.push(`${at}: part ${i + 1} ends on the same tile as an earlier part (${end})`);
       ends.add(end);
