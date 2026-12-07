@@ -76,27 +76,101 @@ function grindFit(x, members, target) {
   }
   return (good.length ? `<div class="sub">${who}good for ${good.join(', ')}.</div>` : '') + (bad.length ? `<div class="sub bad">${good.length ? '' : who}Not for ${bad.join('; ')}.</div>` : '');
 }
-// Pick one team member to see the best matchup here for it: what it beats fastest for the most EXP, with no
-// super-effective move or type against it (the same rules as the Training spots page)
-function grindFor(members, now, target) {
+// ---------- Route score: random encounters, not one pick ----------
+// Wild battles are random, so a route is only as good as ALL of its encounters weighted by how often they show up
+// (and Pokémon you can't pick the fight with, except Seaglass's DexNav). For one team member every slot of a route's
+// encounter table (grass, Surf, or one rod: each is its own table) counts: a good matchup adds EXP per turn, a risky
+// one counts for less, and one it can't beat or that has a super-effective move or type on it costs time and healing,
+// so it subtracts. A route with several good matchups beats one with a single good matchup and a bunch of bad ones,
+// and a route that already has the same good Pokémon (Rattata on Route 22) beats walking elsewhere for it.
+const GRIND_BAD_COST = 0.35;
+function grindTables(encs) {
+  const tables = new Map();
+  for (const e of encs) {
+    if (GRIND_SKIP.has(e.method) || LEGENDARY.has(e.dex) || !mon(e.dex)?.expYield) continue;
+    const lv = grindLevels(e);
+    if (!lv.length) continue;
+    const lo = Math.min(...lv), hi = Math.max(...lv);
+    if (!tables.has(e.method)) tables.set(e.method, []);
+    tables.get(e.method).push({ e, lo, hi, exp: grindExp(e.dex, (lo + hi) / 2), rate: parseFloat(e.rate) || 0 });
+  }
+  for (const slots of tables.values()) {
+    const sum = slots.reduce((a, x) => a + x.rate, 0);
+    for (const x of slots) x.w = sum > 0 ? x.rate / sum : 1 / slots.length;
+  }
+  return tables;
+}
+// One team member on one encounter table: every slot scored, and the table's score (EXP per random battle)
+function grindTableScore(m, method, slots) {
+  const good = [], bad = [];
+  let score = 0, nav = null;
+  for (const x of slots) {
+    const v = grindVs(m, x.e.dex, x.hi);
+    if (v.ok) {
+      const risky = v.d.theirHits <= v.d.myHits + 1, perTurn = x.exp / v.d.myHits, val = perTurn * (risky ? 0.7 : 1);
+      const y = { ...x, d: v.d, perTurn, val, risky };
+      good.push(y); score += x.w * val;
+      if (grindSearchable(x.e) && (!nav || val > nav.val)) nav = y;
+    } else { bad.push({ ...x, d: v.d, why: v.bad || `it can't win one-on-one at Lv ${m.level}` }); score -= x.w * GRIND_BAD_COST * x.exp; }
+  }
+  good.sort((a, b) => b.w * b.val - a.w * a.val); bad.sort((a, b) => b.w - a.w);
+  // the DexNav picks the fight, so a route with one great searchable Pokémon is nearly as good as that Pokémon
+  const rank = nav ? Math.max(score, nav.val * 0.85) : score;
+  return { method, score, rank, good, bad, nav, chance: good.reduce((a, x) => a + x.w, 0) };
+}
+// The best encounter table at a place for one team member, or null
+function grindRouteFor(m, locId, stage) {
+  const loc = state.locations[locId];
+  if (!loc) return null;
+  const encs = locView(loc).encs.filter(e => encStage(locId, e) <= stage);
+  let best = null;
+  for (const [method, slots] of grindTables(encs)) {
+    const t = grindTableScore(m, method, slots);
+    if (!best || t.rank > best.rank) best = t;
+  }
+  return best && { ...best, loc: locId, locName: loc.name };
+}
+// Every place you can reach by this point, best route first. Only routes with a positive score count.
+function grindRoutes(m, stage) {
+  const out = [];
+  for (const l of state.index) {
+    if (stageOf(l.id) > stage) continue;
+    const r = grindRouteFor(m, l.id, stage);
+    if (r && r.good.length && r.rank > 0) out.push(r);
+  }
+  return out.sort((a, b) => b.rank - a.rank || b.chance - a.chance);
+}
+const grindPct = w => `${Math.round(w * 100)}%`;
+const grindLv = x => `Lv ${x.lo === x.hi ? x.lo : `${x.lo}-${x.hi}`}`;
+const grindHurt = d => d.theirHits === Infinity ? "it can't hurt you" : d.theirHits >= d.myHits + 3 ? 'it barely scratches you' : d.theirHits <= d.myHits + 1 ? `watch out: it can hit back hard (${d.theirHits} hits beat you)` : `it needs ${d.theirHits} hits to beat you`;
+// The lines under a route: what you will meet there, how often, and which ones to avoid
+function grindRouteBody(r) {
+  const good = r.good.map(x => `<div class="sub"><a href="#/mon/${x.e.dex}"><b>${esc(x.e.name)}</b></a> ${types(x.e.dex)} (${grindPct(x.w)}, ${grindLv(x)}): ${esc(x.d.mine.name)}${x.d.mine.mult >= 2 ? ' (super effective)' : ''} ${hitsText(x.d.myHits)}, about ${Math.round(x.perTurn)} EXP a turn; ${grindHurt(x.d)}.${grindEvText(x.e.dex) ? ` Trains ${grindEvText(x.e.dex)}.` : ''}</div>`).join('');
+  const bad = r.bad.length ? `<div class="sub bad">Avoid: ${r.bad.map(x => `${esc(x.e.name)} (${grindPct(x.w)}; ${esc(x.why)})`).join('; ')}.</div>` : '';
+  const nav = r.nav ? `<div class="sub">DexNav tip: search for ${esc(r.nav.e.name)} to fight it every time.</div>` : '';
+  return good + bad + nav;
+}
+const grindWhere = r => `${esc(METHOD_LABEL[r.method] || r.method)}${r.chance < 0.995 ? `, ${grindPct(r.chance)} of fights are good ones` : ', every fight is a good one'}`;
+// Pick one team member to see how this place scores for it: all its random encounters weighted by how often they show
+// up, and a better place to train it if there is one (the same rules as the Training spots page)
+function grindFor(members, now, target, locId) {
   if (!members.length) return '';
   const sel = members.find(m => m.dex === state.trainFor);
   let html = `<div class="note" style="margin-top:6px">Best here for:</div><div class="chips">${members.map(m =>
     `<button class="chip ${sel === m ? 'on' : ''}" data-trf="${m.dex}">${esc(mon(m.dex).name)}</button>`).join('')}</div>`;
   if (!sel) return html;
-  const opts = [];
-  for (const x of grindPicks(now, 99)) {
-    const v = grindVs(sel, x.e.dex, x.hi);
-    if (!v.ok) continue;
-    const risky = v.d.theirHits <= v.d.myHits + 1;
-    opts.push({ ...x, d: v.d, perTurn: x.exp / v.d.myHits, score: x.exp / v.d.myHits * (risky ? 0.7 : 1) });
-  }
-  opts.sort((a, b) => b.score - a.score || b.d.theirHits - a.d.theirHits || b.rate - a.rate);
-  const hurt = d => d.theirHits === Infinity ? "it can't hurt you" : d.theirHits >= d.myHits + 3 ? 'it barely scratches you' : d.theirHits <= d.myHits + 1 ? `watch out: it can hit back hard (${d.theirHits} hits beat you)` : `it needs ${d.theirHits} hits to beat you`;
-  html += `<div class="grind trainfor"><b>${esc(mon(sel.dex).name)}</b> <span class="note">Lv ${sel.level}${target && sel.from === 'plan' ? ` on the way to ${esc(target.name)}` : ''} · ${sel.me.moves.map(esc).join(', ')}</span>${opts.length
-    ? opts.slice(0, 2).map((o, k) => `<div class="sub">${k ? 'Or: ' : ''}<a href="#/mon/${o.e.dex}"><b>${esc(o.e.name)}</b></a> ${types(o.e.dex)} (${esc(METHOD_LABEL[o.e.method] || o.e.method)}, Lv ${o.lo === o.hi ? o.lo : `${o.lo}-${o.hi}`}${o.e.rate ? `, ${esc(o.e.rate)}` : ''}): ${esc(o.d.mine.name)}${o.d.mine.mult >= 2 ? ' (super effective)' : ''} ${hitsText(o.d.myHits)}, about ${Math.round(o.perTurn)} EXP a turn; ${hurt(o.d)}.</div>`).join('')
-    : `<div class="sub">Nothing here is a good matchup for it on this visit. <a href="#/tools/train">See the best places for it</a>.</div>`}</div>`;
-  return html;
+  const stage = Math.max(stageOf(locId), target ? battleStage(target, target.location) : 0);
+  const here = grindRouteFor(sel, locId, stageOf(locId)), best = grindRoutes(sel, stage)[0];
+  const head = `<b>${esc(mon(sel.dex).name)}</b> <span class="note">Lv ${sel.level}${target && sel.from === 'plan' ? ` on the way to ${esc(target.name)}` : ''} · ${sel.me.moves.map(esc).join(', ')}</span>`;
+  let body;
+  if (here && here.good.length && here.rank > 0) {
+    body = `<div class="sub"><b>Route score ${here.score.toFixed(1)}</b> (EXP per random battle; ${grindWhere(here)}).</div>${grindRouteBody(here)}`;
+  } else body = `<div class="sub">${here && here.bad.length ? 'Most of what you meet here is a bad matchup for it on this visit.' : 'Nothing here is a good matchup for it on this visit.'}</div>${here ? grindRouteBody(here) : ''}`;
+  if (best && best.loc !== locId && (!here || best.rank > here.rank * 1.15))
+    body += `<div class="sub">A better place to train it: <a href="#/loc/${best.loc}"><b>${esc(best.locName)}</b></a>, route score ${best.score.toFixed(1)} (${grindWhere(best)}). <a href="#/tools/train">See all</a></div>`;
+  else if (best && best.loc !== locId) body += `<div class="sub">${esc(best.locName)} scores about the same, so there is no need to go there.</div>`;
+  else if (!best) body += `<div class="sub"><a href="#/tools/train">See the best places for it</a>.</div>`;
+  return html + `<div class="grind trainfor">${head}${body}</div>`;
 }
 // tapping a name picks it (tap again to clear)
 view.addEventListener('click', e => {
@@ -115,7 +189,7 @@ function grindCard(locId, now, later = []) {
     ? ` Seaglass's level cap (on by default) cuts EXP once your Pokémon pass about Lv ${tg.base}, so training past that is slow.` : ` Training to about Lv ${tg.ace} makes that battle much easier.`}</p>` : '';
   let html = `<div class="card grindcard" data-toc="Best to train on here"><b>Best Pokémon to train on here</b>${picks.length ? '' : '<p class="note">Nothing to battle here on your first visit.</p>'}`;
   const members = grindMembers(tg && tg.t);
-  html += grindFor(members, now, tg && tg.t);
+  html += grindFor(members, now, tg && tg.t, locId);
   html += picks.map(x => grindRow(x, members, tg && tg.t)).join('') + cap;
   if (laterBest && (!picks.length || laterBest.exp > picks[0].exp * 1.25))
     html += `<details class="later"><summary>Better spot here: come back later</summary><p class="note">${esc(laterBest.e.name)} (${esc(METHOD_LABEL[laterBest.e.method] || laterBest.e.method)}, Lv ${laterBest.lo === laterBest.hi ? laterBest.lo : `${laterBest.lo}-${laterBest.hi}`}) gives about ${laterBest.exp} EXP a battle${typeof needText === 'function' && needText(laterBest.e) ? ` (${esc(needText(laterBest.e))})` : ''}.</p></details>`;
@@ -173,34 +247,20 @@ function grindVs(m, dex, level) {
   const bad = d.threats[0] ? `${d.threats[0]} is super effective on it` : seType ? `${seType} moves are super effective on it` : '';
   return { d, ok: d.wins && d.myHits !== Infinity && !!d.mine && !bad, bad };
 }
+// One place per team member: the route with the best score (all its random encounters), not a hop between places
 function grindTeam(target, stage) {
-  const spots = grindSpots(stage, -1);
   return grindMembers(target).map(m => {
-    const me = m.me, opts = [];
-    for (const x of spots) {
-      const { d, ok } = grindVs(m, x.e.dex, x.hi);
-      if (!ok) continue;
-      // one that can hit back hard (it could beat you with a lucky crit or two) counts for less
-      const risky = d.theirHits <= d.myHits + 1;
-      opts.push({ ...x, d, risky, perTurn: x.exp / d.myHits, score: x.exp / d.myHits * (risky ? 0.7 : 1) });
-    }
-    opts.sort((a, b) => b.score - a.score || b.d.theirHits - a.d.theirHits || b.rate - a.rate);
-    // one pick per place, so the second choice is somewhere else
-    const picks = [];
-    for (const o of opts) { if (!picks.some(p => p.loc === o.loc)) picks.push(o); if (picks.length === 2) break; }
-    return { m, me, picks };
+    const routes = grindRoutes(m, stage), route = routes[0] || null;
+    return { m, me: m.me, route, alt: routes[1] || null, picks: route ? [route] : [] };
   });
 }
 function grindTeamHtml(target, stage) {
   const rows = grindTeam(target, stage);
   if (!rows.length) return `<div class="card"><p class="note">Pick your starter on the <a href="#/plan">Team plan</a> page, or add your team in <a href="#/planner">Battle plan</a>, to see the best training for each team member.</p></div>`;
   const src = rows[0].m.from === 'plan' ? `your <a href="#/plan">Team plan</a> team for ${esc(target.name)}` : `your <a href="#/planner">Battle plan</a> team`;
-  const hurt = d => d.theirHits === Infinity ? "it can't hurt you" : d.theirHits >= d.myHits + 3 ? 'it barely scratches you' : d.theirHits <= d.myHits + 1 ? `watch out: it can hit back hard (${d.theirHits} hits beat you)` : `it needs ${d.theirHits} hits to beat you`;
-  const one = (o, best) => `<div class="sub">${best ? '' : 'Or: '}<a href="#/mon/${o.e.dex}"><b>${esc(o.e.name)}</b></a> ${types(o.e.dex)} at <a href="#/loc/${o.loc}">${esc(o.locName)}</a>
-    (${esc(METHOD_LABEL[o.e.method] || o.e.method)}, Lv ${o.lo === o.hi ? o.lo : `${o.lo}-${o.hi}`}): ${esc(o.d.mine.name)}${o.d.mine.mult >= 2 ? ' (super effective)' : ''} ${hitsText(o.d.myHits)}, about ${Math.round(o.perTurn)} EXP a turn; ${hurt(o.d)}.${grindEvText(o.e.dex) ? ` Trains ${grindEvText(o.e.dex)}.` : ''}</div>`;
-  return `<h2>Best for each team member</h2><div class="card grindcard"><p class="note">For ${src}: the wild Pokémon each one beats fastest for the most EXP, with its own moves at its level.</p>${rows.map(({ m, me, picks }) =>
+  return `<h2>Best route for each team member</h2><div class="card grindcard"><p class="note">For ${src}: wild battles are random, so each place is scored on everything you can meet there, weighted by how often it shows up (good matchups add EXP per turn, bad ones subtract). One place per Pokémon, so you don't have to hop between routes.</p>${rows.map(({ m, me, route: r, alt }) =>
     `<div class="grind"><a href="#/mon/${m.dex}"><b>${esc(mon(m.dex).name)}</b></a> ${types(m.dex)} <span class="note">Lv ${m.level}${m.guessed ? ' (guessed)' : ''} · ${me.moves.map(esc).join(', ') || 'no moves'}</span>
-    ${picks.length ? picks.map((o, k) => one(o, !k)).join('') : '<div class="sub">Nothing it beats one-on-one yet: train it with the Exp. Share or by switching it out.</div>'}</div>`).join('')}</div>`;
+    ${r ? `<div class="sub"><a href="#/loc/${r.loc}"><b>${esc(r.locName)}</b></a>: route score ${r.score.toFixed(1)} (${grindWhere(r)}).</div>${grindRouteBody(r)}${alt ? `<div class="sub note">Next best: ${esc(alt.locName)}, score ${alt.score.toFixed(1)}.</div>` : ''}` : '<div class="sub">Nothing it beats one-on-one yet: train it with the Exp. Share or by switching it out.</div>'}</div>`).join('')}</div>`;
 }
 function renderTrainTool() {
   const s = cur(), t = (state.trainTool ||= { stat: -1, battle: null });

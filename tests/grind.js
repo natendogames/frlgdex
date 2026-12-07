@@ -62,13 +62,17 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
         const st = app.battleStage(t, t.location), rows = get('grindTeam')(t, st);
         ok(rows.length > 0, `team training picks for ${t.name}`);
         for (const r of rows) {
-          ok(r.picks.length > 0, `${t.name}: a training pick for ${app.mon(r.m.dex).name}`);
-          for (const o of r.picks) {
-            ok(o.d.wins && o.d.myHits < Infinity, `${t.name}: ${app.mon(r.m.dex).name} beats ${o.e.name}`);
-            ok(get('grindVs')(r.m, o.e.dex, o.hi).ok, `${t.name}: ${app.mon(r.m.dex).name} vs ${o.e.name} is a bad matchup (${get('grindVs')(r.m, o.e.dex, o.hi).bad})`);
-            ok(app.stageOf(o.loc) <= st && encStage(o.loc, o.e) <= st, `${t.name}: ${o.e.name} at ${o.loc} is reachable before the battle`);
+          ok(!!r.route, `${t.name}: a training route for ${app.mon(r.m.dex).name}`);
+          const o = r.route; if (!o) continue;
+          ok(o.score > 0 && o.good.length > 0, `${t.name}: ${app.mon(r.m.dex).name} route ${o.loc} has a positive score`);
+          ok(app.stageOf(o.loc) <= st, `${t.name}: ${o.loc} is reachable before the battle`);
+          for (const x of o.good) {
+            ok(x.d.wins && x.d.myHits < Infinity && get('grindVs')(r.m, x.e.dex, x.hi).ok, `${t.name}: ${app.mon(r.m.dex).name} vs ${x.e.name} at ${o.loc} is a bad matchup`);
+            ok(encStage(o.loc, x.e) <= st, `${t.name}: ${x.e.name} at ${o.loc} is reachable before the battle`);
           }
-          if (r.picks.length === 2) ok(r.picks[0].score >= r.picks[1].score && r.picks[0].loc !== r.picks[1].loc, `${t.name}: ${app.mon(r.m.dex).name} picks in order, two places`);
+          // the one route is the best of every reachable place
+          const all = get('grindRoutes')(r.m, st);
+          ok(all.every(y => y.rank <= o.rank + 1e-9), `${t.name}: ${app.mon(r.m.dex).name} route is the top score`);
         }
       }
       // picking one team member on a place's training card shows the best matchup there for it, never a bad one
@@ -79,8 +83,23 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
         state.trainFor = dex; app.route(true);
         ok(view.innerHTML.includes('class="grind trainfor"'), `${l.id}: best matchup shown for ${app.mon(dex).name}`);
         state.trainFor = null; }
+      // FireRed/LeafGreen before Brock: Mankey trains on Route 22 (Rattata and Mankey are 90% of its grass, all good
+      // matchups or even), not on Route 1 where half the grass is Pidgey (flying beats Fighting). One route, never a hop.
+      if (state.locations['route-22'] && state.locations['route-1'] && app.mon(56)?.name === 'Mankey') {
+        const brock = state.trainers.find(t => t.class === 'Leader'), bst = app.battleStage(brock, brock.location);
+        const m = { dex: 56, level: 6, moves: get('bestMoves')(56, 6), from: 'team' }; m.me = get('battler')(56, 6, get('PLAYER_IV'), m.moves);
+        const rs = get('grindRoutes')(m, bst), r22 = rs.find(r => r.loc === 'route-22'), r1 = rs.find(r => r.loc === 'route-1');
+        if (process.env.GRIND_DEBUG) console.log(rs.slice(0, 4).map(r => r.loc + ' ' + r.score.toFixed(1) + ' ' + r.method));
+        ok(rs[0] && rs[0].loc === 'route-22', `Mankey before Brock trains on Route 22, got ${rs[0] && rs[0].loc}`);
+        ok(r22 && (!r1 || r22.rank > r1.rank), 'Route 22 scores above Route 1 for Mankey');
+        ok(r22 && r22.good.some(x => x.e.name === 'Rattata') && r22.good.some(x => x.e.name === 'Mankey'), 'Route 22 counts Rattata and Mankey together');
+        ok(!r22 || r22.bad.every(x => x.e.name === 'Spearow'), 'Only Spearow is avoided on Route 22');
+        if (r1) ok(r1.bad.some(x => x.e.name === 'Pidgey'), 'Pidgey on Route 1 is a bad matchup for Mankey');
+        // a route with several good slots beats the same good slot among bad ones
+        ok(r22 && r1 && r22.chance > r1.chance, 'Route 22 has more good encounters than Route 1');
+      }
       app.ctx.location.hash = '#/tools/train'; app.route(true);
-      ok(view.innerHTML.includes('Best for each team member'), 'Training spots page shows the best for each team member');
+      ok(view.innerHTML.includes('Best route for each team member'), 'Training spots page shows the best route for each team member');
     }
   }
   if (failures) { console.error(`${failures} of ${checks} checks failed`); process.exit(1); }
