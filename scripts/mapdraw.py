@@ -749,7 +749,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
 
 SHORT = (('Rayquaza to calm', 'After Rayquaza'), ('Team Aqua to leave', 'After Team Aqua'), ('the Go-Goggles', 'Go-Goggles'),
          ('the Devon Scope', 'Devon Scope'), ('the Hall of Fame', 'Hall of Fame'), ('After the Hall of Fame', 'After Hall of Fame'),
-         ('four badges', 'Four badges'))
+         ('four badges', 'Four badges'), ('the other seven badges', 'Seven badges'), ('a cold drink', 'A cold drink'), ('the Secret Key', 'Secret Key'))
 
 def _short(need):
     """A few words for a label on the map: 'Surf (HM03 from ...)' -> 'Surf', 'the Mach Bike (...)' -> 'Mach Bike'.
@@ -774,7 +774,7 @@ def _corners(path):
     out.append(path[-1])
     return [list(p) for p in out]
 
-def overlays(world, out, place_maps, zone_need):
+def overlays(world, out, place_maps, zone_need, free=None, lock_need=None):
     """Adds two layers to every drawn map in data/itemmaps (run after write()):
 
     zones: the parts of a map you can't reach on your first visit, for the app to hatch over and label with what they
@@ -788,7 +788,13 @@ def overlays(world, out, place_maps, zone_need):
       along the main route to the exit that leads on in the story (the same rule as the walk order the labels follow),
       with a spur off it to each thing you collect or fight on the first visit, from where you'd turn off for it.
       [{'main': [[x, y], ...] (corners only), 'spurs': [[[x, y], ...], ...]}, ...]: one per part of the map you walk
-      separately (Route 104's south half before Petalburg Woods, its north half after)."""
+      separately (Route 104's south half before Petalburg Woods, its north half after).
+
+    exit locks: an exit whose far side needs more than its near side (a badge guard, Cut, Surf, a locked door) gets
+      lock = [short label, what it needs, place whose story point opens it]. `free` is a second walk (reach.World) with
+      every map open from the start, so each tile's stage is only what the gates and field moves ask for; lock_need(place,
+      stage, (kind, what)) words it as (text, after place) or returns None when it counts as part of the first visit. The
+      route line never leaves by a locked exit, and the app shows the exit as locked until progress meets the need."""
     d = os.path.join(out, 'itemmaps')
     best, order = getattr(world, 'best', {}), getattr(world, 'order', {})
     cls = _classes(world)
@@ -835,6 +841,35 @@ def overlays(world, out, place_maps, zone_need):
                     labels.append([p % w, p // w, idx_of(zt[p0])])
                 m['zones'] = {'t': ''.join(zt), 'n': needs, 'l': labels}
                 nzone += 1
+            # --- exit locks
+            for e in m.get('exits', []):
+                e.pop('lock', None)
+                if free is None or lock_need is None or e.get('ax') is None or not e.get('map'): continue
+                if e['side'] in SIDES:
+                    # a walk-off edge: compare the stretch of this map's edge that joins the next map with the ground it joins
+                    # (the label sits on one tile, which may be water or a ledge where the rest of the edge is open)
+                    g2 = world.grid(e['map'])
+                    if not g2: continue
+                    dw, dh = g2[0], g2[1]
+                    off = (e['x'] - e['ax']) if e['side'] in ('up', 'down') else (e['y'] - e['ay'])
+                    pairs = []
+                    if e['side'] in ('up', 'down'):
+                        pairs = [((x, 0 if e['side'] == 'up' else h - 1), (x - off, dh - 1 if e['side'] == 'up' else 0)) for x in range(w)]
+                    else:
+                        pairs = [((0 if e['side'] == 'left' else w - 1, y), (dw - 1 if e['side'] == 'left' else 0, y - off)) for y in range(h)]
+                    sa = [free.best.get((name, *p)) for p, q in pairs if 0 <= q[0] < dw and 0 <= q[1] < dh]
+                    sb = [free.best.get((e['map'], *q)) for p, q in pairs if 0 <= q[0] < dw and 0 <= q[1] < dh]
+                    a = min((v for v in sa if v), key=lambda v: v[0], default=None)
+                    b = min((v for v in sb if v), key=lambda v: v[0], default=None)
+                else:
+                    # the near side is where you stand to use a door: the tile itself or the one beside it (a locked door is itself the gated tile)
+                    near = [free.best.get((name, e['x'] + dx, e['y'] + dy)) for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+                    a, b = min((v for v in near if v), key=lambda v: v[0], default=None), free.best.get((e['map'], e['ax'], e['ay']))
+                if not a or not b or b[0] <= a[0]: continue
+                t = lock_need(lid, b[0], b[1])
+                if t:
+                    txt = t[0] if isinstance(t, tuple) else t
+                    e['lock'] = [_short(txt), txt, t[1] if isinstance(t, tuple) else None]
             # --- route line
             elev[name] = _rle([c[1] for c in cells])
             routes, missed = _route(world, name, w, h, cells, cls, zt, order, m)
@@ -915,7 +950,13 @@ def _route(world, name, w, h, cells, cls, zt, order, m):
             dn = world.by_const.get(c.get('map'))
             side = {'up': lambda p: p[1] == 0, 'down': lambda p: p[1] == h - 1, 'left': lambda p: p[0] == 0, 'right': lambda p: p[0] == w - 1}.get(c.get('direction'))
             if side and dn: groups[('edge', c.get('direction'), dn)] += [p for p in dist if side(p)]
-        exits = [(min(ps, key=lambda p: (dist[p], p)), k[2]) for k, ps in groups.items() if ps]
+        def shut(k):  # a locked exit isn't on a first visit's way
+            for e in m.get('exits', []):
+                if not e.get('lock'): continue
+                if k[0] == 'door' and e['side'] == 'door' and abs(e['x'] - k[1][0]) + abs(e['y'] - k[1][1]) <= 1: return True
+                if k[0] == 'edge' and e['side'] == k[1] and e.get('map') == k[2]: return True
+            return False
+        exits = [(min(ps, key=lambda p: (dist[p], p)), k[2]) for k, ps in groups.items() if ps and not shut(k)]
         far = [e for e in exits if dist[e[0]] > 6]
         ahead = [e for e in far if (world.stage_of_map(e[1]) or 0) > here]
         pick = max(ahead or far, key=lambda e: dist[e[0]], default=None)

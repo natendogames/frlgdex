@@ -751,8 +751,27 @@ def map_stage(name):
     if name not in maps or maps[name]['region_map_section'] in SKIP: return None
     if name in MAP_OPEN: return MAP_OPEN[name][0]
     return order_pos.get(loc_id(maps[name]['region_map_section']))
-world = reach.World(SRC, 'frlg', maps, map_stage, ABILITIES, OBSTACLES, [], TRANSPORTS, {})
+# Scripted guards that turn you back (coord events): the Boulder Badge guard at Route 22's gate, the seven badge guards
+# along Route 23, and the Saffron gate guards (until you bring them a drink).
+def _guards(mapname, prefix): return sorted({c['script'] for c in maps[mapname].get('coord_events') or [] if c.get('script', '').startswith(prefix)})
+GATES = [(m, sc, stage_after(at), f'the {badge} Badge ({who}): the guard turns you back without it')
+         for m, sc, at, badge, who in
+         [('Route22_NorthEntrance', 'Route22_NorthEntrance_EventScript_BoulderBadgeGuardTrigger', 'pewter-city', 'Boulder', 'from Brock in Pewter City')]
+         + [('Route23', f'Route23_EventScript_{b}BadgeGuardTrigger', at, b, f'from {who}') for b, at, who in
+            [('Cascade', 'cerulean-city', 'Misty in Cerulean City'), ('Thunder', 'vermilion-city', 'Lt. Surge in Vermilion City'),
+             ('Rainbow', 'celadon-city', 'Erika in Celadon City'), ('Soul', 'fuchsia-city', 'Koga in Fuchsia City'),
+             ('Marsh', 'saffron-city', 'Sabrina in Saffron City'), ('Volcano', 'cinnabar-island', 'Blaine on Cinnabar Island'),
+             ('Earth', 'route-21', 'Giovanni in Viridian City')]]]
+for _m, _p in (('Route5_SouthEntrance', 'Route5_SouthEntrance_EventScript_GuardTrigger'), ('Route6_NorthEntrance', 'Route6_NorthEntrance_EventScript_GuardTrigger'),
+               ('Route7_EastEntrance', 'Route7_EastEntrance_EventScript_GuardTrigger'), ('Route8_WestEntrance', 'Route8_WestEntrance_EventScript_GuardTrigger')):
+    GATES += [(_m, sc, stage_after('celadon-city'), "a cold drink for the Saffron gate guards (Fresh Water, Soda Pop or Lemonade from the Celadon Department Store roof)") for sc in _guards(_m, _p)]
+FREE_GATES = [('CinnabarIsland', 'CinnabarIsland_EventScript_GymDoorLocked', stage_after('pokemon-mansion'), 'the Secret Key (from the Pokémon Mansion): the Gym door stays locked until then')]
+world = reach.World(SRC, 'frlg', maps, map_stage, ABILITIES, OBSTACLES, GATES, TRANSPORTS, {})
 world.solve(('PalletTown', 6, 8))
+# the same walk with every map open from the start (only rooms with a stated reason wait): each tile's stage is then only what
+# the guards, doors and field moves ask for, which is what locks an exit
+free = reach.World(SRC, 'frlg', maps, lambda n: None if map_stage(n) is None else (MAP_OPEN[n][0] if n in MAP_OPEN and MAP_OPEN[n][1] else 0), ABILITIES, OBSTACLES, GATES + FREE_GATES, TRANSPORTS, {})
+free.solve(('PalletTown', 6, 8))
 key_stages = sorted({k[0] for k in keys})
 def first_visit_until(lid):
     """Everything up to the next key battle at or after a place counts as its first visit, so an item is 'later'
@@ -906,7 +925,11 @@ def _zone_need(lid, st, why):
     if txt.startswith('Come in from'):  # a part you can only walk to from another place: say when that opens
         return 'From ' + txt[len('Come in from '):], f"{txt}: you can only walk to this part from there, which the story gets you to later"
     return txt
-print('map zones, route lines', mapdraw.overlays(world, OUT, _place_maps, _zone_need))
+def _lock_need(lid, st, why):
+    if lid not in locs or st <= first_visit_until(lid) or why[0] not in ('gate', 'ability', 'map'): return None
+    if why[0] == 'map' and not (why[1] in MAP_OPEN and MAP_OPEN[why[1]][1]): return None
+    return describe(locs[lid], st, *why)
+print('map zones, route lines', mapdraw.overlays(world, OUT, _place_maps, _zone_need, free, _lock_need))
 # ---------- gifts you can't walk past ----------
 # A gift handed over in a scene the game runs by itself (a coord event you step on, a map script: scripts/scenes.py),
 # or one the story can't go on without, is marked 'forced' so the Before you leave card doesn't call it easy to miss.

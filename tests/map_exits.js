@@ -56,7 +56,7 @@ const fail = m => fails.push(m);
     }
     const h = app.view.innerHTML || '';
     const want = ms.reduce((a, m) => a + m.exits.length, 0);
-    if ((h.match(/class="spotexit"/g) || []).length !== want) fail(`${lid}: whole map shows ${(h.match(/class="spotexit"/g) || []).length} of ${want} exit labels`);
+    if ((h.match(/class="spotexit( locked)?"/g) || []).length !== want) fail(`${lid}: whole map shows ${(h.match(/class="spotexit( locked)?"/g) || []).length} of ${want} exit labels`);
     if (want && !h.includes('class="spotexits"')) fail(`${lid}: no Ways in and out buttons`);
   }
   // following an exit opens just that map, circling the way back
@@ -77,6 +77,51 @@ const fail = m => fails.push(m);
     const ys = f.exits.map(e => [e.map, e.ax, e.ay]);
     if (!f.exits.every(e => e.map === 'Route2')) fail('Viridian Forest gates must open the Route 2 map, got ' + JSON.stringify(ys));
     else if (f.exits.length !== 2 || Math.abs(f.exits[0].ay - f.exits[1].ay) < 20) fail('the two gates must land at different ends of Route 2: ' + JSON.stringify(ys));
+  }
+  // ---- locked exits: a way out behind a badge guard, a locked door or a field move shows as locked until progress meets the need
+  const needMet = g('needMet'), locked = g('spotExitLocked'), cur = g('cur'), progInfer = g('progInfer');
+  const withLock = [];
+  for (const [lid, ms] of Object.entries(all)) for (const m of ms) for (const e of m.exits) if (e.lock) withLock.push([lid, m, e]);
+  for (const [lid, m, e] of withLock) {
+    if (!Array.isArray(e.lock) || e.lock.length !== 3 || !e.lock[0] || !e.lock[1]) fail(`${lid} ${m.map} -> ${e.to}: malformed lock ${JSON.stringify(e.lock)}`);
+    if (e.lock[2] && !state.locations[e.lock[2]]) fail(`${lid} ${m.map} -> ${e.to}: lock opens at unknown place ${e.lock[2]}`);
+    if (!locked(e)) fail(`${lid} ${m.map} -> ${e.to}: not locked on a fresh save (${e.lock[1]})`);
+  }
+  const pageLocked = async lid => { app.ctx.location.hash = `#/spot/${lid}/all`; await renderSpot(lid, 'all'); return (app.view.innerHTML.match(/class="spotexit locked"/g) || []).length; };
+  const lockedPages = [...new Set(withLock.map(([lid]) => lid))];
+  for (const lid of lockedPages) {
+    const want = withLock.filter(([l]) => l === lid).length, got = await pageLocked(lid);
+    if (got !== want) fail(`${lid}: ${got} locked labels drawn for ${want} locked exits`);
+  }
+  // every lock's need must be one the app's progress can meet (a badge, an HM, a story point), or it could never unlock
+  progInfer();
+  const PB = g('PROG_BADGES'), PA = g('PROG_ABILITIES'), key = g('progKey');
+  for (const b of PB) cur().checks[key(b.loc, 'trainer', b.id)] = true;
+  for (const a of Object.values(PA)) cur().checks[key(a.gift[0], a.gift[3] || 'gift', a.gift[1])] = true;
+  for (const l of state.index) cur().checks['story:' + l.id] = true;
+  progInfer();
+  for (const [lid, m, e] of withLock) if (locked(e)) fail(`${lid} ${m.map} -> ${e.to}: still locked with every badge, field move and story point done (${e.lock[1]})`);
+  for (const lid of lockedPages) if (await pageLocked(lid)) fail(`${lid}: locked labels still drawn after everything is done`);
+  for (const k of Object.keys(cur().checks)) if (k.startsWith('story:') || k.includes(':trainer:leader-') || PB.some(b => k === key(b.loc, 'trainer', b.id))) delete cur().checks[k];
+  for (const a of Object.values(PA)) delete cur().checks[key(a.gift[0], a.gift[3] || 'gift', a.gift[1])];
+  progInfer();
+  // the route line never leaves by a locked exit
+  for (const [lid, m, e] of withLock) for (const part of m.route || []) {
+    const [x, y] = part.main[part.main.length - 1];
+    if (part.main.length > 1 && Math.abs(x - e.x) + Math.abs(y - e.y) <= 1) fail(`${lid} ${m.map}: the route line ends at the locked exit to ${e.to}`);
+  }
+  console.log(`${withLock.length} locked exits`);
+  // FireRed/LeafGreen: Route 22's way on to Route 23 needs the Boulder Badge (Brock), and opens once that badge is ticked
+  if (all['route-22']) {
+    const r22 = all['route-22'].find(m => m.map === 'Route22'), e = r22.exits.find(x => x.map === 'Route23');
+    if (!e || !e.lock || !/Boulder Badge/.test(e.lock[1])) fail('Route 22 -> Route 23 must be locked behind the Boulder Badge');
+    else {
+      if (!locked(e)) fail('Route 22 -> Route 23 is open before Brock');
+      const b = PB.find(x => x.id === 'leader-brock');
+      cur().checks[key(b.loc, 'trainer', b.id)] = true; progInfer();
+      if (locked(e)) fail('Route 22 -> Route 23 is still locked after the Boulder Badge');
+      delete cur().checks[key(b.loc, 'trainer', b.id)]; progInfer();
+    }
   }
   console.log(`${arrived} arrivals checked, ${arrBack} land on the way back.`);
   console.log(`${n} exits (${edges} map edges), ${linked} open a drawn map; ${back}/${twoWay} of those have a way back`);
