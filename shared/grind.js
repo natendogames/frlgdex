@@ -88,13 +88,18 @@ function grindFit(x, members, target) {
 // text, the EXP screen), each turn takes about as long, running takes a turn, and finding a battle takes
 // 1 ÷ (chance per step) steps. The chance per step is the map's encounter rate (STEP_DIV in game-config.js turns the
 // game's rate byte into a chance); fishing has no steps, so it gets a fixed wait.
-const GRIND_SEC = { step: 0.2, overhead: 6, turn: 4, run: 4, fish: 8, dexnav: 14, swap: 4 };
+const GRIND_SEC = { step: 0.2, overhead: 6, turn: 4, run: 4, dexnav: 14, swap: 4, rock: 8 };
+// Fishing (pokefirered/pokeemerald field_player_avatar.c): every round of dots is a 50% "not even a nibble" check, and
+// the Old Rod plays 1 round, the Good Rod 1-3 (10% chance of one more), the Super Rod 1-6 (30% chance of one more). So
+// about 50% / 28% / 15% of casts land a Pokémon; a cast takes about 3 seconds plus 1.5 a round. Seconds per bite:
+const GRIND_FISH = { 'old-rod': 9, 'good-rod': 19, 'super-rod': 38 };
 const GRIND_DEFAULT_STEP = { grass: 20, surf: 4, 'rock-smash': 20 };
 function grindFind(x) {
-  if (/rod$/.test(x.e.method)) return GRIND_SEC.fish;
+  if (GRIND_FISH[x.e.method]) return GRIND_FISH[x.e.method];
   if (/^dexnav/.test(x.e.method)) return GRIND_SEC.dexnav;
   const rate = x.step || GRIND_DEFAULT_STEP[x.e.method] || 10, div = typeof STEP_DIV === 'number' ? STEP_DIV : 100;
-  return GRIND_SEC.step / Math.min(1, rate / div);
+  // Rock Smash rolls the map's rate once per rock you smash (walk to it, "used Rock Smash!"), not once per step
+  return (x.e.method === 'rock-smash' ? GRIND_SEC.rock : GRIND_SEC.step) / Math.min(1, rate / div);
 }
 function grindTables(encs) {
   const tables = new Map();
