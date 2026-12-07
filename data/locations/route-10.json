@@ -1,6 +1,6 @@
 {
  "id": "route-10",
- "name": "Route 10",
+ "name": "Route 10 (north)",
  "encounters": [
   {
    "dex": 100,
@@ -206,13 +206,13 @@
    "later": true,
    "need": "Surf (HM03 from the Safari Zone Secret House, used with the Soul Badge)",
    "after": "safari-zone",
-   "stage": 38.5,
+   "stage": 42.5,
    "map": true,
    "mo": [
     0,
-    5
+    4
    ],
-   "lbl": "6"
+   "lbl": "5"
   },
   {
    "id": "hidden-outside-cheri-berry",
@@ -237,18 +237,6 @@
     0
    ],
    "lbl": "1"
-  },
-  {
-   "id": "hidden-outside-nanab-berry",
-   "name": "Nanab Berry",
-   "hidden": true,
-   "where": "Outside",
-   "map": true,
-   "mo": [
-    0,
-    4
-   ],
-   "lbl": "5"
   }
  ],
  "gifts": [
@@ -398,9 +386,9 @@
    "map": true,
    "mo": [
     0,
-    5
+    1
    ],
-   "lbl": "F"
+   "lbl": "B"
   },
   {
    "class": "Picnicker",
@@ -460,146 +448,7 @@
      ]
     }
    ],
-   "id": "picnicker-carol",
-   "map": true,
-   "mo": [
-    0,
-    1
-   ],
-   "lbl": "B"
-  },
-  {
-   "class": "Hiker",
-   "name": "Clark",
-   "prize": 756,
-   "party": [
-    {
-     "dex": 74,
-     "name": "Geodude",
-     "level": 21,
-     "iv": 0,
-     "moves": [
-      {
-       "name": "Mud Sport",
-       "type": "Ground"
-      },
-      {
-       "name": "Rock Throw",
-       "type": "Rock",
-       "power": 50
-      },
-      {
-       "name": "Magnitude",
-       "type": "Ground",
-       "power": 1
-      },
-      {
-       "name": "Selfdestruct",
-       "type": "Normal",
-       "power": 200
-      }
-     ]
-    },
-    {
-     "dex": 95,
-     "name": "Onix",
-     "level": 21,
-     "iv": 0,
-     "moves": [
-      {
-       "name": "Screech",
-       "type": "Normal"
-      },
-      {
-       "name": "Bind",
-       "type": "Normal",
-       "power": 15
-      },
-      {
-       "name": "Rock Throw",
-       "type": "Rock",
-       "power": 50
-      },
-      {
-       "name": "Harden",
-       "type": "Normal"
-      }
-     ]
-    }
-   ],
-   "id": "hiker-clark",
-   "map": true,
-   "mo": [
-    0,
-    2
-   ],
-   "lbl": "C"
-  },
-  {
-   "class": "Hiker",
-   "name": "Trent",
-   "prize": 684,
-   "party": [
-    {
-     "dex": 95,
-     "name": "Onix",
-     "level": 19,
-     "iv": 0,
-     "moves": [
-      {
-       "name": "Screech",
-       "type": "Normal"
-      },
-      {
-       "name": "Bind",
-       "type": "Normal",
-       "power": 15
-      },
-      {
-       "name": "Rock Throw",
-       "type": "Rock",
-       "power": 50
-      },
-      {
-       "name": "Harden",
-       "type": "Normal"
-      }
-     ]
-    },
-    {
-     "dex": 75,
-     "name": "Graveler",
-     "level": 19,
-     "iv": 0,
-     "moves": [
-      {
-       "name": "Defense Curl",
-       "type": "Normal"
-      },
-      {
-       "name": "Mud Sport",
-       "type": "Ground"
-      },
-      {
-       "name": "Rock Throw",
-       "type": "Rock",
-       "power": 50
-      },
-      {
-       "name": "Magnitude",
-       "type": "Ground",
-       "power": 1
-      }
-     ]
-    }
-   ],
-   "id": "hiker-trent",
-   "map": true,
-   "mo": [
-    0,
-    4
-   ],
-   "lbl": "E"
+   "id": "picnicker-carol"
   },
   {
    "class": "Poké Maniac",
@@ -660,13 +509,128 @@
      ]
     }
    ],
-   "id": "pokemaniac-herman",
-   "map": true,
-   "mo": [
-    0,
-    3
+   "id": "pokemaniac-herman"
+  },
+  {
+   "class": "Hiker",
+   "name": "Clark",
+   "prize": 756,
+   "party": [
+    {
+     "dex": 74,
+     "name": "Geodude",
+     "level": 21,
+     "iv": 0,
+     "moves": [
+      {
+       "name": "Mud Sport",
+       "type": "Ground"
+      },
+      {
+       "name": "Rock Throw",
+       "type": "Rock",
+       "power": 50
+      },
+      {
+       "name": "Magnitude",
+       "type": "Ground",
+       "power": 1
+      },
+      {
+       "name": "Selfdestruct",
+       "type": "Normal",
+       "power": 200
+      }
+     ]
+    },
+    {
+     "dex": 95,
+     "name": "Onix",
+     "level": 21,
+     "iv": 0,
+     "moves": [
+      {
+       "name": "Screech",
+       "type": "Normal"
+      },
+      {
+       "name": "Bind",
+       "type": "Normal",
+       "power": 15
+      },
+      {
+       "name": "Rock Throw",
+       "type": "Rock",
+       "power": 50
+      },
+      {
+       "name": "Harden",
+       "type": "Normal"
+      }
+     ]
+    }
    ],
-   "lbl": "D"
+   "id": "hiker-clark"
+  },
+  {
+   "class": "Hiker",
+   "name": "Trent",
+   "prize": 684,
+   "party": [
+    {
+     "dex": 95,
+     "name": "Onix",
+     "level": 19,
+     "iv": 0,
+     "moves": [
+      {
+       "name": "Screech",
+       "type": "Normal"
+      },
+      {
+       "name": "Bind",
+       "type": "Normal",
+       "power": 15
+      },
+      {
+       "name": "Rock Throw",
+       "type": "Rock",
+       "power": 50
+      },
+      {
+       "name": "Harden",
+       "type": "Normal"
+      }
+     ]
+    },
+    {
+     "dex": 75,
+     "name": "Graveler",
+     "level": 19,
+     "iv": 0,
+     "moves": [
+      {
+       "name": "Defense Curl",
+       "type": "Normal"
+      },
+      {
+       "name": "Mud Sport",
+       "type": "Ground"
+      },
+      {
+       "name": "Rock Throw",
+       "type": "Rock",
+       "power": 50
+      },
+      {
+       "name": "Magnitude",
+       "type": "Ground",
+       "power": 1
+      }
+     ]
+    }
+   ],
+   "id": "hiker-trent"
   }
  ],
  "verified": true,

@@ -148,6 +148,8 @@ def _raw_enc(world, name):
         mid = int.from_bytes(raw[i:i + 2], 'little') & 0x3FF
         a, j = (tabs[0], mid) if mid < world.num_primary else (tabs[1], mid - world.num_primary)
         out.append(a[j] if j < len(a) else 0)
+    mask = world.part_mask(name)
+    if mask is not None: out = [v if (i % lay['width'], i // lay['width']) in mask else 0 for i, v in enumerate(out)]
     return out
 
 def _zone_kinds(world):
@@ -166,7 +168,7 @@ def dive_ok(world, name):
     if 'Underwater' in name: return False  # the sea floor: every tile is deep water, you surface anywhere
     m = world.maps[name]
     if any(c.get('direction') == 'dive' for c in m.get('connections') or []): return True
-    try: return 'setdivewarp' in open(world.P('data/maps', name, 'scripts.inc'), encoding='utf-8').read()
+    try: return 'setdivewarp' in open(world.script_path(name), encoding='utf-8').read()
     except OSError: return False
 
 def zones(world, cells, w, h, kinds=None, dive=True):
@@ -648,8 +650,17 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         for t in trainers: tnames[t['id']]['map'] = True
         for g in gifts: gnames[g['id']]['map'] = True
         loc['mapCount'] = loc.get('mapCount', 0) + 1
+        # one area of a split route (scripts/parts.py): the rest of the map is blank (' '), and the drawing shows just the
+        # area's box (a tile of margin all round)
+        mask = world.part_mask(name)
+        view = {}
+        if mask:
+            x0, y0 = max(min(x for x, _ in mask) - 1, 0), max(min(y for _, y in mask) - 1, 0)
+            x1, y1 = min(max(x for x, _ in mask) + 2, w), min(max(y for _, y in mask) + 2, h)
+            view = {'view': [x0, y0, x1, y1]}
         files.setdefault(lid, []).append({
-            'map': name, 'where': area, 'w': w, 'h': h, 'tiles': ''.join(cls(c[0], c[2]) for c in cells),
+            'map': name, 'where': area, 'w': w, 'h': h, 'tiles': ''.join(cls(c[0], c[2]) if (mask is None or (i % w, i // w) in mask) else ' ' for i, c in enumerate(cells)),
+            **view,
             'items': items, 'trainers': trainers, 'gifts': gifts, 'objects': objs, **({'puzzles': pz} if pz else {}), 'enc': enc,
             'doors': [list(d) for d in sorted({(e['x'], e['y']) for e in m.get('warp_events') or [] if isinstance(e.get('x'), int)})],
             'signs': [list(s) for s in sorted({(e['x'], e['y']) for e in m.get('bg_events') or [] if e.get('type') == 'sign' and isinstance(e.get('x'), int)})],

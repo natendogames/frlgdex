@@ -1,6 +1,6 @@
 {
  "id": "route-2",
- "name": "Route 2",
+ "name": "Route 2 (south)",
  "encounters": [
   {
    "dex": 16,
@@ -12,7 +12,6 @@
    ],
    "levels": "2-5",
    "rate": "45%",
-   "area": "Outside",
    "step": 21
   },
   {
@@ -25,7 +24,6 @@
    ],
    "levels": "2-5",
    "rate": "45%",
-   "area": "Outside",
    "step": 21
   },
   {
@@ -38,7 +36,6 @@
    ],
    "levels": "4-5",
    "rate": "5%",
-   "area": "Outside",
    "step": 21
   },
   {
@@ -51,21 +48,7 @@
    ],
    "levels": "4-5",
    "rate": "5%",
-   "area": "Outside",
    "step": 21
-  },
-  {
-   "dex": 122,
-   "name": "Mr. Mime",
-   "method": "trade",
-   "versions": [
-    "FR",
-    "LG"
-   ],
-   "area": "House",
-   "notes": "Trade: give Abra, get Mr. Mime (\"Mimien\") · Reyley",
-   "after": "ss-anne",
-   "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)"
   }
  ],
  "items": [
@@ -77,7 +60,7 @@
    "later": true,
    "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "after": "ss-anne",
-   "stage": 17.5,
+   "stage": 19.5,
    "map": true,
    "mo": [
     0,
@@ -93,7 +76,7 @@
    "later": true,
    "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "after": "ss-anne",
-   "stage": 17.5,
+   "stage": 19.5,
    "map": true,
    "mo": [
     0,
@@ -111,29 +94,13 @@
    "later": true,
    "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "after": "ss-anne",
-   "stage": 17.5,
+   "stage": 19.5,
    "map": true,
    "mo": [
     0,
     2
    ],
    "lbl": "3"
-  },
-  {
-   "id": "trade-house-trade-give-abra-get-mr-mime-mimien",
-   "name": "Trade: give Abra, get Mr. Mime (\"Mimien\")",
-   "from": "Reyley",
-   "where": "House",
-   "later": true,
-   "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
-   "after": "ss-anne",
-   "stage": 17.5,
-   "map": true,
-   "mo": [
-    0,
-    3
-   ],
-   "lbl": "4"
   }
  ],
  "trainers": [],
@@ -141,5 +108,5 @@
  "sources": [
   "https://github.com/pret/pokefirered"
  ],
- "mapCount": 3
+ "mapCount": 2
 }

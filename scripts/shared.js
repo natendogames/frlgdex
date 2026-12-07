@@ -13,11 +13,11 @@ const REPOS = ['frlgdex', 'emeralddex', 'seaglassdex'], OWNER = 'natendogames';
 // Files outside shared/ that must also be identical in all three repos (they run from where they are: build scripts, tests).
 // shared/*.js is included automatically. To share another file, add it here, run `write`, and copy it to the other repos.
 const MIRRORED = [
-  'scripts/shared.js', 'scripts/mapdraw.py', 'scripts/build_builds.py', 'scripts/scenes.py', 'scripts/verify_bulbapedia.py', 'scripts/worldmap.py',
+  'scripts/shared.js', 'scripts/mapdraw.py', 'scripts/build_builds.py', 'scripts/scenes.py', 'scripts/verify_bulbapedia.py', 'scripts/worldmap.py', 'scripts/parts.py',
   'tests/harness.js', 'tests/shell.js', 'tests/upnext.js', 'tests/autoteam.js', 'tests/caught_link.js', 'tests/grind.js', 'tests/high_value.js',
   'tests/item_maps.js', 'tests/later_hidden.js', 'tests/map_exits.js', 'tests/map_layers.js', 'tests/map_trainer_cards.js', 'tests/map_zones.js',
   'tests/map_zoom.js', 'tests/missables.js', 'tests/pagenav.js', 'tests/route_legal.js', 'tests/route_order.js', 'tests/route_sense.js', 'tests/sync_state.js',
-  'tests/walk_order.js', 'tests/walk_tour.js', 'tests/walkthrough.js', 'tests/world_map.js'];
+  'tests/walk_order.js', 'tests/walk_tour.js', 'tests/walkthrough.js', 'tests/world_map.js', 'tests/parts.js'];
 const hash = f => crypto.createHash('sha256').update(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 16);
 const files = () => [...fs.readdirSync(DIR).filter(f => f.endsWith('.js')).map(f => 'shared/' + f), ...MIRRORED].sort();
 const current = () => Object.fromEntries(files().map(f => [f, hash(path.join(ROOT, f))]));

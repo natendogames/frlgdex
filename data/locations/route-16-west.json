@@ -1,0 +1,26 @@
+{
+ "id": "route-16-west",
+ "name": "Route 16 (west)",
+ "encounters": [],
+ "items": [],
+ "gifts": [
+  {
+   "id": "item-house-hm02",
+   "name": "HM02",
+   "from": "Woman in the house behind a Cut tree",
+   "where": "House",
+   "map": true,
+   "mo": [
+    0,
+    0
+   ],
+   "lbl": "1"
+  }
+ ],
+ "trainers": [],
+ "verified": true,
+ "sources": [
+  "https://github.com/pret/pokefirered"
+ ],
+ "mapCount": 2
+}

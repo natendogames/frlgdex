@@ -38,6 +38,7 @@ const pair = (a, b) => [a, b].sort().join('|');
       if (drawn[m.map] && drawn[m.map].tiles !== m.tiles) fail(`${reg.name} ${m.map}: tiles differ from its place map`);
       for (let y = m.y; y < m.y + m.h; y++) for (let x = m.x; x < m.x + m.w; x++) {
         const k = y * reg.w + x;
+        if (m.tiles[(y - m.y) * m.w + x - m.x] === ' ') continue;  // (the rest of a split route's box is blank)
         if (cover.has(k)) { const p = pair(cover.get(k), m.map); over[p] = (over[p] || 0) + 1; } else cover.set(k, m.map);
       }
     }
@@ -54,7 +55,7 @@ const pair = (a, b) => [a, b].sort().join('|');
       }
     }
     // pins: tappable and on the map
-    const tile = (x, y) => { const m = reg.maps.find(m => x >= m.x && y >= m.y && x < m.x + m.w && y < m.y + m.h); return m ? m.tiles[(y - m.y) * m.w + x - m.x] : null; };
+    const tile = (x, y) => { const at = m => x >= m.x && y >= m.y && x < m.x + m.w && y < m.y + m.h; const m = reg.maps.find(m => at(m) && m.tiles[(y - m.y) * m.w + x - m.x] !== ' ') || reg.maps.find(at); return m ? m.tiles[(y - m.y) * m.w + x - m.x] : null; };
     reg.pins.forEach((p, i) => {
       pins++; pinned.add(p.loc);
       if (!state.locations[p.loc]) fail(`${reg.name}: pin for unknown place ${p.loc}`);
@@ -67,7 +68,12 @@ const pair = (a, b) => [a, b].sort().join('|');
     });
     // tapping the middle of a map (away from pins) opens its place
     for (const m of reg.maps) {
-      const hit = g('worldHit')(reg, m.x + m.w / 2, m.y + m.h / 2, 0);
+      let tx = m.x + m.w / 2, ty = m.y + m.h / 2;
+      if (m.own) {  // one area of a split route: a tile it owns
+        const own = [...m.tiles].map((c, i) => c === ' ' ? null : i).filter(i => i != null), i = own[Math.floor(own.length / 2)];
+        tx = m.x + (i % m.w) + .5; ty = m.y + Math.floor(i / m.w) + .5;
+      }
+      const hit = g('worldHit')(reg, tx, ty, 0);
       if (hit?.loc !== m.loc) fail(`${reg.name} ${m.map}: tapping it opens ${hit?.loc}`);
     }
   }

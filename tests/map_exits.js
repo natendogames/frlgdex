@@ -75,7 +75,9 @@ const fail = m => fails.push(m);
     const f = all['viridian-forest'].find(m => m.map === 'ViridianForest');
     const r = e => f.exits.find(x => x.y === e);
     const ys = f.exits.map(e => [e.map, e.ax, e.ay]);
-    if (!f.exits.every(e => e.map === 'Route2')) fail('Viridian Forest gates must open the Route 2 map, got ' + JSON.stringify(ys));
+    // Route 2's halves only meet inside the forest, so each gate opens its own half (own place page and own map)
+    const maps = f.exits.map(e => e.map).sort().join();
+    if (maps !== 'Route2,Route2__North') fail('Viridian Forest gates must open the two halves of Route 2, got ' + JSON.stringify(ys));
     else if (f.exits.length !== 2 || Math.abs(f.exits[0].ay - f.exits[1].ay) < 20) fail('the two gates must land at different ends of Route 2: ' + JSON.stringify(ys));
   }
   // ---- locked exits: a way out behind a badge guard, a locked door or a field move shows as locked until progress meets the need

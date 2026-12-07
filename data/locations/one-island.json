@@ -204,7 +204,7 @@
    "later": true,
    "need": "After the Hall of Fame: bring Celio the Ruby from Mt. Ember's Ruby Path",
    "after": "pokemon-league",
-   "stage": 62.5,
+   "stage": 67.5,
    "map": true,
    "mo": [
     0,

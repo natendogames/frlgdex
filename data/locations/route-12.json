@@ -230,7 +230,7 @@
    "later": true,
    "need": "Surf (HM03 from the Safari Zone Secret House, used with the Soul Badge)",
    "after": "safari-zone",
-   "stage": 38.5,
+   "stage": 42.5,
    "map": true,
    "mo": [
     0,

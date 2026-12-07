@@ -1,0 +1,96 @@
+{
+ "id": "route-2-north",
+ "name": "Route 2 (north)",
+ "encounters": [
+  {
+   "dex": 16,
+   "name": "Pidgey",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "2-5",
+   "rate": "45%",
+   "area": "Outside",
+   "step": 21
+  },
+  {
+   "dex": 19,
+   "name": "Rattata",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "2-5",
+   "rate": "45%",
+   "area": "Outside",
+   "step": 21
+  },
+  {
+   "dex": 10,
+   "name": "Caterpie",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "4-5",
+   "rate": "5%",
+   "area": "Outside",
+   "step": 21
+  },
+  {
+   "dex": 13,
+   "name": "Weedle",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "4-5",
+   "rate": "5%",
+   "area": "Outside",
+   "step": 21
+  },
+  {
+   "dex": 122,
+   "name": "Mr. Mime",
+   "method": "trade",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "area": "House",
+   "notes": "Trade: give Abra, get Mr. Mime (\"Mimien\") · Reyley",
+   "after": "ss-anne",
+   "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)"
+  }
+ ],
+ "items": [],
+ "gifts": [
+  {
+   "id": "trade-house-trade-give-abra-get-mr-mime-mimien",
+   "name": "Trade: give Abra, get Mr. Mime (\"Mimien\")",
+   "from": "Reyley",
+   "where": "House",
+   "later": true,
+   "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
+   "after": "ss-anne",
+   "stage": 19.5,
+   "map": true,
+   "mo": [
+    0,
+    0
+   ],
+   "lbl": "1"
+  }
+ ],
+ "trainers": [],
+ "verified": true,
+ "sources": [
+  "https://github.com/pret/pokefirered"
+ ],
+ "mapCount": 2
+}

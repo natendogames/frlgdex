@@ -1,0 +1,73 @@
+{
+ "id": "route-10-south",
+ "name": "Route 10 (south)",
+ "encounters": [
+  {
+   "dex": 100,
+   "name": "Voltorb",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "14-17",
+   "rate": "40%",
+   "step": 21
+  },
+  {
+   "dex": 21,
+   "name": "Spearow",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "13-17",
+   "rate": "35%",
+   "step": 21
+  },
+  {
+   "dex": 23,
+   "name": "Ekans",
+   "method": "grass",
+   "versions": [
+    "FR"
+   ],
+   "levels": "11-17",
+   "rate": "25%",
+   "step": 21
+  },
+  {
+   "dex": 27,
+   "name": "Sandshrew",
+   "method": "grass",
+   "versions": [
+    "LG"
+   ],
+   "levels": "11-17",
+   "rate": "25%",
+   "step": 21
+  }
+ ],
+ "items": [
+  {
+   "id": "hidden-outside-nanab-berry",
+   "name": "Nanab Berry",
+   "hidden": true,
+   "where": "Outside",
+   "map": true,
+   "mo": [
+    0,
+    0
+   ],
+   "lbl": "1"
+  }
+ ],
+ "gifts": [],
+ "trainers": [],
+ "verified": true,
+ "sources": [
+  "https://github.com/pret/pokefirered"
+ ],
+ "mapCount": 1
+}

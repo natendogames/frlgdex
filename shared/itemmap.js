@@ -384,8 +384,8 @@ function spotSvg(m, loc, target, checks, opts) {
       <line x1="0" y1="${cy}" x2="${W}" y2="${cy}" stroke="var(--map-target)" stroke-width=".6" stroke-dasharray="2 3"/>`;
   }
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
-  const minW = Math.min(m.w * 7, 2000);
-  return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" data-map="${esc(m.map)}" viewBox="0 0 ${W} ${H}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
+  const V = spotView0(m), minW = Math.min((V[2] - V[0]) * 7, 2000);
+  return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" data-map="${esc(m.map)}" viewBox="${V[0] * T} ${V[1] * T} ${(V[2] - V[0]) * T} ${(V[3] - V[1]) * T}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
     ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m, o.first)}${spotPuzzleList(m, locId, target)}${spotZoneList(m, o.first, o.route)}${spotKey(m, loc, target, checks, o)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
@@ -615,9 +615,9 @@ async function renderSpot(locId, target) {
   wraps.forEach((w, i) => { const z = spotInitialZoom(had[i], spotFitZoom(w)); if (z != null) { spotZoomApply(w, z); spotSave(w); } });
   const wrap = view.querySelector?.('.spotwrap'), svg = wrap?.querySelector('svg');
   if (wrap && svg && t0 && !restored) {
-    const k = svg.clientWidth / (m0.w * 8);
-    wrap.scrollLeft = (t0.x * 8 + 4) * k - wrap.clientWidth / 2;
-    wrap.scrollTop = (t0.y * 8 + 4) * k - wrap.clientHeight / 2;
+    const V = spotView0(m0), k = svg.clientWidth / ((V[2] - V[0]) * 8);
+    wrap.scrollLeft = ((t0.x - V[0]) * 8 + 4) * k - wrap.clientWidth / 2;
+    wrap.scrollTop = ((t0.y - V[1]) * 8 + 4) * k - wrap.clientHeight / 2;
   }
 }
 // Tap a trainer on the map: their full card (team, levels, moves, battle picks, defeated box) slides up over the map,
@@ -713,7 +713,7 @@ view.addEventListener('click', e => {
     const svg = !a && e.target.closest?.('svg.spotmap'), lid = (/^#\/spot\/([^/]+)/.exec(location.hash) || [])[1];
     const mp = svg && spotCur?.locId === lid && spotCur.maps.find(x => x.map === svg.dataset.map);
     if (!mp || !svg.getBoundingClientRect) return;
-    const b = svg.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * mp.w), y = Math.floor((e.clientY - b.top) / b.height * mp.h);
+    const V = spotView0(mp), b = svg.getBoundingClientRect(), x = V[0] + Math.floor((e.clientX - b.left) / b.width * (V[2] - V[0])), y = V[1] + Math.floor((e.clientY - b.top) / b.height * (V[3] - V[1]));
     const kind = spotTileKind(mp, x, y);
     if (kind && spotWild(state.locations[lid], mp, kind).length) spotSheetOpen(lid, `wild:${mp.map}:${kind}`);
     return;
@@ -744,6 +744,8 @@ const spotViewKey = w => location.hash + '|' + (w.dataset?.map || '');
 function spotTools(m) {
   return `<div class="spottools"><b class="spottitle">${esc(m.where)}</b><span class="spotzoom"><button class="btn" data-mapzoom="out" aria-label="Zoom out">−</button><button class="btn" data-mapzoom="in" aria-label="Zoom in">+</button><button class="btn" data-mapzoom="fit" aria-label="Fit the whole map">Fit</button></span><button class="btn spotfullbtn" data-mapfull aria-label="Full screen">⛶ Full screen</button></div>`;
 }
+// the part of the map drawn, in tiles [x0, y0, x1, y1]: all of it, or the one area of a split route
+const spotView0 = m => m.view || [0, 0, m.w, m.h];
 // the zoom that shows the whole map at once (never bigger than the normal size)
 function spotFitZoom(w) {
   const svg = w.querySelector('svg'), vb = svg.viewBox.baseVal, minW = +svg.dataset.minw || 0;

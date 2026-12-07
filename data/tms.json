@@ -16,7 +16,7 @@
   "reusable": true,
   "sources": [
    {
-    "loc": "route-16",
+    "loc": "route-16-west",
     "how": "gift",
     "where": "House",
     "from": "Woman in the house behind a Cut tree"
@@ -56,7 +56,7 @@
     "how": "gift",
     "where": "East Building",
     "from": "Professor Oak's aide (needs enough Pokédex entries)",
-    "stage": 17.5,
+    "stage": 19.5,
     "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)"
    }
   ]
@@ -140,7 +140,7 @@
   "reusable": true,
   "sources": [
    {
-    "loc": "route-4",
+    "loc": "route-4-east",
     "how": "found",
     "where": "Outside"
    },
@@ -383,7 +383,7 @@
     "how": "gift",
     "where": "Gym",
     "from": "Giovanni (after winning)",
-    "stage": 58,
+    "stage": 62,
     "need": "the other seven badges: the Gym door stays locked until then"
    }
   ]
@@ -491,7 +491,7 @@
     "how": "gift",
     "where": "Gym",
     "from": "Lt. Surge (after winning)",
-    "stage": 17.5,
+    "stage": 19.5,
     "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)"
    }
   ]
@@ -663,7 +663,7 @@
     "loc": "route-12",
     "how": "found",
     "where": "Outside",
-    "stage": 38.5,
+    "stage": 42.5,
     "need": "Surf (HM03 from the Safari Zone Secret House, used with the Soul Badge)"
    }
   ]

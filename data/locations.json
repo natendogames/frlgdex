@@ -26,7 +26,7 @@
   },
   {
    "id": "route-2",
-   "name": "Route 2",
+   "name": "Route 2 (south)",
    "region": "Kanto: Badges 1–2",
    "file": "locations/route-2.json"
   },
@@ -35,6 +35,12 @@
    "name": "Viridian Forest",
    "region": "Kanto: Badges 1–2",
    "file": "locations/viridian-forest.json"
+  },
+  {
+   "id": "route-2-north",
+   "name": "Route 2 (north)",
+   "region": "Kanto: Badges 1–2",
+   "file": "locations/route-2-north.json"
   },
   {
    "id": "pewter-city",
@@ -56,9 +62,15 @@
   },
   {
    "id": "route-4",
-   "name": "Route 4",
+   "name": "Route 4 (west)",
    "region": "Kanto: Badges 1–2",
    "file": "locations/route-4.json"
+  },
+  {
+   "id": "route-4-east",
+   "name": "Route 4 (east)",
+   "region": "Kanto: Badges 1–2",
+   "file": "locations/route-4-east.json"
   },
   {
    "id": "cerulean-city",
@@ -128,7 +140,7 @@
   },
   {
    "id": "route-10",
-   "name": "Route 10",
+   "name": "Route 10 (north)",
    "region": "Kanto: Badges 3–4",
    "file": "locations/route-10.json"
   },
@@ -137,6 +149,12 @@
    "name": "Rock Tunnel",
    "region": "Kanto: Badges 3–4",
    "file": "locations/rock-tunnel.json"
+  },
+  {
+   "id": "route-10-south",
+   "name": "Route 10 (south)",
+   "region": "Kanto: Badges 3–4",
+   "file": "locations/route-10-south.json"
   },
   {
    "id": "lavender-town",
@@ -206,9 +224,15 @@
   },
   {
    "id": "route-16",
-   "name": "Route 16",
+   "name": "Route 16 (east)",
    "region": "Kanto: Badges 5–7",
    "file": "locations/route-16.json"
+  },
+  {
+   "id": "route-16-west",
+   "name": "Route 16 (west)",
+   "region": "Kanto: Badges 5–7",
+   "file": "locations/route-16-west.json"
   },
   {
    "id": "route-17",
@@ -356,7 +380,7 @@
   },
   {
    "id": "route-23",
-   "name": "Route 23",
+   "name": "Route 23 (south)",
    "region": "Kanto: Badge 8 & League",
    "file": "locations/route-23.json"
   },
@@ -365,6 +389,12 @@
    "name": "Victory Road",
    "region": "Kanto: Badge 8 & League",
    "file": "locations/victory-road.json"
+  },
+  {
+   "id": "route-23-north",
+   "name": "Route 23 (north)",
+   "region": "Kanto: Badge 8 & League",
+   "file": "locations/route-23-north.json"
   },
   {
    "id": "indigo-plateau",
@@ -546,5 +576,15 @@
    "region": "Event islands",
    "file": "locations/birth-island.json"
   }
- ]
+ ],
+ "moved": {
+  "route-10:item:hidden-outside-nanab-berry": "route-10-south:item:hidden-outside-nanab-berry",
+  "route-16:gift:item-house-hm02": "route-16-west:gift:item-house-hm02",
+  "route-2:gift:trade-house-trade-give-abra-get-mr-mime-mimien": "route-2-north:gift:trade-house-trade-give-abra-get-mr-mime-mimien",
+  "route-23:item:hidden-outside-lum-berry": "route-23-north:item:hidden-outside-lum-berry",
+  "route-23:item:hidden-outside-max-elixir": "route-23-north:item:hidden-outside-max-elixir",
+  "route-4:item:outside-tm05": "route-4-east:item:outside-tm05",
+  "route-4:item:hidden-outside-great-ball": "route-4-east:item:hidden-outside-great-ball",
+  "route-4:item:hidden-outside-razz-berry": "route-4-east:item:hidden-outside-razz-berry"
+ }
 }
