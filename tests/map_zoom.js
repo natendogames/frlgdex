@@ -40,6 +40,13 @@ const fail = m => fails.push(m);
     zoomTo(w, 0.0001); if (w._z < fit - 1e-9 || w._z > 1) fail(`zoom out went to ${w._z}, fit is ${fit}`);
     if (fit <= 0 || fit > 1) fail(`fit zoom ${fit} out of range`);
   }
+  // every map opens at Fit, including one reached through an exit; only a redraw of a map you already zoomed keeps its zoom
+  const iz = g('spotInitialZoom');
+  if (iz(false, 0.4) !== 0.4 || iz(false, 3) !== 1 || iz(false, NaN) !== 1 || iz(false, 0) !== 1) fail('a new map must start at Fit (never more than 1)');
+  if (iz(true, 0.4) !== null) fail('a redraw keeps the zoom you had');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'shared', 'itemmap.js'), 'utf8');
+  if (!/spotInitialZoom\(had\[i\], spotFitZoom\(w\)\)/.test(src) || !/spotFullSet\(spotFull, true\);\s*\/\/[^\n]*\n[^\n]*\n\s*wraps\.forEach/.test(src)) fail('renderSpot must apply Fit to every map without a saved view, after full screen is set');
+  if (/spotView\[[^\]]*\]\s*=/.test(src.replace(/spotView\[spotViewKey\(w\)\]/g, ''))) fail('zoom must be saved per page and map, not shared');
   console.log(`${maps} maps checked`);
   if (fails.length) { console.log(fails.slice(0, 40).join('\n')); console.log(`${fails.length} failures`); process.exit(1); }
   console.log('every map has zoom and full screen; zoom is clamped; page scroll is not trapped');

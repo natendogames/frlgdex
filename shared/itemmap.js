@@ -598,8 +598,12 @@ async function renderSpot(locId, target) {
   // zoom and full screen: the same zoom, scroll and full screen come back when the page redraws (after ticking a box)
   if (spotFull && !maps.some(m => m.map === spotFull)) spotFull = maps.length === 1 ? maps[0].map : null;
   let restored = false;
-  for (const w of view.querySelectorAll?.('.spotwrap') || []) restored = spotZoomInit(w) || restored;
+  const wraps = [...(view.querySelectorAll?.('.spotwrap') || [])], had = wraps.map(w => spotZoomInit(w));
+  restored = had.some(Boolean);
   spotFullSet(spotFull, true);
+  // a map you haven't zoomed yet opens at Fit (the whole map in view), whatever the last map was zoomed to or whether
+  // it was full screen: going through an exit never carries the zoom over
+  wraps.forEach((w, i) => { const z = spotInitialZoom(had[i], spotFitZoom(w)); if (z != null) { spotZoomApply(w, z); spotSave(w); } });
   const wrap = view.querySelector?.('.spotwrap'), svg = wrap?.querySelector('svg');
   if (wrap && svg && t0 && !restored) {
     const k = svg.clientWidth / (m0.w * 8);
@@ -738,6 +742,8 @@ function spotFitZoom(w) {
   const cw = w.clientWidth, ch = full ? w.clientHeight : window.innerHeight * 0.75, base = Math.max(cw, minW);
   return Math.min(1, ch * vb.width / vb.height / base);
 }
+// the zoom a map box starts at: what you left it at (a redraw after ticking a box), else Fit
+const spotInitialZoom = (hadView, fit) => hadView ? null : Number.isFinite(fit) && fit > 0 ? Math.min(1, fit) : 1;
 function spotZoomApply(w, z) {
   const svg = w.querySelector('svg'), minW = +svg.dataset.minw || 0;
   w._z = z;
