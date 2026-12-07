@@ -122,6 +122,12 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
       ok(view.innerHTML.includes('Best route for each team member'), 'Training spots page shows the best route for each team member');
     }
   }
+  // finding a battle (decomp): each fishing round is a 50% bite check (Super Rod plays up to 6 rounds), and Rock Smash
+  // rolls once per rock smashed, not once per step, so neither can look faster than walking in grass
+  { const f = get('grindFind'), slot = (method, step) => ({ e: { method }, step });
+    ok(f(slot('old-rod')) < f(slot('good-rod')) && f(slot('good-rod')) < f(slot('super-rod')), 'Super Rod takes longer to land a bite than Good Rod, Good Rod than Old Rod');
+    ok(f(slot('super-rod')) >= 30, `Super Rod about 15% of casts land: ${f(slot('super-rod'))}s`);
+    ok(f(slot('rock-smash', 20)) >= 8 && f(slot('rock-smash', 20)) > 10 * f(slot('grass', 20)), `Rock Smash is per rock, not per step: ${f(slot('rock-smash', 20))}s vs grass ${f(slot('grass', 20))}s`); }
   if (failures) { console.error(`${failures} of ${checks} checks failed`); process.exit(1); }
   console.log(`grind: ${checks} checks passed, training picks on ${shown} places`);
 })().catch(e => { console.error(e); process.exit(1); });
