@@ -12,6 +12,7 @@ const fails = [], fail = m => fails.push(m);
   state.teamPlan = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'team-plan.json'), 'utf8'));
   const upNextCard = g('upNextCard'), upNextBattle = g('upNextBattle'), upNextStop = g('upNextStop'), battleOutlook = g('battleOutlook');
   const lost = [];
+  const hasRival = (() => { try { return typeof g('rivalParty') === 'function'; } catch { return false; } })();
   let verdicts = { win: 0, close: 0, lose: 0 }, battles = 0;
   for (const [key, plan] of Object.entries(state.teamPlan.plans)) {
     const [V, starter] = key.split(':');
@@ -27,6 +28,11 @@ const fails = [], fail = m => fails.push(m);
       const nb = upNextBattle();
       if (!nb || nb.t.id !== leg.battle.id) { fail(`${where}: next battle is ${nb?.t.id}`); break; }
       if (!nb.party) { fail(`${where}: no party for ${starter}`); continue; }
+      if (hasRival && nb.t.byStarter) { // May players fight a different rival team
+        s.picks.player = 'May';
+        const nm = upNextBattle(); if (nm.party !== g('rivalParty')(nm.t, starter)) fail(`${where}: Up next uses the wrong rival team for May`);
+        delete s.picks.player;
+      }
       s.team = leg.team.map(m => +m.dex);
       let c;
       try { c = upNextCard(); } catch (e) { fail(`${where}: card threw ${e.message}`); break; }

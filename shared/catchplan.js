@@ -15,7 +15,7 @@ function ballShops() {
   }
   return (state.ballShops = out);
 }
-// Balls you can have by a story point. Poké Balls always count: Oldale Town's mart sells them before your first wild catch.
+// Balls you can have by a story point. Poké Balls always count: you have them (or the first mart sells them) before your first wild catch.
 function ballsBy(stage) {
   const sh = ballShops();
   return CATCH_BALLS.filter(b => b === 'Poké Ball' || (sh[b] && sh[b].at <= stage)).map(b => ({ name: b, ...(sh[b] || { price: 200 }) }));

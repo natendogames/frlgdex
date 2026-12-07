@@ -12,7 +12,7 @@ function firstTripLeft(loc) {
   return loc.items.filter(i => !i.later && !s.checks[`${loc.id}:item:${i.id}`]).length
     + v.gifts.filter(g => !g.later && !s.checks[`${loc.id}:gift:${g.id}`]).length
     + v.trainers.filter(t => !t.later && !s.checks[trainerKey(loc.id, t)]).length
-    + v.choices.filter(c => !pickOf(c.id)).length;
+    + (v.counted || v.choices).filter(c => !pickOf(c.id) && !choiceLater(c, loc)).length;
 }
 // The place you're at, and where to go next: here while there is still something to do, else the next place in story order
 function upNextStop() {
@@ -35,7 +35,7 @@ function upNextBattle() {
   const leg = plan && plan.legs.find(l => !done(l.battle));
   const t = leg ? state.trainers.find(x => x.id === leg.battle.id) : keyBattles().find(b => !done(b));
   if (!t) return null;
-  const party = t.party || (starter && t.byStarter?.[starter]) || null;
+  const party = t.party || (starter && (typeof rivalParty === 'function' ? rivalParty(t, starter) : t.byStarter?.[starter])) || null;
   return { t, leg, loc: t.location || leg?.battle.loc, party };
 }
 // A rough idea of how a fight would go. At each level L the team is taken to be all Lv L, with the moves they'd have;
