@@ -33,3 +33,38 @@ function safariPlanHtml(p, rate, c, flee) {
       <p class="note"><b>Recommended:</b> ${flee >= 40 && c < 0.3 ? 'it runs often, so throw a Safari Ball every turn and hope. Rocks make it run even sooner.' : flee <= 15 ? "it rarely runs, so a rock first, then Safari Balls, gives the best odds." : 'throw Safari Balls every turn. Bait makes it stay longer but halves the odds, so it rarely helps.'}
       You get 30 Safari Balls and 600 steps a visit. You can't battle or use your own balls here.</p></div>`;
 }
+
+// ---- tools.js
+const TOOL_CFG = { statDex: () => 25, catchDex: () => 25,
+  extraBalls: [],
+  vitamins: `Vitamins from the Celadon Department Store add 10 each, up to 100.` };
+
+// ---- builds.js
+const BUILD_GAME = {
+  name: 'FireRed and LeafGreen',
+  short: 'FRLG',
+  // where a Gen 3 tutor move this game doesn't teach can be learned instead
+  otherTutors: 'Emerald or Pokémon XD',
+  otherGames: 'Ruby, Sapphire or Emerald',
+};
+
+// ---- saveimport.js
+const SAVE_CFG = { name: 'FireRed or LeafGreen', partyWide: true, 
+  SB2: { name: 0x00, tid: 0x0A, hours: 0x0E, minutes: 0x10, owned: 0x28, seen: 0x5C, key: 0xF20 },
+  SB1: { partyCount: 0x34, party: 0x38, money: 0x290, flags: 0x0EE0, flagBytes: 0x120 },
+  note: () => `It's applied to the ${VNAME[V()]} checklist: switch FR/LG at the top first if this is the other game.`,
+  listName: () => `${VNAME[V()]} ` };
+
+// ---- map.js
+const MAP_CFG = { host: { 'ember-spa': 'kindle-road', 'pokemon-league': 'indigo-plateau', 'rocket-hideout': 'celadon-city', 'rocket-warehouse': 'five-isle-meadow',
+  'silph-co': 'saffron-city', 'ss-anne': 'vermilion-city', 'tanoby-key': 'sevault-canyon', 'three-isle-path': 'three-isle-port',
+  'underground-path-east-west': 'route-7', 'underground-path-north-south': 'route-5' },
+  abbr: { 'celadon-city': 'Cd', 'cerulean-city': 'Ce', 'cinnabar-island': 'Ci', 'indigo-plateau': 'IP', 'one-island': '1', 'two-island': '2',
+  'three-island': '3', 'four-island': '4', 'five-island': '5', 'six-island': '6', 'seven-island': '7' },
+  legend: `Towns are labelled (Pa = Pallet, Cd = Celadon, Ce = Cerulean, Ci = Cinnabar, IP = Indigo Plateau).`,
+  desc: 'Kanto and the Sevii Islands, shaded by how much of each place you have done' };
+
+// ---- modes.js
+const MODE_CFG = { livingDefault: 'national', keyBattle: t => /^(leader|elite|champion)/.test(t.id),
+  shinyNote: `There's no Shiny Charm or Masuda method in FireRed and LeafGreen.`,
+  livingScopes: () => [{ id: 'kanto', label: 'Kanto 151', pick: p => p.dex <= 151 }, { id: 'national', label: 'National 386', pick: () => true }] };

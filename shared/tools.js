@@ -37,7 +37,7 @@ const val = (id, d = 0) => { const x = parseInt(document.getElementById(id)?.val
 
 // ---------- stats and IVs ----------
 function renderStatsTool(arg) {
-  const t = (state.statTool ||= { dex: parseInt(arg, 10) || cur().team[0] || 25, level: 50, nat: 'Hardy', ev: [0, 0, 0, 0, 0, 0], stat: ['', '', '', '', '', ''] });
+  const t = (state.statTool ||= { dex: parseInt(arg, 10) || cur().team[0] || TOOL_CFG.statDex(), level: 50, nat: 'Hardy', ev: [0, 0, 0, 0, 0, 0], stat: ['', '', '', '', '', ''] });
   const p = mon(t.dex);
   const rows = STAT_NAMES.map((nm, i) => {
     const lo = statValue(p.stats[i], i, t.level, 0, t.ev[i], t.nat), hi = statValue(p.stats[i], i, t.level, 31, t.ev[i], t.nat);
@@ -60,13 +60,13 @@ function renderStatsTool(arg) {
 
 // ---------- catch odds ----------
 function renderCatchTool(arg) {
-  const t = (state.catchTool ||= { dex: 25, level: 10, hp: 100, status: 1, turns: 1 });
+  const t = (state.catchTool ||= { dex: TOOL_CFG.catchDex(), level: 10, hp: 100, status: 1, turns: 1 });
   if (arg) t.dex = parseInt(arg, 10) || t.dex;
   const p = mon(t.dex), frac = Math.max(1, t.hp) / 100;
   const waterBug = p.types.some(x => x === 'Water' || x === 'Bug');
   const balls = [['Poké Ball', 1], ['Great Ball', 1.5], ['Ultra Ball', 2], ['Safari Ball', 1.5, 'Safari Zone only'], ['Net Ball', waterBug ? 3 : 1, waterBug ? 'Water or Bug: 3×' : 'only helps on Water and Bug'],
     ['Nest Ball', t.level < 40 ? Math.max(1, (40 - t.level) / 10) : 1, 'better the lower its level'], ['Repeat Ball', isCaught(t.dex) ? 3 : 1, isCaught(t.dex) ? 'you have one: 3×' : "3× once you've caught one"],
-    ['Timer Ball', Math.min(4, (t.turns + 10) / 10), `after ${t.turns} turn${t.turns === 1 ? '' : 's'}`], ['Premier Ball', 1], ['Master Ball', 255, 'always']];
+    ['Timer Ball', Math.min(4, (t.turns + 10) / 10), `after ${t.turns} turn${t.turns === 1 ? '' : 's'}`], ...TOOL_CFG.extraBalls, ['Premier Ball', 1], ['Master Ball', 255, 'always']];
   const one = b => catchChance(p.catchRate, b, frac, t.status);
   view.innerHTML = `<div class="card"><input type="search" id="cmon" value="${esc(p.name)}" placeholder="Type a Pokémon name or number">
     <p class="note">Catch rate ${p.catchRate} (higher is easier; 255 is the easiest, 3 the hardest)</p>
@@ -148,7 +148,7 @@ function renderEVTool() {
   view.innerHTML = `<div class="card"><p class="note">Best places to train one stat: EVs per wild battle, weighted by how often each Pokémon appears.</p>
     <div class="chips">${STAT_NAMES.map((n, i) => `<button class="chip ${t.stat === i ? 'on' : ''}" data-evs="${i}">${n}</button>`).join('')}</div></div>
     <div class="card"><table class="mini"><tr><th>Where</th><th>EVs per battle</th></tr>${spots.map(x => `<tr><td><a href="#/loc/${x.loc}">${esc(x.name)}</a>${x.area ? ` <span class="note">${esc(x.area)}</span>` : ''} <span class="note">· ${esc(METHOD_LABEL[x.method] || x.method)}</span>${x.later ? ' <span class="tag">ahead of you</span>' : ''}<div class="note">${esc(x.mons.join(', '))}</div></td><td><b>${x.per.toFixed(2)}</b></td></tr>`).join('')}</table>
-    <p class="note">Macho Brace and Pokérus each double EVs. Vitamins from the Celadon Department Store add 10 each, up to 100.</p></div>
+    <p class="note">Macho Brace and Pokérus each double EVs. ${TOOL_CFG.vitamins}</p></div>
     <h2>EV counter</h2><div class="card">${s.team.length ? s.team.map(member).join('') : '<p class="note">Add your team in <a href="#/planner">Battle plan</a> to count EVs.</p>'}
     <label class="row"><input type="checkbox" id="evbrace" ${t.brace ? 'checked' : ''}><span>Holding a Macho Brace or has Pokérus (×2)</span></label></div>`;
   view.querySelectorAll('[data-evs]').forEach(b => b.onclick = () => { t.stat = +b.dataset.evs; renderEVTool(); });
