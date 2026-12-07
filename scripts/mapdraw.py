@@ -453,17 +453,22 @@ def _tour(k, d, end):
 
 SIDES = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
 
+def _dest_of(dn, lid, place_maps, locs):
+    if dn not in place_maps: return None
+    l2, a2 = place_maps[dn]
+    if l2 not in locs: return None
+    if l2 == lid: return {'map': dn, 'loc': l2, 'to': a2 if a2 else locs[l2]['name']}
+    nm, lo = locs[l2]['name'], (a2 or '').lower()
+    if lo.startswith(nm.lower()): a2 = a2[len(nm):].strip()  # "Dotted Hole 1F" in Dotted Hole: just "1F"
+    elif lo in nm.lower(): a2 = ''  # "Green Path" in Green Path
+    return {'map': dn, 'loc': l2, 'to': nm + ('' if a2 in ('', 'Outside') else f' ({a2})')}
+
 def exits(world, name, w, h, blocked, place_maps, locs):
     """Ways out of a map, for labels on the drawing: each door or warp (doors side by side that lead to the same map
     share one label) and each map edge you can walk or surf off. Each is {x, y, side, map, loc, to}: the map it leads
     to, that map's place, and a short name for it."""
     m, lid = world.maps[name], place_maps[name][0]
-    def dest(dn):
-        if dn not in place_maps: return None
-        l2, a2 = place_maps[dn]
-        if l2 not in locs: return None
-        if l2 == lid: return {'map': dn, 'loc': l2, 'to': a2 if a2 else locs[l2]['name']}
-        return {'map': dn, 'loc': l2, 'to': locs[l2]['name'] + ('' if a2 in ('', 'Outside') else f' ({a2})')}
+    dest = lambda dn: _dest_of(dn, lid, place_maps, locs)
     # a warp to MAP_DYNAMIC goes back where you came from: the map whose doors lead here, if only one does
     back = sorted({n for n, mm in world.maps.items() if n != name and any(world.by_const.get(e.get('dest_map')) == name for e in mm.get('warp_events') or [])})
     out, seen = [], {}
@@ -475,7 +480,7 @@ def exits(world, name, w, h, blocked, place_maps, locs):
         x, y = min(max(e['x'], 0), w - 1), min(max(e['y'], 0), h - 1)  # (a few warps sit just past the edge you walk off)
         if any(abs(x - a) + abs(y - b) <= 1 for a, b in seen.get(dn, [])): seen[dn].append((x, y)); continue  # a double door
         seen.setdefault(dn, []).append((x, y))
-        out.append({'x': x, 'y': y, 'side': 'door', **d})
+        out.append({'x': x, 'y': y, 'side': 'door', **d, **_arrive_warp(world, dn, e)})
     for c in m.get('connections') or []:
         dn, side = world.by_const.get(c.get('map')), c.get('direction')
         d = dest(dn) if dn else None
@@ -496,8 +501,44 @@ def exits(world, name, w, h, blocked, place_maps, locs):
         if not runs: continue
         r = max(runs, key=len)
         x, y = r[len(r) // 2]
-        out.append({'x': x, 'y': y, 'side': side, **d})
+        # you step onto the opposite edge of the next map, level with where you left (the offset shifts it)
+        ax, ay = (x - off, g2[1] - 1 if side == 'up' else 0) if side in ('up', 'down') else (g2[0] - 1 if side == 'left' else 0, y - off)
+        out.append({'x': x, 'y': y, 'side': side, **d, 'ax': min(max(ax, 0), g2[0] - 1), 'ay': min(max(ay, 0), g2[1] - 1)})
     return out
+
+def _arrive_warp(world, dn, e):
+    """Where a door puts you on the map it leads to: that map's warp the door points at (a door to MAP_DYNAMIC: unknown)."""
+    try: w = world.maps[dn]['warp_events'][int(e.get('dest_warp_id'))]
+    except (TypeError, ValueError, IndexError, KeyError): return {}
+    return {'ax': w['x'], 'ay': w['y']} if isinstance(w.get('x'), int) else {}
+
+def _dests(world, n):
+    """The distinct maps a map's doors and edges lead to."""
+    m = world.maps[n]
+    ds = [world.by_const.get(e.get('dest_map')) for e in m.get('warp_events') or []] + [world.by_const.get(c.get('map')) for c in m.get('connections') or []]
+    return sorted({d for d in ds if d and d != n})
+
+def gate_far(world, src, dn, big=400):
+    """Walking through a gatehouse (or Pokémon Center-sized building) from map src into dn: the one outdoor-sized map
+    you come out in, if the way through leads to exactly one (Viridian Forest's south gate: Route 2; Route 16's two-floor
+    gate; Safari Zone's entrance). Returns (far map, x, y of the door there), else None. A cave, a town, or a building
+    you only go back out of from the same place returns None."""
+    interior = lambda n: n in world.maps and not world.maps[n].get('connections') and (world.grid(n) or (999, 999))[0] * (world.grid(n) or (999, 999))[1] <= big
+    if not interior(dn): return None
+    seen, stack, far = set(), [dn], {}
+    while stack:
+        n = stack.pop()
+        if n in seen: continue
+        seen.add(n)
+        for d in _dests(world, n):
+            if d == src or d in seen: continue
+            if interior(d): stack.append(d)
+            else: far.setdefault(d, n)
+    if len(far) != 1: return None
+    f = next(iter(far))
+    for e in sorted(world.maps[f].get('warp_events') or [], key=lambda e: (e.get('y', 0), e.get('x', 0))):
+        if world.by_const.get(e.get('dest_map')) in seen and isinstance(e.get('x'), int): return f, e['x'], e['y']
+    return None
 
 def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, special_pos=None):
     """item_pos: (location id, item id) -> (map name, x, y, elevation, underfoot).
@@ -520,6 +561,13 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
     obst = getattr(world, 'obstacles', {})
     zk = _zone_kinds(world)
     files = {}
+    # a map you can walk into from another place is drawn even if nothing is on it, so every exit has a map to open
+    # (gatehouses are not: an exit goes straight through them)
+    force = set()
+    for n, (l1, _) in place_maps.items():
+        if n not in world.maps: continue
+        for d in _dests(world, n):
+            if d in place_maps and place_maps[d][0] != l1 and place_maps[d][0] in locs and not gate_far(world, n, d): force.add(d)
     def stage_num(st):
         """A thing's stage: a story stage number, or a place id (a trainer you fight when the story reaches there)."""
         if isinstance(st, (int, float)): return st
@@ -578,7 +626,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         ground = zones(world, cells, w, h, zk, dive_ok(world, name))
         # a map with nothing to find or fight is left out (Pokémon Centers, Marts, plain houses), except the outdoors
         # (and a map with a Dive spot, a bike slope or rails on it)
-        if not items and not trainers and not gifts and not special and not ground and not has_wild and not pz and area != 'Outside': continue
+        if not items and not trainers and not gifts and not special and not ground and not has_wild and not pz and area != 'Outside' and name not in force: continue
         m = world.maps[name]
         spots = {(i['x'], i['y']) for i in items} | {(t['x'], t['y']) for t in trainers} | {(g['x'], g['y']) for g in gifts} | {(s['x'], s['y']) for s in special}
         objs = []
@@ -650,8 +698,39 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
         for m in ms:
             for e in m['exits']:
                 if e['map'] not in drawn:
+                    # a gatehouse nobody draws: go straight through to the map on its far side, arriving at its door
+                    gf = gate_far(world, m['map'], e['map'])
+                    if gf and gf[0] in drawn and gf[0] in place_maps and place_maps[gf[0]][0] in locs:
+                        e.update(_dest_of(gf[0], lid, place_maps, locs), ax=gf[1], ay=gf[2])
+                        continue
                     e['map'] = None
+                    e.pop('ax', None); e.pop('ay', None)
                     if e['loc'] == lid: e['loc'] = None
+    dims = {m['map']: (m['w'], m['h']) for ms in files.values() for m in ms}
+    for ms in files.values():
+        for m in ms:
+            for e in m['exits']:
+                if e.get('ax') is not None and e['map'] in dims:  # (a few warps sit just past the edge you walk off)
+                    e['ax'], e['ay'] = min(max(e['ax'], 0), dims[e['map']][0] - 1), min(max(e['ay'], 0), dims[e['map']][1] - 1)
+    for lid, ms in files.items():
+        for m in ms:
+            # two ways to the same place (Route 2's two Viridian Forest gates) are told apart by where each puts you on the
+            # map it opens: the northern or southern part of a big map, else "door 1, 2" top to bottom
+            by = {}
+            for e in m['exits']: by.setdefault(e['to'], []).append(e)
+            for to, es in by.items():
+                if len(es) < 2: continue
+                dw, dh = dims.get(es[0]['map'], (0, 0))
+                ok = es[0]['map'] and dw * dh >= 600 and all(e.get('ax') is not None for e in es)
+                if ok:
+                    ax = 'ay' if (max(e['ay'] for e in es) - min(e['ay'] for e in es)) * dw >= (max(e['ax'] for e in es) - min(e['ax'] for e in es)) * dh else 'ax'
+                    order = sorted(es, key=lambda e: e[ax])
+                    names = ('northern', 'southern') if ax == 'ay' else ('western', 'eastern')
+                    for i, e in enumerate(order):
+                        part = names[0] if i == 0 else names[1] if i == len(order) - 1 else 'middle'
+                        e['to'] = f"{to} ({part} part)"
+                if not ok or len({e['to'] for e in es}) < len(es):
+                    for i, e in enumerate(sorted(es, key=lambda e: (e['y'], e['x'])), 1): e['to'] = f"{to} (door {i})" if e['side'] == 'door' else f"{to} ({i})"
     for lid, ms in files.items():
         # maps in the order you first step into them
         ms.sort(key=lambda x: (x.pop('_k'), x['where'] != 'Outside', x['where'], x['map']))

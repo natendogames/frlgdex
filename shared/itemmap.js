@@ -120,7 +120,8 @@ const spotBadge = (x, y, W, text, col, later) => {
 // ways out: every door and map edge, labelled with where it leads; tap one to open that map (or that place's page)
 const SPOT_ARROW = { up: '↑', down: '↓', left: '←', right: '→', door: '' };
 // (the map you came from goes along, so the new map opens scrolled to the way back)
-const spotExitHref = (e, from) => e.map ? spotHref(e.loc, 'map:' + e.map + (from ? '~' + from : '')) : e.loc ? `#/loc/${e.loc}` : '';
+// and the tile you step onto (ax,ay), so it opens centred on where you arrive, not on some other door to the same place
+const spotExitHref = (e, from) => e.map ? spotHref(e.loc, 'map:' + e.map + (from ? '~' + from + (e.ax != null ? '~' + e.ax + ',' + e.ay : '') : '')) : e.loc ? `#/loc/${e.loc}` : '';
 const spotExitName = e => (SPOT_ARROW[e.side] ? SPOT_ARROW[e.side] + ' ' : '') + e.to;
 function spotExitBox(e, W, H) {
   const T = 8, full = spotExitName(e), text = full.length > 20 ? full.slice(0, 19) + '…' : full;
@@ -140,9 +141,16 @@ function spotExitLabel(e, W, H, from) {
 function spotExitList(m) {
   const ex = m.exits || [];
   if (!ex.length) return '';
+  // one button per way out; a room with a dozen trapdoors or stairs to the same floor gets one button for that floor
+  const n = {};
+  for (const e of ex) if (e.map) n[e.map] = (n[e.map] || 0) + 1;
   const seen = new Set();
-  const chips = ex.filter(e => { const k = e.side + e.to; if (seen.has(k)) return false; seen.add(k); return true; })
-    .map(e => { const h = spotExitHref(e, m.map); return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(spotExitName(e))}</a>` : `<span class="tag exitlink">${esc(spotExitName(e))}</span>`; });
+  const chips = ex.filter(e => { const k = e.map && n[e.map] > 3 ? 'm' + e.map : e.side + e.to; if (seen.has(k)) return false; seen.add(k); return true; })
+    .map(e => {
+      const many = e.map && n[e.map] > 3, h = many ? spotHref(e.loc, 'map:' + e.map + '~' + m.map) : spotExitHref(e, m.map);
+      const name = many ? e.to.replace(/ \((door \d+|\w+ part)\)$/, '') + ` (${n[e.map]} ways)` : spotExitName(e);
+      return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(name)}</a>` : `<span class="tag exitlink">${esc(name)}</span>`;
+    });
   return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>`;
 }
 // Layers: chips over the map turn each kind of marker on or off. Saved with your progress and synced.
@@ -357,8 +365,9 @@ function spotSvg(m, loc, target, checks, opts) {
   const pz = target?.startsWith('pz:') && target.split(':')[1] === m.map ? (m.puzzles || [])[+target.split(':')[2]] : null;
   if (pz) badges += spotPuzzleRoute(pz, T);
   // came here through a door or edge: circle the way back
-  const back = target?.startsWith('map:') && target.split('~')[1];
-  const t = spotFind(m, target) || (back && (m.exits || []).find(e => e.map === back));
+  const [, back, arr] = target?.startsWith('map:') ? target.split('~') : [];
+  const at = arr && arr.split(',').map(Number);
+  const t = spotFind(m, target) || (at && at.length === 2 && !at.some(isNaN) ? { x: at[0], y: at[1] } : back && (m.exits || []).find(e => e.map === back));
   if (t) {
     const cx = t.x * T + 4, cy = t.y * T + 4;
     r += `<circle cx="${cx}" cy="${cy}" r="13" fill="none" stroke="var(--map-target)" stroke-width="3" class="spotpulse"/>
@@ -536,11 +545,12 @@ async function renderSpot(locId, target) {
   spotSync(d, loc);
   if (target === 'all') target = null;
   const s = cur();
-  const [mapT, cameFrom] = target?.startsWith('map:') ? target.slice(4).split('~') : target?.startsWith('pz:') ? [target.split(':')[1]] : [];
+  const [mapT, cameFrom, arrive] = target?.startsWith('map:') ? target.slice(4).split('~') : target?.startsWith('pz:') ? [target.split(':')[1]] : [];
   const one = mapT ? d.maps.find(m => m.map === mapT) : null;
   if ((target?.startsWith('map:') || target?.startsWith('pz:')) && !one) target = null;  // a map that isn't drawn any more: show them all
   const maps = one ? [one] : target ? d.maps.filter(m => spotFind(m, target)) : d.maps;
-  const m0 = maps[0], t0 = one ? (one.exits || []).find(e => e.map === cameFrom) : m0 && spotFind(m0, target);
+  const arr = arrive && arrive.split(',').map(Number);
+  const m0 = maps[0], t0 = one ? (arr && arr.length === 2 && !arr.some(isNaN) ? { x: arr[0], y: arr[1] } : (one.exits || []).find(e => e.map === cameFrom)) : m0 && spotFind(m0, target);
   let html = '', after = '';
   if (one) {
     html += `<div class="card"><div class="spothead"><b>${esc(one.where === 'Outside' ? loc.name : `${loc.name}: ${one.where}`)}</b></div><p class="note">Numbers are things to collect and letters are trainers. Labels at the edges and doors say where each way out leads: tap one to go there. Tap grass, water or cave floor to see the wild Pokémon there.</p></div>`;
