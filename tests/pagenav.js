@@ -26,10 +26,11 @@ const fails = [], fail = m => fails.push(m);
   const v = app.view.innerHTML;
   if ((v.match(/class="pagenav"/g) || []).length !== 1) fail('place page should have one nav');
   if (!v.trimEnd().endsWith('</nav>') || !v.includes('class="pagenav"')) fail('nav not at the bottom');
-  app.ctx.location.hash = '#/tools'; app.route();
-  if ((app.view.innerHTML || '').includes('class="pagenav"')) fail('tools page must have no nav');
   app.route();
   if ((app.view.innerHTML.match(/class="pagenav"/g) || []).length !== 1) fail('re-render duplicated the nav');
+
+  app.ctx.location.hash = '#/tools'; app.route();
+  if ((app.view.innerHTML || '').includes('class="pagenav"')) fail('tools page must have no nav');
   console.log(`${ids.length} places and ${state.dex.length} Pokémon checked`);
   if (fails.length) { console.error(fails.slice(0, 30).join('\n')); process.exit(1); }
   console.log('page nav OK');
