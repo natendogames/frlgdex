@@ -19,7 +19,7 @@ const SYNCED = ['STORE_KEY'];
 const LEGACY_READ_ONLY = [/^'spot-' \+ k$/, /^STORE_KEY \+ ':maplayers'$/]; // migratePrefs: read once, then removeItem
 
 // ---- 1. static scan
-const sources = fs.readdirSync(ROOT).filter(f => /\.(js|html)$/.test(f));
+const sources = [...fs.readdirSync(ROOT).filter(f => /\.(js|html)$/.test(f)), ...fs.readdirSync(path.join(ROOT, 'shared')).filter(f => f.endsWith('.js')).map(f => 'shared/' + f)];
 for (const f of sources) {
   const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
   for (const m of src.matchAll(/\b(localStorage|sessionStorage)\.(\w+)\(([^)]*)\)/g)) {
@@ -34,7 +34,7 @@ for (const f of sources) {
   if (/document\.cookie|indexedDB/.test(src)) fail(`${f}: cookies/IndexedDB are not synced`);
 }
 
-const HAS_LAYERS_SRC = fs.existsSync(path.join(ROOT, 'itemmap.js')) && /function spotLayerSet/.test(fs.readFileSync(path.join(ROOT, 'itemmap.js'), 'utf8'));
+const HAS_LAYERS_SRC = /function spotLayerSet/.test(fs.readFileSync(path.join(ROOT, 'shared', 'itemmap.js'), 'utf8'));
 (async () => {
   const HAS_LAYERS = HAS_LAYERS_SRC;
   const app = await loadApp(FILES);

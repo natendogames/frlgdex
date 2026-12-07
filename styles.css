@@ -330,3 +330,9 @@ canvas.worldmap{display:block;width:100%;border-radius:8px;cursor:grab}
 :root[data-theme="dark"]{--map-thin:#5b7f90;--map-cracked-ice:#2d4654;--map-crack:#5f553c;--map-crack-ink:#a4966c;--map-hole:#0d0b0a;--map-stop:#6f5f3a;--map-spin:#4a3f66;--map-spin-ink:#d3b8ff;--map-puzzle:#b98cff}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--map-thin:#5b7f90;--map-cracked-ice:#2d4654;--map-crack:#5f553c;--map-crack-ink:#a4966c;--map-hole:#0d0b0a;--map-stop:#6f5f3a;--map-spin:#4a3f66;--map-spin-ink:#d3b8ff;--map-puzzle:#b98cff}}
 .spotpuzzles{margin:10px 2px 2px}.spotpuzzles>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pzlink{font-size:15px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}.pzlink.on{outline:3px solid var(--map-puzzle)}.pzsteps{margin:8px 0 0 22px;padding:0;font-size:16px;line-height:1.5}.pzsteps li{margin:4px 0}
+
+/* Up next card on the home screen */
+.pill{display:inline-block;padding:4px 14px;border:2px solid currentColor;border-radius:999px;font-size:17px}
+.upnext .steps{margin:6px 0 10px 18px}
+.upnext h2{margin-top:0}
+.upnext a.btn{display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:var(--accent,#c0392b);color:#fff;text-decoration:none}

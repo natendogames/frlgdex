@@ -6,21 +6,6 @@
 // Loaded after app.js. Shared by tests/progress.js.
 
 // Field moves and key items: the gift that gives it, and the badge that lets you use it (a trainer's id).
-const PROG_BADGES = [
-  { id: 'leader-brock', loc: 'pewter-city', name: 'Boulder Badge' }, { id: 'leader-misty', loc: 'cerulean-city', name: 'Cascade Badge' },
-  { id: 'leader-lt-surge', loc: 'vermilion-city', name: 'Thunder Badge' }, { id: 'leader-erika', loc: 'celadon-city', name: 'Rainbow Badge' },
-  { id: 'leader-koga', loc: 'fuchsia-city', name: 'Soul Badge' }, { id: 'leader-sabrina', loc: 'saffron-city', name: 'Marsh Badge' },
-  { id: 'leader-blaine', loc: 'cinnabar-island', name: 'Volcano Badge' }, { id: 'leader-giovanni', loc: 'viridian-city', name: 'Earth Badge' }];
-const PROG_ABILITIES = {
-  cut: { name: 'Cut', gift: ['ss-anne', 'item-captains-office-hm01', 'HM01 Cut (S.S. Anne captain)'], badge: 'leader-misty', re: /^Cut\b/i },
-  surf: { name: 'Surf', gift: ['safari-zone', 'item-secret-house-hm03', 'HM03 Surf (Safari Zone Secret House)'], badge: 'leader-koga', re: /^Surf\b/i },
-  strength: { name: 'Strength', gift: ['fuchsia-city', 'item-wardens-house-hm04', 'HM04 Strength (Safari Zone warden, Fuchsia City)'], badge: 'leader-erika', re: /^Strength\b/i },
-  'rock-smash': { name: 'Rock Smash', gift: ['ember-spa', 'item-kindle-road-ember-spa-hm06', 'HM06 Rock Smash (Ember Spa, One Island)'], badge: 'leader-sabrina', re: /^Rock Smash\b/ },
-  waterfall: { name: 'Waterfall', gift: ['icefall-cave', 'icefall-cave-1f-hm07', 'HM07 Waterfall (Icefall Cave)', 'item'], badge: 'leader-blaine', re: /^Waterfall\b/i },
-  'old-rod': { name: 'Old Rod', gift: ['vermilion-city', 'item-house-1-old-rod', 'Old Rod (Vermilion City)'] },
-  'good-rod': { name: 'Good Rod', gift: ['fuchsia-city', 'item-house-2-good-rod', 'Good Rod (Fuchsia City)'] },
-  'super-rod': { name: 'Super Rod', gift: ['route-12', 'item-fishing-house-super-rod', 'Super Rod (Route 12)'] }
-};
 const progKey = (loc, kind, id) => `${loc}:${kind}:${id}`;
 const progHas = a => !!cur().checks[progKey(a.gift[0], a.gift[3] || 'gift', a.gift[1])] || (a.alt && !!cur().checks[progKey(a.alt[0], 'gift', a.alt[1])]);
 const progBadge = id => { const b = PROG_BADGES.find(x => x.id === id); return !!cur().checks[progKey(b.loc, 'trainer', b.id)]; };
@@ -42,7 +27,7 @@ function progInfer() {
   state.prog = { reached, implied };
   return state.prog;
 }
-const abilityOpen = k => { const a = PROG_ABILITIES[k]; return !!a && ((progHas(a) && (!a.badge || progBadge(a.badge))) || !!state.prog?.implied.has(k)); };
+const abilityOpen = k => { const a = PROG_ABILITIES[k]; return !!a && ((progHas(a) && (!a.badge || progBadge(a.badge)) && (!a.allBadges || PROG_BADGES.every(b => progBadge(b.id)))) || !!state.prog?.implied.has(k)); };
 const keyBattles = () => state.trainers.filter(b => b.location);
 const battleDone = b => !!cur().checks[progKey(b.location, 'trainer', b.id)];
 // a story point is done when you say so (Game progress page), or you have beaten a key battle at or after it
@@ -63,6 +48,10 @@ function needMet(need, after) {
   let m = /^(?:the )?(\w+) Badge \(the Trick Master/.exec(need) || /^(?:Norman's )?(?:the )?(\w+) Badge/.exec(need);
   if (m) { const b = PROG_BADGES.find(x => x.name.startsWith(m[1])); if (b) return progBadge(b.id); }
   if (/^the other seven badges/.test(need)) return PROG_BADGES.filter(b => b.id !== 'leader-giovanni' && progBadge(b.id)).length >= 7;
+  m = /^(\d+) species caught/.exec(need);
+  if (m) return Object.keys(cur().caught).length >= +m[1];
+  m = /^A caught (\w+)/.exec(need);
+  if (m) { const d = state.dex.find(x => x.name === m[1]); return !!(d && cur().caught[d.dex]); }
   if (/^four badges/.test(need)) return PROG_BADGES.filter(b => progBadge(b.id)).length >= 4;
   if (/^After the Hall of Fame|^After you bring a fossil/.test(need) || /Hall of Fame/.test(need)) return storyDone('pokemon-league');
   m = /^Come in from ([^:]+)/.exec(need);
@@ -74,7 +63,7 @@ const thingOpen = x => needMet(x.need || x.reach, x.after || (typeof x.stage ===
 // An encounter row waiting on a rod, a field move or a story point
 function encOpen(locId, e) {
   if (!e) return false;
-  const k = ({ 'old-rod': 'old-rod', 'good-rod': 'good-rod', 'super-rod': 'super-rod', surf: 'surf', 'rock-smash': 'rock-smash' })[e.method];
+  const k = ({ 'old-rod': 'old-rod', 'good-rod': 'good-rod', 'super-rod': 'super-rod', surf: 'surf', 'rock-smash': 'rock-smash', dive: 'dive' })[e.method];
   if (k && !abilityOpen(k)) return false;
   if (e.after && !storyDone(e.after)) return false;
   return !!(k || e.after);
@@ -101,12 +90,6 @@ const progSigOf = () => state.prog.reached + [...state.prog.implied].sort().join
   + keyBattles().map(b => +battleDone(b)).join('') + state.index.map(l => +!!cur().checks['story:' + l.id]).join('');
 
 // Story points with no battle or gift to tick: a checkbox on that place's page, so players mark them as they go
-const STORY_EVENTS = {
-  'berry-forest': "Rescued Lostelle in Berry Forest (Three Island)",
-  'pattern-bush': 'Came through Pattern Bush',
-  'water-path': 'Came through Water Path',
-  'victory-road': 'Came through Victory Road'
-};
 function storyEventCard(loc) {
   const t = STORY_EVENTS[loc.id];
   if (!t) return '';
@@ -136,7 +119,7 @@ function renderGame() {
     <p class="note">Still waiting on you: ${lc.items} items, ${lc.gifts} gifts, ${lc.trainers} trainers, ${lc.mons} Pokémon encounters.${state.opened ? ` Already open because of your progress: ${state.opened}.` : ''}</p></div>`;
   html += `<div class="card"><h2>Badges</h2>${PROG_BADGES.map(b => ck(progKey(b.loc, 'trainer', b.id), b.name, `Beat ${esc(state.trainers.find(t => t.id === b.id)?.name || b.id)} (${esc(state.locations[b.loc].name)})`)).join('')}</div>`;
   html += `<div class="card"><h2>HMs and key items</h2>${Object.entries(PROG_ABILITIES).map(([k, a]) => {
-    const open = abilityOpen(k), have = progHas(a), why = open ? 'Ready to use' : !have ? 'Get it first' : `Needs the ${PROG_BADGES.find(b => b.id === a.badge).name}`;
+    const open = abilityOpen(k), have = progHas(a), why = open ? 'Ready to use' : !have ? 'Get it first' : a.allBadges ? 'Needs all 8 badges' : `Needs the ${PROG_BADGES.find(b => b.id === a.badge).name}`;
     return checkRow(progKey(a.gift[0], a.gift[3] || 'gift', a.gift[1]), have, esc(a.gift[2]), `${open ? '✓ ' : ''}${esc(why)}`);
   }).join('')}</div>`;
   html += `<div class="card"><h2>Story</h2><p class="note">Key battles you beat count automatically. Tick the rest as you go (the app counts any story point before a battle you beat as done).</p>${bs.map(b => ck(progKey(b.location, 'trainer', b.id), esc(b.name), esc(b.where))).join('')}</div>`;
