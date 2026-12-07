@@ -472,7 +472,7 @@ def trainer_record(tconst):
     return rec
 
 # Scan scripts: label -> lines, and which trainer battles each label starts.
-script_files = [(os.path.basename(os.path.dirname(f)), f) for f in glob.glob(P('data/maps/*/scripts.inc'))] + [(None, P('data/scripts/trainers.inc'))]
+script_files = [(n, os.path.join(mm['_dir'], 'scripts.inc')) for n, mm in sorted(maps.items()) if os.path.exists(os.path.join(mm['_dir'], 'scripts.inc'))] + [(None, P('data/scripts/trainers.inc'))]  # (an area of a split route has its own script file)
 labels, label_map = {}, {}
 map_names_by_len = sorted(maps, key=len, reverse=True)
 for mapname, f in script_files:

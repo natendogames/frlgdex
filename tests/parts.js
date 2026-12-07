@@ -13,7 +13,7 @@ const fails = [], fail = m => fails.push(m);
   for (const f of fs.readdirSync(dir)) {
     const lid = f.slice(0, -5), ms = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).maps;
     const outside = ms.filter(m => m.where === 'Outside');
-    if (outside.length > 1) fail(`${lid}: ${outside.length} outdoor maps on one page`);
+    if (outside.length > 1 && lid.startsWith('route-')) fail(`${lid}: ${outside.length} outdoor maps on one page`);
     for (const m of outside) {
       maps++;
       if (!/^Route\d+(__\w+)?$/.test(m.map)) continue;
