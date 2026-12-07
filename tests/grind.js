@@ -71,7 +71,7 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
             ok(encStage(o.loc, x.e) <= st, `${t.name}: ${x.e.name} at ${o.loc} is reachable before the battle`);
           }
           // the one route is the best of every reachable place
-          const all = get('grindRoutes')(r.m, st);
+          const all = get('grindRoutes')(r.m, st, rows.map(y => y.m).filter(y => y !== r.m));
           ok(all.every(y => y.rank <= o.rank + 1e-9), `${t.name}: ${app.mon(r.m.dex).name} route is the top score`);
         }
       }
@@ -93,7 +93,13 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
         ok(rs[0] && rs[0].loc === 'route-22', `Mankey before Brock trains on Route 22, got ${rs[0] && rs[0].loc}`);
         ok(r22 && (!r1 || r22.rank > r1.rank), 'Route 22 scores above Route 1 for Mankey');
         ok(r22 && r22.good.some(x => x.e.name === 'Rattata') && r22.good.some(x => x.e.name === 'Mankey'), 'Route 22 counts Rattata and Mankey together');
-        ok(!r22 || r22.bad.every(x => x.e.name === 'Spearow'), 'Only Spearow is avoided on Route 22');
+        ok(!r22 || r22.bad.every(x => x.e.name === 'Spearow'), 'Only Spearow is a bad matchup on Route 22');
+        // no experience share, but you can swap: Pikachu handles Spearow, so Route 22 scores higher with it on the team
+        const pk = { dex: 25, level: 6, moves: get('bestMoves')(25, 6), from: 'team' }; pk.me = get('battler')(25, 6, get('PLAYER_IV'), pk.moves);
+        const rs2 = get('grindRoutes')(m, bst, [pk]), s22 = rs2.find(r => r.loc === 'route-22');
+        ok(s22 && s22.score > r22.score, 'Route 22 scores higher for Mankey when Pikachu can cover Spearow');
+        ok(s22 && s22.bad.find(x => x.e.name === 'Spearow')?.swap?.m.dex === 25, 'Spearow on Route 22 is covered by swapping in Pikachu');
+        ok(rs2[0].loc === 'route-22', 'Route 22 is still the one route with Pikachu on the team');
         if (r1) ok(r1.bad.some(x => x.e.name === 'Pidgey'), 'Pidgey on Route 1 is a bad matchup for Mankey');
         // a route with several good slots beats the same good slot among bad ones
         ok(r22 && r1 && r22.chance > r1.chance, 'Route 22 has more good encounters than Route 1');

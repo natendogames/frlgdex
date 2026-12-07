@@ -83,7 +83,7 @@ function grindFit(x, members, target) {
 // one counts for less, and one it can't beat or that has a super-effective move or type on it costs time and healing,
 // so it subtracts. A route with several good matchups beats one with a single good matchup and a bunch of bad ones,
 // and a route that already has the same good Pokémon (Rattata on Route 22) beats walking elsewhere for it.
-const GRIND_BAD_COST = 0.35;
+const GRIND_BAD_COST = 0.35, GRIND_SWAP_COST = 0.1;
 function grindTables(encs) {
   const tables = new Map();
   for (const e of encs) {
@@ -101,7 +101,7 @@ function grindTables(encs) {
   return tables;
 }
 // One team member on one encounter table: every slot scored, and the table's score (EXP per random battle)
-function grindTableScore(m, method, slots) {
+function grindTableScore(m, method, slots, mates = []) {
   const good = [], bad = [];
   let score = 0, nav = null;
   for (const x of slots) {
@@ -111,7 +111,14 @@ function grindTableScore(m, method, slots) {
       const y = { ...x, d: v.d, perTurn, val, risky };
       good.push(y); score += x.w * val;
       if (grindSearchable(x.e) && (!nav || val > nav.val)) nav = y;
-    } else { bad.push({ ...x, d: v.d, why: v.bad || `it can't win one-on-one at Lv ${m.level}` }); score -= x.w * GRIND_BAD_COST * x.exp; }
+    } else {
+      // no experience share: if a teammate handles it (Pikachu on Spearow), swap it in for that fight and keep training;
+      // the lost turn is a small cost. With nobody to swap to it's a wasted, risky battle.
+      let swap = null;
+      for (const t of mates) { const u = grindVs(t, x.e.dex, x.hi); if (u.ok && (!swap || u.d.myHits < swap.d.myHits)) swap = { m: t, d: u.d }; }
+      bad.push({ ...x, d: v.d, swap, why: v.bad || `it can't win one-on-one at Lv ${m.level}` });
+      score -= x.w * (swap ? GRIND_SWAP_COST : GRIND_BAD_COST) * x.exp;
+    }
   }
   good.sort((a, b) => b.w * b.val - a.w * a.val); bad.sort((a, b) => b.w - a.w);
   // the DexNav picks the fight, so a route with one great searchable Pokémon is nearly as good as that Pokémon
@@ -119,23 +126,23 @@ function grindTableScore(m, method, slots) {
   return { method, score, rank, good, bad, nav, chance: good.reduce((a, x) => a + x.w, 0) };
 }
 // The best encounter table at a place for one team member, or null
-function grindRouteFor(m, locId, stage) {
+function grindRouteFor(m, locId, stage, mates = []) {
   const loc = state.locations[locId];
   if (!loc) return null;
   const encs = locView(loc).encs.filter(e => encStage(locId, e) <= stage);
   let best = null;
   for (const [method, slots] of grindTables(encs)) {
-    const t = grindTableScore(m, method, slots);
+    const t = grindTableScore(m, method, slots, mates);
     if (!best || t.rank > best.rank) best = t;
   }
   return best && { ...best, loc: locId, locName: loc.name };
 }
 // Every place you can reach by this point, best route first. Only routes with a positive score count.
-function grindRoutes(m, stage) {
+function grindRoutes(m, stage, mates = []) {
   const out = [];
   for (const l of state.index) {
     if (stageOf(l.id) > stage) continue;
-    const r = grindRouteFor(m, l.id, stage);
+    const r = grindRouteFor(m, l.id, stage, mates);
     if (r && r.good.length && r.rank > 0) out.push(r);
   }
   return out.sort((a, b) => b.rank - a.rank || b.chance - a.chance);
@@ -146,7 +153,9 @@ const grindHurt = d => d.theirHits === Infinity ? "it can't hurt you" : d.theirH
 // The lines under a route: what you will meet there, how often, and which ones to avoid
 function grindRouteBody(r) {
   const good = r.good.map(x => `<div class="sub"><a href="#/mon/${x.e.dex}"><b>${esc(x.e.name)}</b></a> ${types(x.e.dex)} (${grindPct(x.w)}, ${grindLv(x)}): ${esc(x.d.mine.name)}${x.d.mine.mult >= 2 ? ' (super effective)' : ''} ${hitsText(x.d.myHits)}, about ${Math.round(x.perTurn)} EXP a turn; ${grindHurt(x.d)}.${grindEvText(x.e.dex) ? ` Trains ${grindEvText(x.e.dex)}.` : ''}</div>`).join('');
-  const bad = r.bad.length ? `<div class="sub bad">Avoid: ${r.bad.map(x => `${esc(x.e.name)} (${grindPct(x.w)}; ${esc(x.why)})`).join('; ')}.</div>` : '';
+  const sw = r.bad.filter(x => x.swap), no = r.bad.filter(x => !x.swap);
+  const bad = (sw.length ? `<div class="sub">Swap in a teammate for: ${sw.map(x => `${esc(x.e.name)} (${grindPct(x.w)}; ${esc(mon(x.swap.m.dex).name)} ${esc(x.swap.d.mine.name)} ${hitsText(x.swap.d.myHits)})`).join('; ')}, then switch back and keep training.</div>` : '')
+    + (no.length ? `<div class="sub bad">Avoid: ${no.map(x => `${esc(x.e.name)} (${grindPct(x.w)}; ${esc(x.why)})`).join('; ')}.</div>` : '');
   const nav = r.nav ? `<div class="sub">DexNav tip: search for ${esc(r.nav.e.name)} to fight it every time.</div>` : '';
   return good + bad + nav;
 }
@@ -159,8 +168,8 @@ function grindFor(members, now, target, locId) {
   let html = `<div class="note" style="margin-top:6px">Best here for:</div><div class="chips">${members.map(m =>
     `<button class="chip ${sel === m ? 'on' : ''}" data-trf="${m.dex}">${esc(mon(m.dex).name)}</button>`).join('')}</div>`;
   if (!sel) return html;
-  const stage = Math.max(stageOf(locId), target ? battleStage(target, target.location) : 0);
-  const here = grindRouteFor(sel, locId, stageOf(locId)), best = grindRoutes(sel, stage)[0];
+  const mates = members.filter(m => m !== sel), stage = Math.max(stageOf(locId), target ? battleStage(target, target.location) : 0);
+  const here = grindRouteFor(sel, locId, stageOf(locId), mates), best = grindRoutes(sel, stage, mates)[0];
   const head = `<b>${esc(mon(sel.dex).name)}</b> <span class="note">Lv ${sel.level}${target && sel.from === 'plan' ? ` on the way to ${esc(target.name)}` : ''} · ${sel.me.moves.map(esc).join(', ')}</span>`;
   let body;
   if (here && here.good.length && here.rank > 0) {
@@ -249,8 +258,9 @@ function grindVs(m, dex, level) {
 }
 // One place per team member: the route with the best score (all its random encounters), not a hop between places
 function grindTeam(target, stage) {
-  return grindMembers(target).map(m => {
-    const routes = grindRoutes(m, stage), route = routes[0] || null;
+  const mates = grindMembers(target);
+  return mates.map(m => {
+    const routes = grindRoutes(m, stage, mates.filter(t => t !== m)), route = routes[0] || null;
     return { m, me: m.me, route, alt: routes[1] || null, picks: route ? [route] : [] };
   });
 }
