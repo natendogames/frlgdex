@@ -12,7 +12,8 @@
    ],
    "levels": "5-40",
    "rate": "100%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 1
   },
   {
    "dex": 129,
@@ -24,7 +25,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 98,
@@ -35,7 +37,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 116,
@@ -46,7 +49,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 98,
@@ -57,7 +61,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 116,
@@ -68,7 +73,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 129,
@@ -80,7 +86,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 116,
@@ -91,7 +98,8 @@
    ],
    "levels": "15-35",
    "rate": "44%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 90,
@@ -102,7 +110,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 98,
@@ -113,7 +122,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 120,
@@ -124,7 +134,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 130,
@@ -136,7 +147,8 @@
    ],
    "levels": "15-25",
    "rate": "15%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 116,
@@ -147,7 +159,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 54,
@@ -158,7 +171,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 79,
@@ -169,7 +183,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 83,

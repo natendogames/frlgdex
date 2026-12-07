@@ -12,7 +12,8 @@
    ],
    "levels": "23-31",
    "rate": "50%",
-   "area": "Icefall Cave 1F"
+   "area": "Icefall Cave 1F",
+   "step": 7
   },
   {
    "dex": 42,
@@ -24,7 +25,8 @@
    ],
    "levels": "45-48",
    "rate": "25%",
-   "area": "Icefall Cave 1F"
+   "area": "Icefall Cave 1F",
+   "step": 7
   },
   {
    "dex": 41,
@@ -36,7 +38,8 @@
    ],
    "levels": "40",
    "rate": "10%",
-   "area": "Icefall Cave 1F"
+   "area": "Icefall Cave 1F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -48,7 +51,8 @@
    ],
    "levels": "45",
    "rate": "10%",
-   "area": "Icefall Cave 1F"
+   "area": "Icefall Cave 1F",
+   "step": 7
   },
   {
    "dex": 215,
@@ -59,7 +63,8 @@
    ],
    "levels": "30",
    "rate": "5%",
-   "area": "Icefall Cave 1F"
+   "area": "Icefall Cave 1F",
+   "step": 7
   },
   {
    "dex": 225,
@@ -70,7 +75,8 @@
    ],
    "levels": "30",
    "rate": "5%",
-   "area": "Icefall Cave 1F"
+   "area": "Icefall Cave 1F",
+   "step": 7
   },
   {
    "dex": 220,
@@ -82,7 +88,8 @@
    ],
    "levels": "23-31",
    "rate": "50%",
-   "area": "Icefall Cave B1F"
+   "area": "Icefall Cave B1F",
+   "step": 7
   },
   {
    "dex": 42,
@@ -94,7 +101,8 @@
    ],
    "levels": "45-48",
    "rate": "25%",
-   "area": "Icefall Cave B1F"
+   "area": "Icefall Cave B1F",
+   "step": 7
   },
   {
    "dex": 41,
@@ -106,7 +114,8 @@
    ],
    "levels": "40",
    "rate": "10%",
-   "area": "Icefall Cave B1F"
+   "area": "Icefall Cave B1F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -118,7 +127,8 @@
    ],
    "levels": "45",
    "rate": "10%",
-   "area": "Icefall Cave B1F"
+   "area": "Icefall Cave B1F",
+   "step": 7
   },
   {
    "dex": 215,
@@ -129,7 +139,8 @@
    ],
    "levels": "30",
    "rate": "5%",
-   "area": "Icefall Cave B1F"
+   "area": "Icefall Cave B1F",
+   "step": 7
   },
   {
    "dex": 225,
@@ -140,7 +151,8 @@
    ],
    "levels": "30",
    "rate": "5%",
-   "area": "Icefall Cave B1F"
+   "area": "Icefall Cave B1F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -152,7 +164,8 @@
    ],
    "levels": "43-47",
    "rate": "40%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 7
   },
   {
    "dex": 42,
@@ -164,7 +177,8 @@
    ],
    "levels": "45-48",
    "rate": "25%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 7
   },
   {
    "dex": 87,
@@ -176,7 +190,8 @@
    ],
    "levels": "49-53",
    "rate": "20%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 7
   },
   {
    "dex": 41,
@@ -188,7 +203,8 @@
    ],
    "levels": "40",
    "rate": "10%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 7
   },
   {
    "dex": 54,
@@ -199,7 +215,8 @@
    ],
    "levels": "41",
    "rate": "5%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 7
   },
   {
    "dex": 79,
@@ -210,7 +227,8 @@
    ],
    "levels": "41",
    "rate": "5%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 7
   },
   {
    "dex": 72,
@@ -222,7 +240,8 @@
    ],
    "levels": "5-45",
    "rate": "95%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 2
   },
   {
    "dex": 73,
@@ -234,7 +253,8 @@
    ],
    "levels": "35-45",
    "rate": "4%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 2
   },
   {
    "dex": 131,
@@ -246,7 +266,8 @@
    ],
    "levels": "30-45",
    "rate": "1%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 2
   },
   {
    "dex": 129,
@@ -258,7 +279,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 98,
@@ -269,7 +291,8 @@
    ],
    "levels": "5-15",
    "rate": "80%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 116,
@@ -280,7 +303,8 @@
    ],
    "levels": "5-15",
    "rate": "80%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 129,
@@ -292,7 +316,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 90,
@@ -303,7 +328,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 98,
@@ -314,7 +340,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 116,
@@ -325,7 +352,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 120,
@@ -336,7 +364,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 130,
@@ -348,7 +377,8 @@
    ],
    "levels": "15-25",
    "rate": "15%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 99,
@@ -359,7 +389,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 117,
@@ -370,7 +401,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 54,
@@ -381,7 +413,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 79,
@@ -392,7 +425,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "Icefall Cave Back"
+   "area": "Icefall Cave Back",
+   "step": 20
   },
   {
    "dex": 86,
@@ -404,7 +438,8 @@
    ],
    "levels": "43-47",
    "rate": "40%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 7
   },
   {
    "dex": 42,
@@ -416,7 +451,8 @@
    ],
    "levels": "45-48",
    "rate": "25%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 7
   },
   {
    "dex": 87,
@@ -428,7 +464,8 @@
    ],
    "levels": "49-53",
    "rate": "20%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 7
   },
   {
    "dex": 41,
@@ -440,7 +477,8 @@
    ],
    "levels": "40",
    "rate": "10%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 7
   },
   {
    "dex": 54,
@@ -451,7 +489,8 @@
    ],
    "levels": "41",
    "rate": "5%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 7
   },
   {
    "dex": 79,
@@ -462,7 +501,8 @@
    ],
    "levels": "41",
    "rate": "5%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 7
   },
   {
    "dex": 86,
@@ -474,7 +514,8 @@
    ],
    "levels": "5-35",
    "rate": "60%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 2
   },
   {
    "dex": 54,
@@ -485,7 +526,8 @@
    ],
    "levels": "5-35",
    "rate": "30%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 2
   },
   {
    "dex": 79,
@@ -496,7 +538,8 @@
    ],
    "levels": "5-35",
    "rate": "30%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 2
   },
   {
    "dex": 87,
@@ -508,7 +551,8 @@
    ],
    "levels": "35-40",
    "rate": "5%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 2
   },
   {
    "dex": 183,
@@ -519,7 +563,8 @@
    ],
    "levels": "5-15",
    "rate": "5%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 2
   },
   {
    "dex": 194,
@@ -530,7 +575,8 @@
    ],
    "levels": "5-15",
    "rate": "5%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 2
   },
   {
    "dex": 129,
@@ -542,7 +588,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 60,
@@ -554,7 +601,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 118,
@@ -566,7 +614,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 129,
@@ -578,7 +627,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 60,
@@ -590,7 +640,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 61,
@@ -602,7 +653,8 @@
    ],
    "levels": "20-30",
    "rate": "40%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 130,
@@ -614,7 +666,8 @@
    ],
    "levels": "15-25",
    "rate": "15%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 54,
@@ -625,7 +678,8 @@
    ],
    "levels": "15-35",
    "rate": "5%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   },
   {
    "dex": 79,
@@ -636,7 +690,8 @@
    ],
    "levels": "15-35",
    "rate": "5%",
-   "area": "Icefall Cave Entrance"
+   "area": "Icefall Cave Entrance",
+   "step": 20
   }
  ],
  "items": [

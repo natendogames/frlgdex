@@ -11,7 +11,8 @@
    ],
    "levels": "26-33",
    "rate": "55%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 79,
@@ -22,7 +23,8 @@
    ],
    "levels": "26-33",
    "rate": "55%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 41,
@@ -34,7 +36,8 @@
    ],
    "levels": "22-26",
    "rate": "34%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 42,
@@ -46,7 +49,8 @@
    ],
    "levels": "26-30",
    "rate": "11%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 54,
@@ -57,7 +61,8 @@
    ],
    "levels": "29-31",
    "rate": "40%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 7
   },
   {
    "dex": 79,
@@ -68,7 +73,8 @@
    ],
    "levels": "29-31",
    "rate": "40%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 7
   },
   {
    "dex": 41,
@@ -80,7 +86,8 @@
    ],
    "levels": "22-26",
    "rate": "34%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 7
   },
   {
    "dex": 42,
@@ -92,7 +99,8 @@
    ],
    "levels": "26-30",
    "rate": "11%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -104,7 +112,8 @@
    ],
    "levels": "28",
    "rate": "10%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 7
   },
   {
    "dex": 55,
@@ -115,7 +124,8 @@
    ],
    "levels": "33-35",
    "rate": "5%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 7
   },
   {
    "dex": 80,
@@ -126,7 +136,8 @@
    ],
    "levels": "33-35",
    "rate": "5%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 7
   },
   {
    "dex": 54,
@@ -137,7 +148,8 @@
    ],
    "levels": "30-32",
    "rate": "40%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 79,
@@ -148,7 +160,8 @@
    ],
    "levels": "30-32",
    "rate": "40%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 41,
@@ -160,7 +173,8 @@
    ],
    "levels": "22-24",
    "rate": "20%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -172,7 +186,8 @@
    ],
    "levels": "30-32",
    "rate": "20%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 42,
@@ -184,7 +199,8 @@
    ],
    "levels": "26-30",
    "rate": "10%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 55,
@@ -195,7 +211,8 @@
    ],
    "levels": "32-34",
    "rate": "10%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 80,
@@ -206,7 +223,8 @@
    ],
    "levels": "32-34",
    "rate": "10%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -218,7 +236,8 @@
    ],
    "levels": "30-32",
    "rate": "40%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 54,
@@ -229,7 +248,8 @@
    ],
    "levels": "30-32",
    "rate": "20%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 79,
@@ -240,7 +260,8 @@
    ],
    "levels": "30-32",
    "rate": "20%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 55,
@@ -251,7 +272,8 @@
    ],
    "levels": "32-34",
    "rate": "15%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 80,
@@ -262,7 +284,8 @@
    ],
    "levels": "32-34",
    "rate": "15%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 41,
@@ -274,7 +297,8 @@
    ],
    "levels": "24",
    "rate": "10%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 42,
@@ -286,7 +310,8 @@
    ],
    "levels": "26-30",
    "rate": "10%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 87,
@@ -298,7 +323,8 @@
    ],
    "levels": "32-34",
    "rate": "5%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -310,7 +336,8 @@
    ],
    "levels": "25-35",
    "rate": "60%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 98,
@@ -321,7 +348,8 @@
    ],
    "levels": "25-30",
    "rate": "30%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 116,
@@ -332,7 +360,8 @@
    ],
    "levels": "25-30",
    "rate": "30%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 87,
@@ -344,7 +373,8 @@
    ],
    "levels": "35-40",
    "rate": "5%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 54,
@@ -355,7 +385,8 @@
    ],
    "levels": "30-40",
    "rate": "4%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 79,
@@ -366,7 +397,8 @@
    ],
    "levels": "30-40",
    "rate": "4%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 55,
@@ -377,7 +409,8 @@
    ],
    "levels": "35-40",
    "rate": "1%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 80,
@@ -388,7 +421,8 @@
    ],
    "levels": "35-40",
    "rate": "1%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 2
   },
   {
    "dex": 129,
@@ -400,7 +434,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 98,
@@ -411,7 +446,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 116,
@@ -422,7 +458,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 98,
@@ -433,7 +470,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 116,
@@ -444,7 +482,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 129,
@@ -456,7 +495,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 98,
@@ -467,7 +507,8 @@
    ],
    "levels": "15-30",
    "rate": "80%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 116,
@@ -478,7 +519,8 @@
    ],
    "levels": "15-30",
    "rate": "80%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 130,
@@ -490,7 +532,8 @@
    ],
    "levels": "15-35",
    "rate": "16%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 54,
@@ -501,7 +544,8 @@
    ],
    "levels": "15-25",
    "rate": "4%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 79,
@@ -512,7 +556,8 @@
    ],
    "levels": "15-25",
    "rate": "4%",
-   "area": "B3F"
+   "area": "B3F",
+   "step": 20
   },
   {
    "dex": 86,
@@ -524,7 +569,8 @@
    ],
    "levels": "30-34",
    "rate": "50%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 7
   },
   {
    "dex": 42,
@@ -536,7 +582,8 @@
    ],
    "levels": "26-30",
    "rate": "15%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 7
   },
   {
    "dex": 55,
@@ -547,7 +594,8 @@
    ],
    "levels": "32-34",
    "rate": "15%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 7
   },
   {
    "dex": 80,
@@ -558,7 +606,8 @@
    ],
    "levels": "32-34",
    "rate": "15%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 7
   },
   {
    "dex": 54,
@@ -569,7 +618,8 @@
    ],
    "levels": "32",
    "rate": "10%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 7
   },
   {
    "dex": 79,
@@ -580,7 +630,8 @@
    ],
    "levels": "32",
    "rate": "10%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 7
   },
   {
    "dex": 87,
@@ -592,7 +643,8 @@
    ],
    "levels": "34-36",
    "rate": "10%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 7
   },
   {
    "dex": 86,
@@ -604,7 +656,8 @@
    ],
    "levels": "25-35",
    "rate": "60%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 98,
@@ -615,7 +668,8 @@
    ],
    "levels": "25-30",
    "rate": "30%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 116,
@@ -626,7 +680,8 @@
    ],
    "levels": "25-30",
    "rate": "30%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 87,
@@ -638,7 +693,8 @@
    ],
    "levels": "35-40",
    "rate": "5%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 54,
@@ -649,7 +705,8 @@
    ],
    "levels": "30-40",
    "rate": "4%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 79,
@@ -660,7 +717,8 @@
    ],
    "levels": "30-40",
    "rate": "4%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 55,
@@ -671,7 +729,8 @@
    ],
    "levels": "35-40",
    "rate": "1%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 80,
@@ -682,7 +741,8 @@
    ],
    "levels": "35-40",
    "rate": "1%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 2
   },
   {
    "dex": 129,
@@ -694,7 +754,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 98,
@@ -705,7 +766,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 116,
@@ -716,7 +778,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 98,
@@ -727,7 +790,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 116,
@@ -738,7 +802,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 129,
@@ -750,7 +815,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 98,
@@ -761,7 +827,8 @@
    ],
    "levels": "15-30",
    "rate": "80%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 116,
@@ -772,7 +839,8 @@
    ],
    "levels": "15-30",
    "rate": "80%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 130,
@@ -784,7 +852,8 @@
    ],
    "levels": "15-35",
    "rate": "16%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 54,
@@ -795,7 +864,8 @@
    ],
    "levels": "15-25",
    "rate": "4%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 79,
@@ -806,7 +876,8 @@
    ],
    "levels": "15-25",
    "rate": "4%",
-   "area": "B4F"
+   "area": "B4F",
+   "step": 20
   },
   {
    "dex": 144,

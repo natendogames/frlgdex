@@ -198,7 +198,7 @@ for e in we['encounters']:
                 method = next(ROD[k] for k, v in rates[field]['groups'].items() if idx in v)
             sp = slot['species'].replace('SPECIES_', '')
             key = (area, method, sp, ver)
-            agg = loc['_enc'].setdefault(key, {'rate': 0, 'min': 999, 'max': 0})
+            agg = loc['_enc'].setdefault(key, {'rate': 0, 'min': 999, 'max': 0, 'step': data.get('encounter_rate')})
             agg['rate'] += r[idx]; agg['min'] = min(agg['min'], slot['min_level']); agg['max'] = max(agg['max'], slot['max_level'])
 
 # item balls
@@ -362,10 +362,10 @@ for loc in locs.values():
     rows = collections.OrderedDict()
     for (area, method, sp, ver), a in loc.pop('_enc').items():
         lv = str(a['min']) if a['min'] == a['max'] else f"{a['min']}-{a['max']}"
-        rows.setdefault((area, method, sp, lv, a['rate']), []).append(ver)
+        rows.setdefault((area, method, sp, lv, a['rate'], a['step']), []).append(ver)
     wild = []
-    for (area, method, sp, lv, rate), vs in rows.items():
-        wild.append({**mon('SPECIES_' + sp), 'method': method, 'versions': sorted(set(vs), key=VERSIONS.index), 'levels': lv, 'rate': f'{rate}%', 'area': area})
+    for (area, method, sp, lv, rate, step), vs in rows.items():
+        wild.append({**mon('SPECIES_' + sp), 'method': method, 'versions': sorted(set(vs), key=VERSIONS.index), 'levels': lv, 'rate': f'{rate}%', 'area': area, **({'step': step} if step else {})})
     order = ['grass', 'surf', 'old-rod', 'good-rod', 'super-rod', 'rock-smash']
     wild.sort(key=lambda e: (e['area'], order.index(e['method']), -int(e['rate'][:-1]), e['dex']))
     loc['encounters'] = wild + loc['encounters']

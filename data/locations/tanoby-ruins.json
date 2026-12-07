@@ -11,7 +11,8 @@
    ],
    "levels": "5-40",
    "rate": "95%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 2
   },
   {
    "dex": 72,
@@ -22,7 +23,8 @@
    ],
    "levels": "5-35",
    "rate": "90%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 2
   },
   {
    "dex": 73,
@@ -34,7 +36,8 @@
    ],
    "levels": "35-40",
    "rate": "5%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 2
   },
   {
    "dex": 226,
@@ -45,7 +48,8 @@
    ],
    "levels": "35-40",
    "rate": "5%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 2
   },
   {
    "dex": 129,
@@ -57,7 +61,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 98,
@@ -68,7 +73,8 @@
    ],
    "levels": "5-15",
    "rate": "80%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 116,
@@ -79,7 +85,8 @@
    ],
    "levels": "5-15",
    "rate": "80%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 129,
@@ -91,7 +98,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 98,
@@ -102,7 +110,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 116,
@@ -113,7 +122,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 211,
@@ -124,7 +134,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 223,
@@ -135,7 +146,8 @@
    ],
    "levels": "15-25",
    "rate": "40%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 130,
@@ -147,7 +159,8 @@
    ],
    "levels": "15-25",
    "rate": "15%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 99,
@@ -158,7 +171,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 117,
@@ -169,7 +183,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 54,
@@ -180,7 +195,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 79,
@@ -191,7 +207,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "Tanoby Ruins"
+   "area": "Tanoby Ruins",
+   "step": 20
   },
   {
    "dex": 201,
@@ -203,7 +220,8 @@
    ],
    "levels": "25",
    "rate": "100%",
-   "area": "Tanoby Ruins Dilford Chamber"
+   "area": "Tanoby Ruins Dilford Chamber",
+   "step": 7
   },
   {
    "dex": 201,
@@ -215,7 +233,8 @@
    ],
    "levels": "25",
    "rate": "100%",
-   "area": "Tanoby Ruins Liptoo Chamber"
+   "area": "Tanoby Ruins Liptoo Chamber",
+   "step": 7
   },
   {
    "dex": 201,
@@ -227,7 +246,8 @@
    ],
    "levels": "25",
    "rate": "100%",
-   "area": "Tanoby Ruins Monean Chamber"
+   "area": "Tanoby Ruins Monean Chamber",
+   "step": 7
   },
   {
    "dex": 201,
@@ -239,7 +259,8 @@
    ],
    "levels": "25",
    "rate": "100%",
-   "area": "Tanoby Ruins Rixy Chamber"
+   "area": "Tanoby Ruins Rixy Chamber",
+   "step": 7
   },
   {
    "dex": 201,
@@ -251,7 +272,8 @@
    ],
    "levels": "25",
    "rate": "100%",
-   "area": "Tanoby Ruins Scufib Chamber"
+   "area": "Tanoby Ruins Scufib Chamber",
+   "step": 7
   },
   {
    "dex": 201,
@@ -263,7 +285,8 @@
    ],
    "levels": "25",
    "rate": "100%",
-   "area": "Tanoby Ruins Viapois Chamber"
+   "area": "Tanoby Ruins Viapois Chamber",
+   "step": 7
   },
   {
    "dex": 201,
@@ -275,7 +298,8 @@
    ],
    "levels": "25",
    "rate": "100%",
-   "area": "Tanoby Ruins Weepth Chamber"
+   "area": "Tanoby Ruins Weepth Chamber",
+   "step": 7
   }
  ],
  "items": [

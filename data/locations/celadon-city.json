@@ -11,7 +11,8 @@
    ],
    "levels": "5-40",
    "rate": "99%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 1
   },
   {
    "dex": 79,
@@ -22,7 +23,8 @@
    ],
    "levels": "5-40",
    "rate": "99%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 1
   },
   {
    "dex": 109,
@@ -34,7 +36,8 @@
    ],
    "levels": "30-40",
    "rate": "1%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 1
   },
   {
    "dex": 129,
@@ -46,7 +49,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 129,
@@ -58,7 +62,8 @@
    ],
    "levels": "5-15",
    "rate": "100%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 129,
@@ -70,7 +75,8 @@
    ],
    "levels": "15-35",
    "rate": "99%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 88,
@@ -82,7 +88,8 @@
    ],
    "levels": "30-40",
    "rate": "1%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 10
   },
   {
    "dex": 133,

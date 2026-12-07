@@ -12,7 +12,8 @@
    ],
    "levels": "2-5",
    "rate": "45%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 19,
@@ -24,7 +25,8 @@
    ],
    "levels": "2-5",
    "rate": "45%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 10,
@@ -36,7 +38,8 @@
    ],
    "levels": "4-5",
    "rate": "5%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 13,
@@ -48,7 +51,8 @@
    ],
    "levels": "4-5",
    "rate": "5%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 122,
