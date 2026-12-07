@@ -13,6 +13,7 @@ jobs:
           node-version: 20
       - run: node scripts/shared.js check
       - run: node tests/shell.js
+      - run: node tests/pagenav.js
       - run: node scripts/shared.js remote
         if: github.event_name == 'pull_request'
       - run: node tests/audit_battles.js --report audit-report.txt
