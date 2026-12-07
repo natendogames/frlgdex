@@ -88,7 +88,7 @@ Progress keys are `dex:<number>` for Pokémon and `<location-id>:item:<id>` or `
 
 ## Shared code
 
-`shared/` holds the code that is the same in the FireRed/LeafGreen, Emerald and Seaglass apps (catch plan, high-value flags, auto team, training picks, map drawing, game progress, world map, Up next). Per-game settings (badges, HMs, story events, shop balls, Safari Zone text) are in `game-config.js`. Don't edit a shared file in only one repo:
+`shared/` holds the code that is the same in the FireRed/LeafGreen, Emerald and Seaglass apps (catch plan, high-value flags, auto team, training picks, map drawing, game progress, world map, Up next, tools, builds, save import, town map, Nuzlocke/shiny/living dex). Per-game settings (badges, HMs, story events, shop balls, Safari Zone text, save layout, town map labels...) are in `game-config.js`. The identical build scripts (`scripts/mapdraw.py`, `worldmap.py`...) and about 25 tests are also held identical: the list is `MIRRORED` in `scripts/shared.js`. Don't edit a shared file in only one repo:
 
 1. edit `shared/<file>.js`, run `node scripts/shared.js write`;
 2. in the other two repos on a branch of the same name, run `node scripts/shared.js pull ../<this repo>`;

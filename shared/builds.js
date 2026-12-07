@@ -1,15 +1,8 @@
 'use strict';
 // Competitive builds on each Pokémon page: Smogon's ADV (Gen 3) sets from data/builds.json, with how to get every move
-// and item in this game. data/builds.json holds only Gen 3 facts so the Emerald app can share it; everything
-// game-specific is in BUILD_GAME and in the app's own data. Loaded after features.js; renderMon calls buildsSection().
+// and item in this game. data/builds.json holds only Gen 3 facts so all three apps share it; everything
+// game-specific is in BUILD_GAME (game-config.js) and in the app's own data. Loaded after features.js; renderMon calls buildsSection().
 
-const BUILD_GAME = {
-  name: 'FireRed and LeafGreen',
-  short: 'FRLG',
-  // where a Gen 3 tutor move this game doesn't teach can be learned instead
-  otherTutors: 'Emerald or Pokémon XD',
-  otherGames: 'Ruby, Sapphire or Emerald',
-};
 const FORMAT_INFO = {
   ubers: 'Ubers: anything goes, legendaries included',
   ou: 'OU (OverUsed): the main singles tier',
