@@ -13,7 +13,7 @@ const fails = [], fail = m => fails.push(m);
     if (!r) return fail(`loc ${id}: no neighbours`);
     if ((r.prev?.href || null) !== (i ? `#/loc/${ids[i - 1]}` : null)) fail(`loc ${id}: wrong previous`);
     if ((r.next?.href || null) !== (i < ids.length - 1 ? `#/loc/${ids[i + 1]}` : null)) fail(`loc ${id}: wrong next`);
-    const h = html('loc', id, 'top');
+    const h = html('loc', id, 'bottom');
     if ((h.match(/data-pagenav/g) || []).length !== (i && i < ids.length - 1 ? 2 : 1)) fail(`loc ${id}: wrong button count`);
   });
   for (let n = 1; n <= state.dex.length; n++) {
@@ -21,13 +21,15 @@ const fails = [], fail = m => fails.push(m);
     if ((r.prev ? r.prev.href : null) !== (n > 1 ? `#/mon/${n - 1}` : null) || (r.next ? r.next.href : null) !== (n < state.dex.length ? `#/mon/${n + 1}` : null)) fail(`mon ${n}: wrong neighbours`);
   }
   if (nb('loc', 'nowhere') || nb('mon', '0') || nb('dex')) fail('unknown pages must have no nav');
-  // drawn on both ends of a rendered place page, once
+  // drawn once at the bottom of a rendered place page, once
   app.ctx.location.hash = `#/loc/${ids[1]}`; app.route();
   const v = app.view.innerHTML;
-  if ((v.match(/class="pagenav"/g) || []).length !== 2) fail('place page should have a nav at top and bottom');
-  if (!v.startsWith('<nav class="pagenav"')) fail('nav not at the top');
+  if ((v.match(/class="pagenav"/g) || []).length !== 1) fail('place page should have one nav');
+  if (!v.trimEnd().endsWith('</nav>') || !v.includes('class="pagenav"')) fail('nav not at the bottom');
+  app.ctx.location.hash = '#/tools'; app.route();
+  if ((app.view.innerHTML || '').includes('class="pagenav"')) fail('tools page must have no nav');
   app.route();
-  if ((app.view.innerHTML.match(/class="pagenav"/g) || []).length !== 2) fail('re-render duplicated the nav');
+  if ((app.view.innerHTML.match(/class="pagenav"/g) || []).length !== 1) fail('re-render duplicated the nav');
   console.log(`${ids.length} places and ${state.dex.length} Pokémon checked`);
   if (fails.length) { console.error(fails.slice(0, 30).join('\n')); process.exit(1); }
   console.log('page nav OK');

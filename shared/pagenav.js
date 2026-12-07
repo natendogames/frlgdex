@@ -1,5 +1,5 @@
 'use strict';
-// Previous / Next buttons at the top and bottom of place pages (story order, as the Routes list) and Pokémon pages
+// Previous / Next buttons at the bottom of place pages (story order, as the Routes list) and Pokémon pages
 // (Pokédex order), so you can step through them without going back to the menu. Shows the neighbour's name.
 // Pure navigation: no saved state. Loaded after app.js; draws itself through AFTER_RENDER.
 function pageNeighbours(page, id) {
@@ -24,9 +24,9 @@ function pageNavHtml(page, id, pos) {
   return `<nav class="pagenav" data-pos="${pos}" aria-label="Previous and next page">${btn(nb.prev, 'prev')}${btn(nb.next, 'next')}</nav>`;
 }
 AFTER_RENDER.push((page, id) => {
-  const nav = pageNavHtml(page, id, 'top');
+  const nav = pageNavHtml(page, id, 'bottom');
   if (!nav || typeof view.innerHTML !== 'string' || view.innerHTML.includes('class="pagenav"')) return;
-  view.innerHTML = nav + view.innerHTML + pageNavHtml(page, id, 'bottom');
+  view.innerHTML += nav;
 });
 // stepping to a neighbour replaces the history entry, so Back still returns to where you came from, not through every page you flipped past
 view.addEventListener('click', e => {
