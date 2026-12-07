@@ -29,7 +29,7 @@ AFTER_RENDER.push((page, id) => {
   view.innerHTML += nav;
 });
 // stepping to a neighbour replaces the history entry, so Back still returns to where you came from, not through every page you flipped past
-view.addEventListener('click', e => {
+document.addEventListener('click', e => {
   const a = e.target.closest?.('[data-pagenav]');
   if (!a) return;
   e.preventDefault();
