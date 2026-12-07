@@ -1,1 +1,1 @@
-["features.js", "tools.js", "trackers.js", "modes.js", "saveimport.js", "map.js", "catchplan.js", "builds.js", "highvalue.js", "autoteam.js", "grind.js", "itemmap.js", "progress.js", "worldmap.js"]
+["features.js", "tools.js", "trackers.js", "modes.js", "saveimport.js", "map.js", "game-config.js", "shared/catchplan.js", "shared/highvalue.js", "shared/autoteam.js", "shared/grind.js", "shared/itemmap.js", "shared/progress.js", "shared/upnext.js", "shared/worldmap.js", "builds.js"]

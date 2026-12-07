@@ -85,3 +85,11 @@ suggestion. GitHub Actions runs it on every push and pull request.
 `node tests/high_value.js` checks the ★ "worth catching" flags on route, Pokédex and Pokémon pages: they only name your next key battles (up to the second Gym Leader you haven't beaten), never a legendary or a Pokémon you already have, and only one you can catch by then. `node tests/later_hidden.js` checks nothing marked "come back later" shows on a first visit. `node tests/missables.js` checks the Before you leave card only lists gifts you could walk past, never one handed over in a scene (found from the game's scripts by `scripts/scenes.py`) or one the story needs.
 
 Progress keys are `dex:<number>` for Pokémon and `<location-id>:item:<id>` or `<location-id>:gift:<id>` for checklists, so keep ids stable.
+
+## Shared code
+
+`shared/` holds the code that is the same in the FireRed/LeafGreen, Emerald and Seaglass apps (catch plan, high-value flags, auto team, training picks, map drawing, game progress, world map, Up next). Per-game settings (badges, HMs, story events, shop balls, Safari Zone text) are in `game-config.js`. Don't edit a shared file in only one repo:
+
+1. edit `shared/<file>.js`, run `node scripts/shared.js write`;
+2. in the other two repos on a branch of the same name, run `node scripts/shared.js pull ../<this repo>`;
+3. CI (`node scripts/shared.js check` and, on pull requests, `remote`) fails if the files differ between the repos.

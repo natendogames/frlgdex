@@ -5,9 +5,6 @@
 // Ball is never part of a plan. Loaded after tools.js (uses catchChance from features.js).
 
 // Balls sold in shops, with the earliest story point you can buy each one
-const SHOP_WHEN = { 'After rescuing Lostelle': () => stageOf('berry-forest') + 0.5, 'After you become Champion': () => stageOf('pokemon-league') + 0.5,
-  'After linking with Ruby or Sapphire': () => stageOf('tanoby-ruins') };
-const CATCH_BALLS = ['Poké Ball', 'Great Ball', 'Ultra Ball', 'Repeat Ball', 'Timer Ball'];
 function ballShops() {
   if (state.ballShops) return state.ballShops;
   const out = {};
@@ -18,14 +15,18 @@ function ballShops() {
   }
   return (state.ballShops = out);
 }
-// Balls you can have by a story point. Poké Balls always count: Professor Oak hands you five before the first mart.
+// Balls you can have by a story point. Poké Balls always count: Oldale Town's mart sells them before your first wild catch.
 function ballsBy(stage) {
   const sh = ballShops();
   return CATCH_BALLS.filter(b => b === 'Poké Ball' || (sh[b] && sh[b].at <= stage)).map(b => ({ name: b, ...(sh[b] || { price: 200 }) }));
 }
 // The multiplier a ball gives against this Pokémon. Timer Ball: turns already passed in the battle.
-function ballMult(ball, dex, turns = 0) {
+// Net Ball: 3x on Water and Bug types. Nest Ball: better the lower its level. Dive Ball: 3.5x underwater.
+function ballMult(ball, dex, turns = 0, ctx = {}) {
   if (ball === 'Great Ball' || ball === 'Safari Ball') return 1.5;
+  if (ball === 'Net Ball') return mon(dex).types.some(t => t === 'Water' || t === 'Bug') ? 3 : 1;
+  if (ball === 'Nest Ball') return Math.max(1, (40 - (ctx.level || 40)) / 10);
+  if (ball === 'Dive Ball') return ctx.method === 'dive' || ctx.method === 'scuba' ? 3.5 : 1;
   if (ball === 'Ultra Ball') return 2;
   if (ball === 'Repeat Ball') return isCaught(dex) ? 3 : 1;
   if (ball === 'Timer Ball') return Math.min(4, (turns + 10) / 10);
@@ -127,24 +128,23 @@ function renderCatchPlan(locId, dexArg) {
   // the link can name the method (#/catch/route-25/60.super-rod): fishing with a better rod comes later in the story
   const how = String(dexArg).split('.')[1];
   const here = loc ? loc.encounters.filter(x => x.dex === dex) : [];
-  const e = here.find(x => inVersion(x) && (!how || x.method === how)) || here.find(x => inVersion(x)) || here[0];
+  // the same Pokémon can be listed twice with one method (a room that opens later): plan for the first one you reach
+  const first = list => list.slice().sort((a, b) => encStage(loc.id, a) - encStage(loc.id, b))[0];
+  const e = first(here.filter(x => inVersion(x) && (!how || x.method === how))) || first(here.filter(x => inVersion(x))) || here[0];
   setHeader(`Catch ${p.name}`, true, 'routes');
   const [lo, hi] = String(e?.levels || '5').split('-').map(x => parseInt(x, 10));
   const minL = lo || 5, maxL = hi || minL, midL = Math.round((minL + maxL) / 2);
   const stage = Math.max(loc ? (e ? encStage(loc.id, e) : stageOf(loc.id)) : 0, currentStage());
   const rate = p.catchRate || 0;
+  const ctx = { level: midL, method: e?.method };
   let html = `<div class="card"><b>${esc(p.name)}</b> ${types(dex)}${infoLink(dex)}
     <div class="note">${loc ? `<a href="#/loc/${loc.id}">${esc(loc.name)}</a>` : ''}${e ? ` · ${esc(METHOD_LABEL[e.method] || e.method)}${e.levels ? ` · Lv ${esc(e.levels)}` : ''}${e.rate ? ` · ${esc(e.rate)}` : ''}` : ''}</div>
     <p class="note">Catch rate <b>${rate}</b> of 255 (${rate >= 190 ? 'easy' : rate >= 100 ? 'fairly easy' : rate >= 45 ? 'average' : rate >= 25 ? 'hard' : 'very hard'}).${isCaught(dex) ? ' You have one already.' : ''}</p></div>`;
 
-  // Safari Zone: no battling, so only Safari Balls, rocks and bait
+  // Safari Zone: no battling, so only Safari Balls and Pokéblocks
   if (loc?.id === 'safari-zone') {
     const c = catchChance(rate, 1.5, 1, 1), flee = Math.min(100, Math.floor((p.safariFlee || 0) * 100 / 1275) * 5);
-    const rock = catchChance(Math.min(255, rate * 2), 1.5, 1, 1);
-    html += `<h2>Safari Zone plan</h2><div class="card"><table class="mini"><tr><td>Safari Ball, each throw</td><td><b>${fmtPct(c)}</b> (${throwsText(c)})</td></tr>
-      <tr><td>Chance it runs each turn</td><td><b>about ${flee}%</b></td></tr><tr><td>After a rock</td><td>about ${fmtPct(rock)} a throw, but it runs about twice as often</td></tr></table>
-      <p class="note"><b>Recommended:</b> ${flee >= 40 && c < 0.3 ? 'it runs often, so throw a Safari Ball every turn and hope. Rocks make it run even sooner.' : flee <= 15 ? "it rarely runs, so a rock first, then Safari Balls, gives the best odds." : 'throw Safari Balls every turn. Bait makes it stay longer but halves the odds, so it rarely helps.'}
-      You get 30 Safari Balls and 600 steps a visit. You can't battle or use your own balls here.</p></div>`;
+    html += safariPlanHtml(p, rate, c, flee);
     view.innerHTML = html;
     return;
   }
@@ -175,8 +175,8 @@ function renderCatchPlan(locId, dexArg) {
   // Odds table: each ball you can buy by now, in the usual situations
   const red = Math.max(1 / avg.hp, 0.2);
   const rows = [['Full HP', 1, 1], ['Full HP, asleep', 1, 2], ['Red HP (about 1/5)', red, 1], ['Red HP, paralysed', red, 1.5], ['Red HP, asleep', red, 2], ['1 HP, asleep', 1 / avg.hp, 2]];
-  const cell = (b, hp, st, turns) => { const c = catchChance(rate, ballMult(b.name, dex, turns), hp, st); return `<b>${fmtPct(c)}</b><div class="note">${avgThrows(c) === Infinity ? '—' : `~${throwsN(c)}`}</div>`; };
-  const ballHead = b => `${esc(b.name)}${b.name === 'Repeat Ball' ? `<div class="note">${isCaught(dex) ? '3×: you have one' : 'no bonus yet'}</div>` : b.name === 'Timer Ball' ? '<div class="note">turn 1</div>' : ''}`;
+  const cell = (b, hp, st, turns) => { const c = catchChance(rate, ballMult(b.name, dex, turns, ctx), hp, st); return `<b>${fmtPct(c)}</b><div class="note">${avgThrows(c) === Infinity ? '—' : `~${throwsN(c)}`}</div>`; };
+  const ballHead = b => `${esc(b.name)}${b.name === 'Repeat Ball' ? `<div class="note">${isCaught(dex) ? '3×: you have one' : 'no bonus yet'}</div>` : b.name === 'Timer Ball' ? '<div class="note">turn 1</div>' : ['Net Ball', 'Nest Ball', 'Dive Ball'].includes(b.name) ? `<div class="note">${ballMult(b.name, dex, 0, ctx) > 1 ? `${Math.round(ballMult(b.name, dex, 0, ctx) * 10) / 10}× here` : 'no bonus here'}</div>` : ''}`;
   html += `<h2>Balls you can buy by now</h2><div class="card"><p class="note">Shops by ${esc(state.index[Math.min(state.index.length - 1, Math.floor(stage))].name)} in the story sell: ${balls.map(b => `${esc(b.name)} (${money(b.price)}${b.loc ? `, ${esc(state.locations[b.loc]?.name || b.loc)}` : ''})`).join(', ')}.</p>
     <div class="scrollx"><table class="mini catchtbl"><tr><th></th>${balls.map(b => `<th>${ballHead(b)}</th>`).join('')}</tr>
     ${rows.map(([label, hp, st]) => `<tr><td>${label}</td>${balls.map(b => `<td>${cell(b, hp, st, 0)}</td>`).join('')}</tr>`).join('')}</table></div>
@@ -213,8 +213,8 @@ function renderCatchPlan(locId, dexArg) {
   else steps.push(weaken, statusStep);
   const planSteps = steps.filter(Boolean);
   const hpUsed = teleports ? 1 : hpBest, stUsed = teleports && !outspeeds ? 1 : status;
-  const plain = b => catchChance(rate, ballMult(b.name, dex), 1, 1);
-  const bestP = b => catchChance(rate, ballMult(b.name, dex, b.name === 'Timer Ball' ? planSteps.length : 0), hpUsed, stUsed);
+  const plain = b => catchChance(rate, ballMult(b.name, dex, 0, ctx), 1, 1);
+  const bestP = b => catchChance(rate, ballMult(b.name, dex, b.name === 'Timer Ball' ? planSteps.length : 0, ctx), hpUsed, stUsed);
   const join = list => cap(list.join(', then '));
   const cards = balls.map(b => {
     const p0 = plain(b), p1 = bestP(b), n90 = throwsFor90(p1);
