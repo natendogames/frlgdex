@@ -31,7 +31,7 @@ function visible(h) {
     app.ctx.location.hash = `#/loc/${l.id}`; app.route();
     const h = visible(app.view.innerHTML || '');
     // every "come back later" section sits at the bottom, under one heading, after everything for this visit
-    { const raw = app.view.innerHTML || '', head = raw.indexOf('class="laterhead"'), firstSect = raw.indexOf('data-sect');
+    { const raw = (app.view.innerHTML || '').replace(/<nav class="pagenav"[\s\S]*?<\/nav>/, ''), head = raw.indexOf('class="laterhead"'), firstSect = raw.indexOf('data-sect');
       if (firstSect >= 0 && !(head >= 0 && head < firstSect)) fail(`${l.id}: a "come back later" section shows above the first-visit sections`);
       if (head >= 0) { // after the heading: only "come back later" sections
         let rest = raw.slice(raw.indexOf('</h2>', head) + 5), depth = 0, out = '', from = 0;
