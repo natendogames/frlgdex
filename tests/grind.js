@@ -34,8 +34,10 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
     }
     app.ctx.location.hash = `#/loc/${l.id}`; app.route(true);
     const has = view.innerHTML.includes('Best Pokémon to train on here');
-    if (picks.length) { shown++; ok(has, `${l.id}: the training card is on the page`); for (const x of picks) ok(view.innerHTML.includes(`About ${x.exp} EXP a battle`), `${l.id}: ${x.e.name} EXP shown`); }
+    if (l.id === 'safari-zone') ok(!has, 'no training card in the Safari Zone: you cannot fight there');
+    else if (picks.length) { shown++; ok(has, `${l.id}: the training card is on the page`); for (const x of picks) ok(view.innerHTML.includes(`About ${x.exp} EXP a battle`), `${l.id}: ${x.e.name} EXP shown`); }
   }
+  ok(!get('grindRoutes')({ dex: 56, level: 50, moves: get('bestMoves')(56, 50), me: get('battler')(56, 50, get('PLAYER_IV'), get('bestMoves')(56, 50)) }, 999).some(r => r.loc === 'safari-zone'), 'the Safari Zone is never a training route');
   ok(shown > 20, `training card shown on ${shown} places`);
   // the Training spots page: only places you reach before the battle, and an EV ranking only lists that stat
   const grindSpots = get('grindSpots');
@@ -73,6 +75,8 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
           }
           // Surf, rod and Rock Smash slots only count once you can use them (a fresh save can't yet)
           ok(![...o.good, ...o.bad].some(x => ['old-rod', 'good-rod', 'super-rod', 'surf', 'rock-smash', 'dive'].includes(x.e.method) && !get('encOpen')(o.loc, x.e)), `${t.name}: ${app.mon(r.m.dex).name} route ${o.loc} counts a slot you can't reach yet`);
+          // one floor/area and one kind of encounter at a time: you stand in one of them
+          ok([...o.good, ...o.bad].every(x => (x.e.area || '') === o.area && x.e.method === o.method), `${t.name}: route ${o.loc} mixes areas or methods`);
           // the one route is the best of every reachable place
           const all = get('grindRoutes')(r.m, st, rows.map(y => y.m).filter(y => y !== r.m));
           ok(all.every(y => y.rank <= o.rank + 1e-9), `${t.name}: ${app.mon(r.m.dex).name} route is the top score`);
@@ -103,9 +107,7 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
         ok(s22 && s22.score > r22.score, 'Route 22 scores higher for Mankey when Pikachu can cover Spearow');
         ok(s22 && s22.bad.find(x => x.e.name === 'Spearow')?.swap?.m.dex === 25, 'Spearow on Route 22 is covered by swapping in Pikachu');
         ok(rs2[0].loc === 'route-22', 'Route 22 is still the one route with Pikachu on the team');
-        if (r1) ok(r1.bad.some(x => x.e.name === 'Pidgey'), 'Pidgey on Route 1 is a bad matchup for Mankey');
-        // a route with several good slots beats the same good slot among bad ones
-        ok(r22 && r1 && r22.chance > r1.chance, 'Route 22 has more good encounters than Route 1');
+        ok(r22 && r1 && r22.score > r1.score * 1.2, 'Route 22 clearly beats Route 1 in EXP an hour');
       }
       app.ctx.location.hash = '#/tools/train'; app.route(true);
       // everything is "can I get there right now": with the story position set at the first place, no later place is offered

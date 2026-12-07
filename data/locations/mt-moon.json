@@ -12,7 +12,8 @@
    ],
    "levels": "7-10",
    "rate": "69%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -24,7 +25,8 @@
    ],
    "levels": "7-9",
    "rate": "25%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 46,
@@ -36,7 +38,8 @@
    ],
    "levels": "8",
    "rate": "5%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 35,
@@ -48,7 +51,8 @@
    ],
    "levels": "8",
    "rate": "1%",
-   "area": "1F"
+   "area": "1F",
+   "step": 7
   },
   {
    "dex": 46,
@@ -60,7 +64,8 @@
    ],
    "levels": "5-10",
    "rate": "100%",
-   "area": "B1F"
+   "area": "B1F",
+   "step": 5
   },
   {
    "dex": 41,
@@ -72,7 +77,8 @@
    ],
    "levels": "8-11",
    "rate": "49%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -84,7 +90,8 @@
    ],
    "levels": "9-10",
    "rate": "30%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 46,
@@ -96,7 +103,8 @@
    ],
    "levels": "10-12",
    "rate": "15%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   },
   {
    "dex": 35,
@@ -108,7 +116,8 @@
    ],
    "levels": "10-12",
    "rate": "6%",
-   "area": "B2F"
+   "area": "B2F",
+   "step": 7
   }
  ],
  "items": [

@@ -12,7 +12,8 @@
    ],
    "levels": "17-28",
    "rate": "100%",
-   "area": "North"
+   "area": "North",
+   "step": 14
   },
   {
    "dex": 72,
@@ -24,7 +25,8 @@
    ],
    "levels": "5-40",
    "rate": "100%",
-   "area": "North"
+   "area": "North",
+   "step": 2
   },
   {
    "dex": 129,
@@ -36,7 +38,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 98,
@@ -47,7 +50,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 116,
@@ -58,7 +62,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 98,
@@ -69,7 +74,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 116,
@@ -80,7 +86,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 129,
@@ -92,7 +99,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 98,
@@ -103,7 +111,8 @@
    ],
    "levels": "15-25",
    "rate": "80%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 116,
@@ -114,7 +123,8 @@
    ],
    "levels": "15-25",
    "rate": "80%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 130,
@@ -126,7 +136,8 @@
    ],
    "levels": "15-25",
    "rate": "15%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 99,
@@ -137,7 +148,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 117,
@@ -148,7 +160,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 54,
@@ -159,7 +172,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 79,
@@ -170,7 +184,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "North"
+   "area": "North",
+   "step": 20
   },
   {
    "dex": 114,
@@ -182,7 +197,8 @@
    ],
    "levels": "17-28",
    "rate": "100%",
-   "area": "South"
+   "area": "South",
+   "step": 14
   },
   {
    "dex": 72,
@@ -194,7 +210,8 @@
    ],
    "levels": "5-40",
    "rate": "100%",
-   "area": "South"
+   "area": "South",
+   "step": 2
   },
   {
    "dex": 129,
@@ -206,7 +223,8 @@
    ],
    "levels": "5",
    "rate": "100%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 98,
@@ -217,7 +235,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 116,
@@ -228,7 +247,8 @@
    ],
    "levels": "5-15",
    "rate": "60%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 98,
@@ -239,7 +259,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 116,
@@ -250,7 +271,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 129,
@@ -262,7 +284,8 @@
    ],
    "levels": "5-15",
    "rate": "20%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 98,
@@ -273,7 +296,8 @@
    ],
    "levels": "15-25",
    "rate": "80%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 116,
@@ -284,7 +308,8 @@
    ],
    "levels": "15-25",
    "rate": "80%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 130,
@@ -296,7 +321,8 @@
    ],
    "levels": "15-25",
    "rate": "15%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 99,
@@ -307,7 +333,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 117,
@@ -318,7 +345,8 @@
    ],
    "levels": "25-35",
    "rate": "4%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 54,
@@ -329,7 +357,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   },
   {
    "dex": 79,
@@ -340,7 +369,8 @@
    ],
    "levels": "25-35",
    "rate": "1%",
-   "area": "South"
+   "area": "South",
+   "step": 20
   }
  ],
  "items": [

@@ -12,7 +12,8 @@
    ],
    "levels": "30-36",
    "rate": "35%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 22,
@@ -24,7 +25,8 @@
    ],
    "levels": "38-40",
    "rate": "25%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 21,
@@ -35,7 +37,8 @@
    ],
    "levels": "30-32",
    "rate": "15%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 21,
@@ -46,7 +49,8 @@
    ],
    "levels": "32",
    "rate": "10%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 66,
@@ -58,7 +62,8 @@
    ],
    "levels": "35",
    "rate": "10%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 74,
@@ -70,7 +75,8 @@
    ],
    "levels": "33",
    "rate": "10%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 78,
@@ -82,7 +88,8 @@
    ],
    "levels": "39-42",
    "rate": "5%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 126,
@@ -93,7 +100,8 @@
    ],
    "levels": "38-40",
    "rate": "5%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 21
   },
   {
    "dex": 74,
@@ -105,7 +113,8 @@
    ],
    "levels": "5-30",
    "rate": "95%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 50
   },
   {
    "dex": 75,
@@ -117,7 +126,8 @@
    ],
    "levels": "25-40",
    "rate": "5%",
-   "area": "Exterior"
+   "area": "Exterior",
+   "step": 50
   },
   {
    "dex": 74,
@@ -129,7 +139,8 @@
    ],
    "levels": "32-40",
    "rate": "50%",
-   "area": "Ruby Path 1F"
+   "area": "Ruby Path 1F",
+   "step": 7
   },
   {
    "dex": 66,
@@ -141,7 +152,8 @@
    ],
    "levels": "34-38",
    "rate": "40%",
-   "area": "Ruby Path 1F"
+   "area": "Ruby Path 1F",
+   "step": 7
   },
   {
    "dex": 67,
@@ -153,7 +165,8 @@
    ],
    "levels": "40-42",
    "rate": "10%",
-   "area": "Ruby Path 1F"
+   "area": "Ruby Path 1F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -165,7 +178,8 @@
    ],
    "levels": "25-40",
    "rate": "65%",
-   "area": "Ruby Path 1F"
+   "area": "Ruby Path 1F",
+   "step": 50
   },
   {
    "dex": 75,
@@ -177,7 +191,8 @@
    ],
    "levels": "30-50",
    "rate": "35%",
-   "area": "Ruby Path 1F"
+   "area": "Ruby Path 1F",
+   "step": 50
   },
   {
    "dex": 74,
@@ -189,7 +204,8 @@
    ],
    "levels": "34-42",
    "rate": "70%",
-   "area": "Ruby Path B1F"
+   "area": "Ruby Path B1F",
+   "step": 7
   },
   {
    "dex": 218,
@@ -201,7 +217,8 @@
    ],
    "levels": "24-30",
    "rate": "30%",
-   "area": "Ruby Path B1F"
+   "area": "Ruby Path B1F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -213,7 +230,8 @@
    ],
    "levels": "25-40",
    "rate": "65%",
-   "area": "Ruby Path B1F"
+   "area": "Ruby Path B1F",
+   "step": 50
   },
   {
    "dex": 75,
@@ -225,7 +243,8 @@
    ],
    "levels": "30-50",
    "rate": "35%",
-   "area": "Ruby Path B1F"
+   "area": "Ruby Path B1F",
+   "step": 50
   },
   {
    "dex": 218,
@@ -237,7 +256,8 @@
    ],
    "levels": "22-32",
    "rate": "60%",
-   "area": "Ruby Path B1F Stairs"
+   "area": "Ruby Path B1F Stairs",
+   "step": 7
   },
   {
    "dex": 74,
@@ -249,7 +269,8 @@
    ],
    "levels": "40-44",
    "rate": "40%",
-   "area": "Ruby Path B1F Stairs"
+   "area": "Ruby Path B1F Stairs",
+   "step": 7
   },
   {
    "dex": 74,
@@ -261,7 +282,8 @@
    ],
    "levels": "25-40",
    "rate": "65%",
-   "area": "Ruby Path B1F Stairs"
+   "area": "Ruby Path B1F Stairs",
+   "step": 50
   },
   {
    "dex": 75,
@@ -273,7 +295,8 @@
    ],
    "levels": "30-50",
    "rate": "35%",
-   "area": "Ruby Path B1F Stairs"
+   "area": "Ruby Path B1F Stairs",
+   "step": 50
   },
   {
    "dex": 218,
@@ -285,7 +308,8 @@
    ],
    "levels": "22-32",
    "rate": "60%",
-   "area": "Ruby Path B2F"
+   "area": "Ruby Path B2F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -297,7 +321,8 @@
    ],
    "levels": "40-44",
    "rate": "40%",
-   "area": "Ruby Path B2F"
+   "area": "Ruby Path B2F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -309,7 +334,8 @@
    ],
    "levels": "25-40",
    "rate": "65%",
-   "area": "Ruby Path B2F"
+   "area": "Ruby Path B2F",
+   "step": 50
   },
   {
    "dex": 75,
@@ -321,7 +347,8 @@
    ],
    "levels": "30-50",
    "rate": "35%",
-   "area": "Ruby Path B2F"
+   "area": "Ruby Path B2F",
+   "step": 50
   },
   {
    "dex": 74,
@@ -333,7 +360,8 @@
    ],
    "levels": "34-42",
    "rate": "70%",
-   "area": "Ruby Path B2F Stairs"
+   "area": "Ruby Path B2F Stairs",
+   "step": 7
   },
   {
    "dex": 218,
@@ -345,7 +373,8 @@
    ],
    "levels": "24-30",
    "rate": "30%",
-   "area": "Ruby Path B2F Stairs"
+   "area": "Ruby Path B2F Stairs",
+   "step": 7
   },
   {
    "dex": 74,
@@ -357,7 +386,8 @@
    ],
    "levels": "25-40",
    "rate": "65%",
-   "area": "Ruby Path B2F Stairs"
+   "area": "Ruby Path B2F Stairs",
+   "step": 50
   },
   {
    "dex": 75,
@@ -369,7 +399,8 @@
    ],
    "levels": "30-50",
    "rate": "35%",
-   "area": "Ruby Path B2F Stairs"
+   "area": "Ruby Path B2F Stairs",
+   "step": 50
   },
   {
    "dex": 218,
@@ -381,7 +412,8 @@
    ],
    "levels": "18-36",
    "rate": "100%",
-   "area": "Ruby Path B3F"
+   "area": "Ruby Path B3F",
+   "step": 7
   },
   {
    "dex": 218,
@@ -393,7 +425,8 @@
    ],
    "levels": "15-35",
    "rate": "90%",
-   "area": "Ruby Path B3F"
+   "area": "Ruby Path B3F",
+   "step": 50
   },
   {
    "dex": 219,
@@ -405,7 +438,8 @@
    ],
    "levels": "25-45",
    "rate": "10%",
-   "area": "Ruby Path B3F"
+   "area": "Ruby Path B3F",
+   "step": 50
   },
   {
    "dex": 66,
@@ -417,7 +451,8 @@
    ],
    "levels": "31-39",
    "rate": "50%",
-   "area": "Summit Path 1F"
+   "area": "Summit Path 1F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -429,7 +464,8 @@
    ],
    "levels": "29-37",
    "rate": "50%",
-   "area": "Summit Path 1F"
+   "area": "Summit Path 1F",
+   "step": 7
   },
   {
    "dex": 66,
@@ -441,7 +477,8 @@
    ],
    "levels": "32-36",
    "rate": "40%",
-   "area": "Summit Path 2F"
+   "area": "Summit Path 2F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -453,7 +490,8 @@
    ],
    "levels": "30-34",
    "rate": "40%",
-   "area": "Summit Path 2F"
+   "area": "Summit Path 2F",
+   "step": 7
   },
   {
    "dex": 67,
@@ -465,7 +503,8 @@
    ],
    "levels": "38-40",
    "rate": "20%",
-   "area": "Summit Path 2F"
+   "area": "Summit Path 2F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -477,7 +516,8 @@
    ],
    "levels": "5-30",
    "rate": "95%",
-   "area": "Summit Path 2F"
+   "area": "Summit Path 2F",
+   "step": 50
   },
   {
    "dex": 75,
@@ -489,7 +529,8 @@
    ],
    "levels": "25-40",
    "rate": "5%",
-   "area": "Summit Path 2F"
+   "area": "Summit Path 2F",
+   "step": 50
   },
   {
    "dex": 66,
@@ -501,7 +542,8 @@
    ],
    "levels": "31-39",
    "rate": "50%",
-   "area": "Summit Path 3F"
+   "area": "Summit Path 3F",
+   "step": 7
   },
   {
    "dex": 74,
@@ -513,7 +555,8 @@
    ],
    "levels": "29-37",
    "rate": "50%",
-   "area": "Summit Path 3F"
+   "area": "Summit Path 3F",
+   "step": 7
   },
   {
    "dex": 146,

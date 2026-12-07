@@ -68,3 +68,6 @@ const MAP_CFG = { host: { 'ember-spa': 'kindle-road', 'pokemon-league': 'indigo-
 const MODE_CFG = { livingDefault: 'national', keyBattle: t => /^(leader|elite|champion)/.test(t.id),
   shinyNote: `There's no Shiny Charm or Masuda method in FireRed and LeafGreen.`,
   livingScopes: () => [{ id: 'kanto', label: 'Kanto 151', pick: p => p.dex <= 151 }, { id: 'national', label: 'National 386', pick: () => true }] };
+
+// Wild encounters: the game's encounter-rate byte divided by this is the chance of a battle on each step in grass or water (Gen 3: rate×16/1600 in FireRed/LeafGreen, rate×16/2880 in Emerald)
+const STEP_DIV = 100;

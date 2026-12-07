@@ -12,7 +12,8 @@
    ],
    "levels": "24-28",
    "rate": "35%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 21,
@@ -24,7 +25,8 @@
    ],
    "levels": "20-22",
    "rate": "30%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 20,
@@ -36,7 +38,8 @@
    ],
    "levels": "25-29",
    "rate": "15%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 22,
@@ -48,7 +51,8 @@
    ],
    "levels": "25-29",
    "rate": "15%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 19,
@@ -60,7 +64,8 @@
    ],
    "levels": "22",
    "rate": "5%",
-   "area": "Outside"
+   "area": "Outside",
+   "step": 21
   },
   {
    "dex": 108,
