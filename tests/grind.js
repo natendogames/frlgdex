@@ -43,6 +43,7 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
   const exp = grindSpots(st, -1);
   ok(exp.length > 0, 'training spots before the first gym');
   ok(exp.every(x => app.stageOf(x.loc) <= st && encStage(x.loc, x.e) <= st), 'training spots are all reachable before the first gym');
+  ok(exp.every(x => !['old-rod', 'good-rod', 'super-rod', 'surf', 'rock-smash', 'dive'].includes(x.e.method) || get('encOpen')(x.loc, x.e)), 'training spots never use Surf, rod or Rock Smash slots you cannot use yet');
   ok(exp.every((x, i) => !i || exp[i - 1].exp >= x.exp), 'training spots sorted by EXP');
   for (let k = 0; k < 6; k++) ok(grindSpots(st + 10, k).every(x => (app.mon(x.e.dex).ev || [])[k] > 0), `EV ranking ${k} only lists Pokémon that give it`);
   app.ctx.location.hash = '#/tools/train'; app.route(true);
@@ -70,6 +71,8 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
             ok(x.d.wins && x.d.myHits < Infinity && get('grindVs')(r.m, x.e.dex, x.hi).ok, `${t.name}: ${app.mon(r.m.dex).name} vs ${x.e.name} at ${o.loc} is a bad matchup`);
             ok(encStage(o.loc, x.e) <= st, `${t.name}: ${x.e.name} at ${o.loc} is reachable before the battle`);
           }
+          // Surf, rod and Rock Smash slots only count once you can use them (a fresh save can't yet)
+          ok(![...o.good, ...o.bad].some(x => ['old-rod', 'good-rod', 'super-rod', 'surf', 'rock-smash', 'dive'].includes(x.e.method) && !get('encOpen')(o.loc, x.e)), `${t.name}: ${app.mon(r.m.dex).name} route ${o.loc} counts a slot you can't reach yet`);
           // the one route is the best of every reachable place
           const all = get('grindRoutes')(r.m, st, rows.map(y => y.m).filter(y => y !== r.m));
           ok(all.every(y => y.rank <= o.rank + 1e-9), `${t.name}: ${app.mon(r.m.dex).name} route is the top score`);
@@ -105,6 +108,15 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
         ok(r22 && r1 && r22.chance > r1.chance, 'Route 22 has more good encounters than Route 1');
       }
       app.ctx.location.hash = '#/tools/train'; app.route(true);
+      // everything is "can I get there right now": with the story position set at the first place, no later place is offered
+      { const first = state.index[0].id, far = state.index[state.index.length - 1].id, was = app.cur().here;
+        app.cur().here = first; app.ctx.location.hash = '#/tools/train'; app.route(true);
+        const teamPart = view.innerHTML.split('Best route for each team member')[1] || '';
+        const locs = [...teamPart.matchAll(/#\/loc\/([\w-]+)/g)].map(x => x[1]);
+        ok(locs.every(id => app.stageOf(id) <= app.stageOf(first)), `training routes offered beyond the story position: ${locs.filter(id => app.stageOf(id) > app.stageOf(first))}`);
+        app.cur().here = far; app.route(true);
+        ok(!!view.innerHTML.includes('trainHere'), 'story position picker on the training page');
+        if (was) app.cur().here = was; else delete app.cur().here; }
       ok(view.innerHTML.includes('Best route for each team member'), 'Training spots page shows the best route for each team member');
     }
   }

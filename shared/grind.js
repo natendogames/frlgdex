@@ -126,16 +126,24 @@ function grindTableScore(m, method, slots, mates = []) {
   return { method, score, rank, good, bad, nav, chance: good.reduce((a, x) => a + x.w, 0) };
 }
 // The best encounter table at a place for one team member, or null
+// Where you are in the story, from the same game state the rest of the app keeps (ticked places, beaten Leaders, HMs
+// gotten, via progress.js), unless you set it yourself
+const grindNow = () => cur().here && state.locations[cur().here] ? stageOf(cur().here) : Math.max(currentStage(), state.prog?.reached ?? 0);
+const GRIND_FIELD = new Set(['old-rod', 'good-rod', 'super-rod', 'surf', 'rock-smash', 'dive']);
+const grindUsable = locId => e => (!(GRIND_FIELD.has(e.method) || e.after) || (typeof encOpen === 'function' && encOpen(locId, e))) && !(e.later && e.need && typeof needMet === 'function' && !needMet(e.need, e.after));
 function grindRouteFor(m, locId, stage, mates = []) {
   const loc = state.locations[locId];
   if (!loc) return null;
-  const encs = locView(loc).encs.filter(e => encStage(locId, e) <= stage);
+  // only what you can battle right now: Surf, a rod or Rock Smash slot (or one that waits on a story event) doesn't
+  // count until you can use it, however good it looks; it's listed under "Not counted yet" instead
+  const all = locView(loc).encs.filter(e => encStage(locId, e) <= stage), encs = all.filter(grindUsable(locId)), locked = [];
+  for (const e of all) if (!grindUsable(locId)(e) && !GRIND_SKIP.has(e.method) && !LEGENDARY.has(e.dex)) { const n = (typeof needText === 'function' && needText(e)) || e.method; if (!locked.includes(n)) locked.push(n); }
   let best = null;
   for (const [method, slots] of grindTables(encs)) {
     const t = grindTableScore(m, method, slots, mates);
     if (!best || t.rank > best.rank) best = t;
   }
-  return best && { ...best, loc: locId, locName: loc.name };
+  return best ? { ...best, loc: locId, locName: loc.name, locked } : (locked.length ? { method: '', score: 0, rank: 0, good: [], bad: [], nav: null, chance: 0, loc: locId, locName: loc.name, locked } : null);
 }
 // Every place you can reach by this point, best route first. Only routes with a positive score count.
 function grindRoutes(m, stage, mates = []) {
@@ -156,8 +164,9 @@ function grindRouteBody(r) {
   const sw = r.bad.filter(x => x.swap), no = r.bad.filter(x => !x.swap);
   const bad = (sw.length ? `<div class="sub">Swap in a teammate for: ${sw.map(x => `${esc(x.e.name)} (${grindPct(x.w)}; ${esc(mon(x.swap.m.dex).name)} ${esc(x.swap.d.mine.name)} ${hitsText(x.swap.d.myHits)})`).join('; ')}, then switch back and keep training.</div>` : '')
     + (no.length ? `<div class="sub bad">Avoid: ${no.map(x => `${esc(x.e.name)} (${grindPct(x.w)}; ${esc(x.why)})`).join('; ')}.</div>` : '');
+  const lock = r.locked && r.locked.length ? `<div class="sub note">Not counted yet, you can't get to it: ${r.locked.map(esc).join('; ')}.</div>` : '';
   const nav = r.nav ? `<div class="sub">DexNav tip: search for ${esc(r.nav.e.name)} to fight it every time.</div>` : '';
-  return good + bad + nav;
+  return good + bad + nav + lock;
 }
 const grindWhere = r => `${esc(METHOD_LABEL[r.method] || r.method)}${r.chance < 0.995 ? `, ${grindPct(r.chance)} of fights are good ones` : ', every fight is a good one'}`;
 // Pick one team member to see how this place scores for it: all its random encounters weighted by how often they show
@@ -168,7 +177,7 @@ function grindFor(members, now, target, locId) {
   let html = `<div class="note" style="margin-top:6px">Best here for:</div><div class="chips">${members.map(m =>
     `<button class="chip ${sel === m ? 'on' : ''}" data-trf="${m.dex}">${esc(mon(m.dex).name)}</button>`).join('')}</div>`;
   if (!sel) return html;
-  const mates = members.filter(m => m !== sel), stage = Math.max(stageOf(locId), target ? battleStage(target, target.location) : 0);
+  const mates = members.filter(m => m !== sel), stage = Math.max(stageOf(locId), Math.min(target ? battleStage(target, target.location) : 0, grindNow()));  // only where you can go now
   const here = grindRouteFor(sel, locId, stageOf(locId), mates), best = grindRoutes(sel, stage, mates)[0];
   const head = `<b>${esc(mon(sel.dex).name)}</b> <span class="note">Lv ${sel.level}${target && sel.from === 'plan' ? ` on the way to ${esc(target.name)}` : ''} · ${sel.me.moves.map(esc).join(', ')}</span>`;
   let body;
@@ -214,7 +223,7 @@ function grindSpots(stage, stat) {
   const best = new Map();
   for (const l of state.index) {
     if (stageOf(l.id) > stage) continue;
-    const encs = locView(state.locations[l.id]).encs.filter(e => encStage(l.id, e) <= stage);
+    const encs = locView(state.locations[l.id]).encs.filter(e => encStage(l.id, e) <= stage && grindUsable(l.id)(e));
     for (const x of grindPicks(encs, 99)) {
       const ev = (mon(x.e.dex).ev || [])[stat] || 0;
       if (stat >= 0 && !ev) continue;
@@ -282,7 +291,7 @@ function renderTrainTool() {
   const ahead = (state.trainers || []).filter(x => GRIND_BIG.includes(x.class) && !s.checks[trainerKey(x.location, x)]);
   const target = ahead.find(x => x.id === t.battle) || ahead[0];
   if (!target) { view.innerHTML = '<div class="card"><p class="note">You have beaten every Gym Leader, the Elite Four and the Champion.</p></div>'; return; }
-  const stage = battleStage(target, target.location);
+  const reach = battleStage(target, target.location), stage = Math.min(reach, grindNow());  // everything below is what you can get to right now
   const party = target.party || (typeof hvParty === 'function' ? hvParty(target) : null) || Object.values(target.byStarter || {})[0] || [];
   const ace = party.length ? Math.max(...party.map(p => p.level)) : null;
   const names = ['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'];
@@ -294,9 +303,11 @@ function renderTrainTool() {
     <div class="note" style="margin-top:6px">Train for:</div><div class="chips">${ahead.slice(0, 4).map(x => `<button class="chip ${x === target ? 'on' : ''}" data-trb="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>
     <div class="note" style="margin-top:6px">Rank by:</div><div class="chips"><button class="chip ${t.stat < 0 ? 'on' : ''}" data-trs="-1">Most EXP</button>${names.map((n, i) => `<button class="chip ${t.stat === i ? 'on' : ''}" data-trs="${i}">${n} EVs</button>`).join('')}</div>
     ${ace ? `<p class="note">${esc(target.name)}'s top Pokémon is Lv ${ace}.${typeof SOFT_LEVEL_CAP !== 'undefined' && SOFT_LEVEL_CAP ? " Seaglass's level cap cuts EXP once you pass it." : ''}</p>` : ''}</div>
+    <div class="card"><p class="note">Only what you can get to right now counts: no place past where you are in the story, and no Surf, rod, Rock Smash or story-locked spot until you can use it.${stage < reach ? ' Places before this battle that you have not reached yet are left out.' : ''}</p>${stagePicker('trainHere')}</div>
     ${grindTeamHtml(target, stage)}
     <h2>Most ${t.stat < 0 ? 'EXP' : `${names[t.stat]} EVs`} overall</h2><div class="card grindcard">${spots.length ? spots.map(row).join('') : '<p class="note">Nothing to battle for that yet.</p>'}</div>
     <p class="note">EXP per wild battle for one Pokémon (base EXP × level ÷ 7). A Lucky Egg gives 1.5×; a Macho Brace or Pokérus doubles EVs. See also <a href="#/tools/ev">EV training</a>.</p>`;
+  bindStagePicker('trainHere', renderTrainTool);
   view.querySelectorAll('[data-trb]').forEach(b => b.onclick = () => { t.battle = b.dataset.trb; renderTrainTool(); });
   view.querySelectorAll('[data-trs]').forEach(b => b.onclick = () => { t.stat = +b.dataset.trs; renderTrainTool(); });
 }
