@@ -111,17 +111,22 @@ const fail = m => fails.push(m);
     if (part.main.length > 1 && Math.abs(x - e.x) + Math.abs(y - e.y) <= 1) fail(`${lid} ${m.map}: the route line ends at the locked exit to ${e.to}`);
   }
   console.log(`${withLock.length} locked exits`);
-  // FireRed/LeafGreen: Route 22's way on to Route 23 needs the Boulder Badge (Brock), and opens once that badge is ticked
+  // FireRed/LeafGreen: Route 22's gate to Route 23 needs all eight badges (the guard checks the Boulder Badge first, then the guards on
+  // Route 23 check the rest), while the ground around it stays open before Brock
   if (all['route-22']) {
     const r22 = all['route-22'].find(m => m.map === 'Route22'), e = r22.exits.find(x => x.map === 'Route23');
-    if (!e || !e.lock || !/Boulder Badge/.test(e.lock[1])) fail('Route 22 -> Route 23 must be locked behind the Boulder Badge');
+    if (!e || !e.lock || !/^all eight badges/.test(e.lock[1])) fail('Route 22 -> Route 23 must be locked until all eight badges: ' + JSON.stringify(e && e.lock));
     else {
-      if (!locked(e)) fail('Route 22 -> Route 23 is open before Brock');
-      const b = PB.find(x => x.id === 'leader-brock');
-      cur().checks[key(b.loc, 'trainer', b.id)] = true; progInfer();
-      if (locked(e)) fail('Route 22 -> Route 23 is still locked after the Boulder Badge');
-      delete cur().checks[key(b.loc, 'trainer', b.id)]; progInfer();
+      if (!locked(e)) fail('Route 22 -> Route 23 is open before any badge');
+      PB.forEach((b, i) => {
+        cur().checks[key(b.loc, 'trainer', b.id)] = true; progInfer();
+        if (i < PB.length - 1 && !locked(e)) fail(`Route 22 -> Route 23 opens after only ${i + 1} badges`);
+      });
+      if (locked(e)) fail('Route 22 -> Route 23 is still locked with all eight badges');
+      for (const b of PB) delete cur().checks[key(b.loc, 'trainer', b.id)];
+      progInfer();
     }
+    if (r22.zones && r22.zones.n.some(n => /badge/i.test(n[0]))) fail('Route 22 itself must not be hatched for badges: only the gate is locked');
   }
   console.log(`${arrived} arrivals checked, ${arrBack} land on the way back.`);
   console.log(`${n} exits (${edges} map edges), ${linked} open a drawn map; ${back}/${twoWay} of those have a way back`);

@@ -754,10 +754,13 @@ def map_stage(name):
 # Scripted guards that turn you back (coord events): the Boulder Badge guard at Route 22's gate, the seven badge guards
 # along Route 23, and the Saffron gate guards (until you bring them a drink).
 def _guards(mapname, prefix): return sorted({c['script'] for c in maps[mapname].get('coord_events') or [] if c.get('script', '').startswith(prefix)})
-GATES = [(m, sc, stage_after(at), f'the {badge} Badge ({who}): the guard turns you back without it')
+# Route 22's gate guard checks the Boulder Badge first and the guards along Route 23 check the other seven in turn, so
+# the way through to Victory Road needs all eight: the gate is locked until you have them all.
+GATES = [('Route22_NorthEntrance', 'Route22_NorthEntrance_EventScript_BoulderBadgeGuardTrigger', stage_after('route-21'),
+          'all eight badges (the guard at Route 22\'s gate checks the Boulder Badge first, then guards along Route 23 check the other seven in turn)')]
+GATES += [(m, sc, stage_after(at), f'the {badge} Badge ({who}): the guard turns you back without it')
          for m, sc, at, badge, who in
-         [('Route22_NorthEntrance', 'Route22_NorthEntrance_EventScript_BoulderBadgeGuardTrigger', 'pewter-city', 'Boulder', 'from Brock in Pewter City')]
-         + [('Route23', f'Route23_EventScript_{b}BadgeGuardTrigger', at, b, f'from {who}') for b, at, who in
+         [('Route23', f'Route23_EventScript_{b}BadgeGuardTrigger', at, b, f'from {who}') for b, at, who in
             [('Cascade', 'cerulean-city', 'Misty in Cerulean City'), ('Thunder', 'vermilion-city', 'Lt. Surge in Vermilion City'),
              ('Rainbow', 'celadon-city', 'Erika in Celadon City'), ('Soul', 'fuchsia-city', 'Koga in Fuchsia City'),
              ('Marsh', 'saffron-city', 'Sabrina in Saffron City'), ('Volcano', 'cinnabar-island', 'Blaine on Cinnabar Island'),

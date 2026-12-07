@@ -749,7 +749,7 @@ def write(world, item_pos, locs, out, place_maps, trainer_pos, gift_pos=None, sp
 
 SHORT = (('Rayquaza to calm', 'After Rayquaza'), ('Team Aqua to leave', 'After Team Aqua'), ('the Go-Goggles', 'Go-Goggles'),
          ('the Devon Scope', 'Devon Scope'), ('the Hall of Fame', 'Hall of Fame'), ('After the Hall of Fame', 'After Hall of Fame'),
-         ('four badges', 'Four badges'), ('the other seven badges', 'Seven badges'), ('a cold drink', 'A cold drink'), ('the Secret Key', 'Secret Key'))
+         ('four badges', 'Four badges'), ('the other seven badges', 'Seven badges'), ('a cold drink', 'A cold drink'), ('the Secret Key', 'Secret Key'), ('all eight badges', 'All eight badges'))
 
 def _short(need):
     """A few words for a label on the map: 'Surf (HM03 from ...)' -> 'Surf', 'the Mach Bike (...)' -> 'Mach Bike'.
