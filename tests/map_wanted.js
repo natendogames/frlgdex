@@ -42,6 +42,13 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
             ok(card.includes(x.e.name) && card.includes(`data-key="dex:${x.e.dex}"`) && card.includes('class="tag hv'), `${where} missing from the card with its box and ★`);
           }
           for (const w of list) for (const x of w.later) { laterShown++; ok(!w.now.some(y => y.e.dex === x.e.dex), `${lid}: #${x.e.dex} is both now and later`); ok(x.need, `${lid}/${m.map}: later #${x.e.dex} says nothing about what it needs`); }
+          // the badge is small and never sits on an item, trainer, gift, door, sign or person when a free tile exists
+          for (const w of list) if (w.now.length) {
+            const c = g('spotKindCenter')(m, w.kind), occ = [...(m.items || []), ...(m.trainers || []), ...(m.gifts || []), ...(m.special || [])].map(o => o.x + ',' + o.y).concat((m.doors || []).concat(m.signs || [], m.objects || []).map(d => d[0] + ',' + d[1]));
+            const e = g('spotEnc')(m), free = w.kind === 'rock' ? 1 : [...e].some((ch, i) => ch === w.kind && !occ.includes(i % m.w + ',' + Math.floor(i / m.w)));
+            if (w.kind !== 'rock' && free) ok(!occ.includes(c[0] + ',' + c[1]), `${lid}/${m.map}: ★ badge sits on a marker`);
+          }
+          ok(!/width="\d{2,}"/.test(pl.replace(/width="16"/g, '')), `${lid}/${m.map}: ★ badge is large`);
           if (nowN) { pills++; ok(pl.includes('data-wildpill') && pl.includes('★'), `${lid}/${m.map}: catchable now but no pill`); }
           else ok(pl === '', `${lid}/${m.map}: pill with nothing catchable now`);
           if (list.length) ok(/Pokémon on this map/.test(card) && (!list.some(w => w.later.length) || /Come back later/.test(card)), `${lid}/${m.map}: card shape`);

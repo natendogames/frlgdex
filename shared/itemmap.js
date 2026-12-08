@@ -258,26 +258,33 @@ function spotWanted(loc, m) {
   }
   return out;
 }
-// the tile of that kind nearest the middle of all of them, so the pill sits on the grass or water itself
 function spotKindCenter(m, kind) {
   const pts = [];
   if (kind === 'rock') for (const [x, y, k] of m.objects || []) { if (k === 'rock-smash') pts.push([x, y]); }
   else { const e = spotEnc(m); for (let i = 0; i < e.length; i++) if (e[i] === kind) pts.push([i % m.w, Math.floor(i / m.w)]); }
   if (!pts.length) return null;
   const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-  return pts.reduce((a, p) => ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 < (a[0] - cx) ** 2 + (a[1] - cy) ** 2 ? p : a));
+  // keep clear of every marker (items, trainers, gifts, doors, signs, people, one-offs, exits): prefer a tile with
+  // nothing within one tile, then a free tile, then the nearest
+  const occ = [...(m.items || []), ...(m.trainers || []), ...(m.gifts || []), ...(m.special || []), ...(m.exits || []).filter(e => e.x != null)].map(o => [o.x, o.y])
+    .concat((m.doors || []).map(d => [d[0], d[1]]), (m.signs || []).map(d => [d[0], d[1]]), (m.objects || []).map(d => [d[0], d[1]]));
+  const near = (p, r) => occ.some(o => Math.abs(o[0] - p[0]) <= r && Math.abs(o[1] - p[1]) <= r);
+  const byDist = pts.slice().sort((a, b) => ((a[0] - cx) ** 2 + (a[1] - cy) ** 2) - ((b[0] - cx) ** 2 + (b[1] - cy) ** 2));
+  return byDist.find(p => !near(p, 1)) || byDist.find(p => !near(p, 0)) || byDist[0];
 }
+// A small ★ badge (about a tile and a half across) on a free spot of the grass, water or rocks: the names are on the
+// card under the map and on the sheet it opens, so nothing big covers the map
 function spotWantedPills(m, loc, W, T) {
   let r = '';
   for (const w of spotWanted(loc, m)) {
     if (!w.now.length) continue;
     const c = spotKindCenter(m, w.kind);
     if (!c) continue;
-    const names = [...new Set(w.now.map(x => x.e.name))], text = '★ ' + (names.length === 1 ? names[0] : names.length + ' wanted');
-    const wd = 8 + text.length * 5.4, x = Math.min(Math.max(c[0] * T + 4, wd / 2 + 1), W - wd / 2 - 1), y = c[1] * T + 4;
+    const names = [...new Set(w.now.map(x => x.e.name))], n = names.length, x = c[0] * T + 4, y = c[1] * T + 4;
     r += `<g class="spotwanted" data-wildpill="${w.kind}" role="button" aria-label="${esc(names.join(', '))}: wanted here"><title>${esc(names.join(', '))}: wanted for your next gyms. Tap to see.</title>
-      <rect x="${x - wd / 2}" y="${y - 7.5}" width="${wd}" height="15" rx="7.5" fill="var(--accent)" stroke="#fff" stroke-width="1.2"/>
-      <text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${esc(text)}</text></g>`;
+      <rect x="${x - 8}" y="${y - 8}" width="16" height="16" fill="transparent"/>
+      <circle cx="${x}" cy="${y}" r="5.5" fill="var(--accent)" stroke="#fff" stroke-width="1"/>
+      <text x="${x}" y="${y + 3.4}" text-anchor="middle" font-size="${n > 1 ? 7.5 : 9}" font-weight="800" fill="#fff">${n > 1 ? n + '★' : '★'}</text></g>`;
   }
   return r;
 }
