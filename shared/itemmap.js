@@ -164,7 +164,7 @@ function spotExitList(m, first) {
 }
 // Layers: chips over the map turn each kind of marker on or off. Saved with your progress and synced.
 const SPOT_LAYERS = [['items', 'Items'], ['hidden', 'Hidden items'], ['trainers', 'Trainers'], ['gifts', 'Gifts'], ['sight', 'Sight lines'],
-  ['wild', 'Wild Pokémon areas'], ['wanted', 'Wanted Pokémon'], ['done', 'Show done']];
+  ['wild', 'Wild Pokémon areas'], ['wanted', 'Pokémon list and ★'], ['done', 'Show done']];
 const SPOT_LAYER_ON = { items: true, hidden: true, trainers: true, gifts: true, sight: true, wild: false, wanted: true, later: true, done: false };
 function spotLayers() {
   return { ...SPOT_LAYER_ON, ...pref('layers', {}) };
@@ -281,16 +281,36 @@ function spotWantedPills(m, loc, W, T) {
   }
   return r;
 }
-// the card above each map: what's wanted here, catchable now first, the rest as "come back later"
+// one Pokémon row, as on the place page: caught box, ★ tag and Team plan / Battle plan reason, Pokémon page, Catch plan
+function spotMonRow(locId, e, later, where) {
+  const s = cur();
+  const sub = [where, METHOD_LABEL[e.method] || e.method, e.levels && `Lv ${esc(e.levels)}`, e.rate && esc(e.rate), e.notes && esc(e.notes),
+    later && esc(spotEncNeed(e))].filter(Boolean).join(' · ');
+  return checkRow(`dex:${e.dex}`, s.caught[e.dex], `#${String(e.dex).padStart(3, '0')} ${esc(e.name)} ${typeof types === 'function' ? types(e.dex) : ''}`,
+    sub + (typeof hvSub === 'function' ? hvSub(e.dex) : ''), (typeof hvTag === 'function' ? hvTag(e.dex) : '') + (typeof infoLink === 'function' ? infoLink(e.dex) : '') +
+    (typeof catchLink === 'function' ? catchLink(locId, e.dex, e.method) : ''));
+}
+// the card under each map: what's wanted here, catchable now first, the rest as "come back later"
 function spotWantedCard(m, loc) {
-  const list = spotWanted(loc, m);
-  if (!list.length || !spotLayers().wanted) return '';
-  const row = (x, kind) => `<div class="hvrow"><b>${esc(x.e.name)}</b> ${x.why[0].gym === 1 ? '<span class="tag hv soon">★ Next gym</span>' : '<span class="tag hv">★ Gym after next</span>'}
-      <span class="sub">${[SPOT_KIND_WORDS[kind], METHOD_LABEL[x.e.method] || x.e.method, x.e.levels && 'Lv ' + esc(x.e.levels), x.need && 'needs ' + esc(x.need)].filter(Boolean).join(' · ')}</span>
-      <span class="hvwhy">★ ${esc(x.why[0].text)}</span></div>`;
-  const now = list.flatMap(w => w.now.map(x => row(x, w.kind))), later = list.flatMap(w => w.later.map(x => row(x, w.kind)));
-  return `<div class="card hvcard spotwantedcard"><b>★ Wanted on this map</b>${now.join('') || '<p class="note">Nothing you can catch here on your first visit.</p>'}${later.length ? `<details class="later" data-sect><summary><h2>Come back later (${later.length})</h2></summary>${later.join('')}</details>` : ''}
-    <p class="note">From your Battle plan and Team plan. They disappear once you tick them as caught.</p></div>`;
+  if (!spotLayers().wanted) return '';
+  const here = typeof stageOf === 'function' ? stageOf(loc.id) : 0, now = [], later = [], seen = new Set();
+  for (const kind of ['1', '2', 'rock']) {
+    if (kind !== 'rock' && !spotEnc(m).includes(kind)) continue;
+    if (kind === 'rock' && !(m.objects || []).some(o => o[2] === 'rock-smash')) continue;
+    for (const e of spotWild(loc, m, kind)) {
+      const isLater = typeof encStage === 'function' && encStage(loc.id, e) > here, key = kind + e.dex + e.method + (e.levels || '') + isLater;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      (isLater ? later : now).push({ e, kind, hv: typeof highValue === 'function' && highValue().has(+e.dex) });
+    }
+  }
+  if (!now.length && !later.length) return '';
+  now.sort((a, b) => b.hv - a.hv);  // the ★ ones first
+  const row = (x, l) => spotMonRow(loc.id, x.e, l, SPOT_KIND_WORDS[x.kind]);
+  const wanted = now.filter(x => x.hv).length;
+  return `<div class="card spotwantedcard"><b>Pokémon on this map</b>${wanted ? ` <span class="note">· ★ ${wanted} wanted for your next gyms</span>` : ''}
+    ${now.map(x => row(x, false)).join('') || '<p class="note">Nothing to catch here on your first visit.</p>'}${later.length ? `<details class="later" data-sect><summary><h2>Come back later (${later.length})</h2></summary>${later.map(x => row(x, true)).join('')}</details>` : ''}
+    <p class="note">Tick one when you've caught it: it's the same list as the place page. ★ comes from your Battle plan and Team plan.</p></div>`;
 }
 // Next stop: the first thing you haven't done yet, in the order you walk the place on a first visit
 function spotDone(locId, loc, kind, t, checks) {
@@ -665,7 +685,7 @@ async function renderSpot(locId, target) {
   spotCur = { locId, maps: d.maps };
   const opts = spotOpts();
   if (maps.some(m => m.zones || m.route)) html += spotOptsHtml(opts);
-  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}${spotWantedCard(m, loc)}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
+  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>${spotWantedCard(m, loc)}`;
   const has = new Set(d.maps.flatMap(m => [...(m.special || []).map(x => x.k), ...(m.ground || []).map(z => z[3]), ...(m.puzzles || []).length ? ['puzzle'] : [], ...m.tiles.includes('t') ? ['thin'] : [], ...m.tiles.includes('k') ? ['crackedfloor'] : [], ...m.tiles.includes('o') ? ['hole'] : []]));  // only what these maps show
   has.add('wanted');
   html += after + SPOT_LEGEND.replace(/<span data-sp="(\w+)">.*?<\/span>/g, (all, k) => has.has(k) ? all : '') + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
@@ -699,13 +719,7 @@ function spotWildHtml(locId, id) {
   if (!loc || !m) return '';
   const list = spotWild(loc, m, kind), s = cur(), here = typeof stageOf === 'function' ? stageOf(locId) : 0;
   const head = `${kind === '1' ? (m.tiles.includes('g') ? 'Tall grass' : 'Cave floor') : SPOT_WILD_NAME[kind]}${m.where !== 'Outside' ? ' · ' + m.where : ''}`;
-  const row = (e, later) => {
-    const sub = [METHOD_LABEL[e.method] || e.method, e.levels && `Lv ${esc(e.levels)}`, e.rate && esc(e.rate), e.notes && esc(e.notes),
-      later && esc(spotEncNeed(e))].filter(Boolean).join(' · ');
-    return checkRow(`dex:${e.dex}`, s.caught[e.dex], `#${String(e.dex).padStart(3, '0')} ${esc(e.name)} ${typeof types === 'function' ? types(e.dex) : ''}`,
-      sub + (typeof hvSub === 'function' ? hvSub(e.dex) : ''), (typeof hvTag === 'function' ? hvTag(e.dex) : '') + (typeof infoLink === 'function' ? infoLink(e.dex) : '') +
-      (typeof catchLink === 'function' ? catchLink(locId, e.dex, e.method) : ''));
-  };
+  const row = (e, later) => spotMonRow(locId, e, later);
   const isLater = e => typeof encStage === 'function' && encStage(locId, e) > here;
   const now = list.filter(e => !isLater(e)), later = list.filter(isLater);
   const rows = now.map(e => row(e, false)).join('') + (later.length ? `<details class="later" data-sect><summary><h2>Come back later (${later.length})</h2></summary>

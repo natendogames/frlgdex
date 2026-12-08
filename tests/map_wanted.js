@@ -13,7 +13,7 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
   const V = Object.keys(state.progress.saves)[0];
   state.progress.version = V;
   state.teamPlan = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data/team-plan.json'), 'utf8'));
-  const spotWanted = g('spotWanted'), spotWantedPills = g('spotWantedPills'), spotWantedCard = g('spotWantedCard'), highValue = g('highValue'), LEGENDARY = g('LEGENDARY'), spotLayerSet = g('spotLayerSet');
+  const spotEnc = g('spotEnc'), spotWild = g('spotWild'), spotWanted = g('spotWanted'), spotWantedPills = g('spotWantedPills'), spotWantedCard = g('spotWantedCard'), highValue = g('highValue'), LEGENDARY = g('LEGENDARY'), spotLayerSet = g('spotLayerSet');
   const dir = path.join(__dirname, '..', 'data', 'itemmaps'), all = {};
   for (const f of fs.readdirSync(dir)) all[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).maps;
   const s = () => state.progress.saves[V], trainers = state.trainers;
@@ -39,13 +39,14 @@ const ok = (c, m) => { checks++; if (!c) { failures++; if (failures < 40) consol
             ok(hv.has(+x.e.dex), `${where} shown but not high-value`);
             ok(!s().caught[x.e.dex], `${where} is caught`);
             ok(!LEGENDARY.has(+x.e.dex), `${where} is a legendary`);
-            ok(card.includes(x.e.name), `${where} missing from the card`);
+            ok(card.includes(x.e.name) && card.includes(`data-key="dex:${x.e.dex}"`) && card.includes('class="tag hv'), `${where} missing from the card with its box and ★`);
           }
           for (const w of list) for (const x of w.later) { laterShown++; ok(!w.now.some(y => y.e.dex === x.e.dex), `${lid}: #${x.e.dex} is both now and later`); ok(x.need, `${lid}/${m.map}: later #${x.e.dex} says nothing about what it needs`); }
           if (nowN) { pills++; ok(pl.includes('data-wildpill') && pl.includes('★'), `${lid}/${m.map}: catchable now but no pill`); }
           else ok(pl === '', `${lid}/${m.map}: pill with nothing catchable now`);
-          if (list.length) ok(/Wanted on this map/.test(card) && (!list.some(w => w.later.length) || /Come back later/.test(card)), `${lid}/${m.map}: card shape`);
-          else ok(card === '', `${lid}/${m.map}: card with nothing wanted`);
+          if (list.length) ok(/Pokémon on this map/.test(card) && (!list.some(w => w.later.length) || /Come back later/.test(card)), `${lid}/${m.map}: card shape`);
+          // every wild Pokémon of the place's list for this map has its caught box on the card
+          for (const kind of ['1', '2']) if (spotEnc(m).includes(kind)) for (const e of spotWild(loc, m, kind)) ok(card.includes(`data-key="dex:${e.dex}"`), `${lid}/${m.map}: ${e.name} has no box on the map card`);
         }
       }
     }
