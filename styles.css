@@ -342,3 +342,7 @@ canvas.worldmap{display:block;width:100%;border-radius:8px;cursor:grab}
 .pagenav small { font-size: 12px; opacity: .7; }
 .pagenav span { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pagenav .pagenav-none { flex: 1 1 0; }
+.spotlegend i.wantedkey{width:30px;height:14px;border-radius:7px;background:var(--accent)}
+.spotwanted{cursor:pointer}
+.spotwantedcard .hvrow{padding:8px 0;border-top:1px solid var(--line)}
+.spotwantedcard .hvrow .sub{display:block;font-size:14px;margin-top:2px}

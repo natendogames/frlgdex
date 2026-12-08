@@ -164,8 +164,8 @@ function spotExitList(m, first) {
 }
 // Layers: chips over the map turn each kind of marker on or off. Saved with your progress and synced.
 const SPOT_LAYERS = [['items', 'Items'], ['hidden', 'Hidden items'], ['trainers', 'Trainers'], ['gifts', 'Gifts'], ['sight', 'Sight lines'],
-  ['wild', 'Wild Pokémon areas'], ['done', 'Show done']];
-const SPOT_LAYER_ON = { items: true, hidden: true, trainers: true, gifts: true, sight: true, wild: false, later: true, done: false };
+  ['wild', 'Wild Pokémon areas'], ['wanted', 'Wanted Pokémon'], ['done', 'Show done']];
+const SPOT_LAYER_ON = { items: true, hidden: true, trainers: true, gifts: true, sight: true, wild: false, wanted: true, later: true, done: false };
 function spotLayers() {
   return { ...SPOT_LAYER_ON, ...pref('layers', {}) };
 }
@@ -224,6 +224,73 @@ function spotWild(loc, m, kind) {
   const all = (loc.encounters || []).filter(e => ms.includes(e.method) && (typeof inVersion !== 'function' || inVersion(e)));
   const here = all.filter(e => !e.area || e.area === m.where);
   return here.length || m.where !== 'Outside' ? here : all;
+}
+// ---- wanted Pokémon: the ★ Next gym / Gym after next catches (shared/highvalue.js) that live on this map, until you
+// catch them. Nothing is saved: it follows the Battle plan, the Team plan and your caught ticks. Catchable now
+// shows as a pill on the grass or water they live in; the rest sits under "come back later" with what it needs.
+const SPOT_KIND_WORDS = { 1: 'grass or cave floor', 2: 'water', rock: 'rocks to smash' };
+// what a later wild Pokémon needs, worded as the place page words it
+function spotEncNeed(e) {
+  if (e.need) return typeof laterNeed === 'function' ? laterNeed(e.need) : e.need;
+  if (typeof UNLOCK === 'object' && UNLOCK[e.method]) return UNLOCK[e.method].need;
+  return 'a later point in the story';
+}
+function spotWanted(loc, m) {
+  if (typeof highValue !== 'function') return [];
+  const hv = highValue(), here = typeof stageOf === 'function' ? stageOf(loc.id) : 0, out = [];
+  if (!hv.size) return out;
+  for (const kind of ['1', '2', 'rock']) {
+    if (kind !== 'rock' && !spotEnc(m).includes(kind)) continue;
+    if (kind === 'rock' && !(m.objects || []).some(o => o[2] === 'rock-smash')) continue;
+    const seen = new Set(), now = [], later = [];
+    for (const e of spotWild(loc, m, kind)) {
+      if (!hv.has(+e.dex) || (typeof isCaught === 'function' && isCaught(e.dex))) continue;
+      const isLater = typeof encStage === 'function' && encStage(loc.id, e) > here;
+      const key = e.dex + (isLater ? 'l' : 'n');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      (isLater ? later : now).push({ e, why: hv.get(+e.dex), need: isLater ? spotEncNeed(e) : '' });
+    }
+    // a Pokémon you can catch now is not also listed as a later chance
+    const nowDex = new Set(now.map(x => x.e.dex));
+    const laterOnly = later.filter(x => !nowDex.has(x.e.dex));
+    if (now.length || laterOnly.length) out.push({ kind, now, later: laterOnly });
+  }
+  return out;
+}
+// the tile of that kind nearest the middle of all of them, so the pill sits on the grass or water itself
+function spotKindCenter(m, kind) {
+  const pts = [];
+  if (kind === 'rock') for (const [x, y, k] of m.objects || []) { if (k === 'rock-smash') pts.push([x, y]); }
+  else { const e = spotEnc(m); for (let i = 0; i < e.length; i++) if (e[i] === kind) pts.push([i % m.w, Math.floor(i / m.w)]); }
+  if (!pts.length) return null;
+  const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+  return pts.reduce((a, p) => ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 < (a[0] - cx) ** 2 + (a[1] - cy) ** 2 ? p : a));
+}
+function spotWantedPills(m, loc, W, T) {
+  let r = '';
+  for (const w of spotWanted(loc, m)) {
+    if (!w.now.length) continue;
+    const c = spotKindCenter(m, w.kind);
+    if (!c) continue;
+    const names = [...new Set(w.now.map(x => x.e.name))], text = '★ ' + (names.length === 1 ? names[0] : names.length + ' wanted');
+    const wd = 8 + text.length * 5.4, x = Math.min(Math.max(c[0] * T + 4, wd / 2 + 1), W - wd / 2 - 1), y = c[1] * T + 4;
+    r += `<g class="spotwanted" data-wildpill="${w.kind}" role="button" aria-label="${esc(names.join(', '))}: wanted here"><title>${esc(names.join(', '))}: wanted for your next gyms. Tap to see.</title>
+      <rect x="${x - wd / 2}" y="${y - 7.5}" width="${wd}" height="15" rx="7.5" fill="var(--accent)" stroke="#fff" stroke-width="1.2"/>
+      <text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${esc(text)}</text></g>`;
+  }
+  return r;
+}
+// the card above each map: what's wanted here, catchable now first, the rest as "come back later"
+function spotWantedCard(m, loc) {
+  const list = spotWanted(loc, m);
+  if (!list.length || !spotLayers().wanted) return '';
+  const row = (x, kind) => `<div class="hvrow"><b>${esc(x.e.name)}</b> ${x.why[0].gym === 1 ? '<span class="tag hv soon">★ Next gym</span>' : '<span class="tag hv">★ Gym after next</span>'}
+      <span class="sub">${[SPOT_KIND_WORDS[kind], METHOD_LABEL[x.e.method] || x.e.method, x.e.levels && 'Lv ' + esc(x.e.levels), x.need && 'needs ' + esc(x.need)].filter(Boolean).join(' · ')}</span>
+      <span class="hvwhy">★ ${esc(x.why[0].text)}</span></div>`;
+  const now = list.flatMap(w => w.now.map(x => row(x, w.kind))), later = list.flatMap(w => w.later.map(x => row(x, w.kind)));
+  return `<div class="card hvcard spotwantedcard"><b>★ Wanted on this map</b>${now.join('') || '<p class="note">Nothing you can catch here on your first visit.</p>'}${later.length ? `<details class="later" data-sect><summary><h2>Come back later (${later.length})</h2></summary>${later.join('')}</details>` : ''}
+    <p class="note">From your Battle plan and Team plan. They disappear once you tick them as caught.</p></div>`;
 }
 // Next stop: the first thing you haven't done yet, in the order you walk the place on a first visit
 function spotDone(locId, loc, kind, t, checks) {
@@ -368,6 +435,7 @@ function spotSvg(m, loc, target, checks, opts) {
     r += `<a href="${spotHref(locId, id)}"><title>${esc(gs.map(x => x.name).join(', '))}${g.from ? ` (from ${esc(g.from)})` : ''}</title><rect x="${g.x * T - 4}" y="${g.y * T - 4}" width="16" height="16" fill="transparent"/>${spotPerson(cx, cy, 'var(--map-gift)', true)}${spotBall(cx + 4, cy + 3, 'var(--map-item)')}</a>`;
     if (g.label) badges += `<a href="${spotHref(locId, id)}">${spotBadge(cx, cy, W, g.label, 'var(--map-ink)', g.later)}</a>`;
   }
+  if (lay.wanted) badges += spotWantedPills(m, loc, W, T);
   badges = Z.over + badges;
   for (const e of m.exits || []) if (!(o.first && spotExitLocked(e))) badges += spotExitLabel(e, W, H, m.map);
   // a puzzle's route (pz:<map>:<n>): the line you follow, with numbered stops where you slide or change direction
@@ -521,6 +589,7 @@ const SPOT_LEGEND = `<div class="card spotlegend"><span><i style="background:var
     <span><i style="background:var(--map-door)"></i>Door or exit</span><span><i style="background:var(--map-exit)"></i>Where a way out leads (tap it)</span><span><i style="background:var(--map-sign)"></i>Sign</span><span><i style="background:var(--map-ledge)"></i>Ledge (arrow: the way you can jump)</span>
     <span><i class="sight"></i>Trainer can see you here</span><span><i class="wild"></i>Wild Pokémon (tap to see which)</span>
     <span data-sp="puzzle"><i style="background:var(--map-puzzle)"></i>Puzzle route</span><span data-sp="thin"><i style="background:var(--map-thin)"></i>Thin ice</span><span data-sp="crackedfloor"><i style="background:var(--map-crack)"></i>Cracked floor</span><span data-sp="hole"><i style="background:var(--map-hole)"></i>Hole</span><span><i class="tri"></i>Tree to Cut</span><span><i class="dot" style="background:var(--map-rock)"></i>Rock or boulder</span>
+    <span data-sp="wanted"><i class="wantedkey"></i>★ Wanted Pokémon (catchable now, for your next gyms)</span>
     <span data-sp="mon"><i class="star"></i>One-off battle (legendary, hidden or disguised Pokémon)</span><span data-sp="berry"><i class="dot" style="background:var(--map-berry)"></i>Berry tree or soft soil</span>
     <span data-sp="d"><i style="background:var(--map-dive)"></i>Dive spot (deep water)</span><span data-sp="m"><i style="background:var(--map-mach)"></i>Mach Bike slope</span><span data-sp="r"><i style="background:var(--map-acro)"></i>Acro Bike rail or slope</span>
     <span><i class="hatch"></i>Come back later (the label says what it needs)</span><span><i class="route"></i>The way through on a first visit (a second line labelled "from…" is a later trip, from where you come back in)</span></div>`;
@@ -596,8 +665,9 @@ async function renderSpot(locId, target) {
   spotCur = { locId, maps: d.maps };
   const opts = spotOpts();
   if (maps.some(m => m.zones || m.route)) html += spotOptsHtml(opts);
-  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
+  for (const m of maps) html += `${maps.length > 1 || !target ? `<h2 id="map-${esc(m.map)}">${esc(m.where)}</h2>` : ''}${spotWantedCard(m, loc)}<div class="card spotcard" data-map="${esc(m.map)}">${spotSvg(m, loc, target, s.checks, opts)}</div>`;
   const has = new Set(d.maps.flatMap(m => [...(m.special || []).map(x => x.k), ...(m.ground || []).map(z => z[3]), ...(m.puzzles || []).length ? ['puzzle'] : [], ...m.tiles.includes('t') ? ['thin'] : [], ...m.tiles.includes('k') ? ['crackedfloor'] : [], ...m.tiles.includes('o') ? ['hole'] : []]));  // only what these maps show
+  has.add('wanted');
   html += after + SPOT_LEGEND.replace(/<span data-sp="(\w+)">.*?<\/span>/g, (all, k) => has.has(k) ? all : '') + `<p class="note">Drawn from the game's map data. ${target ? `<a href="#/spot/${locId}/all">Whole map of ${esc(loc.name)}</a> · ` : ''}<a href="#/loc/${locId}">Back to ${esc(loc.name)}</a></p>`;
   view.innerHTML = html;
   // a big map scrolls inside its box: centre the selected marker there, and keep the page itself at the top
@@ -631,7 +701,7 @@ function spotWildHtml(locId, id) {
   const head = `${kind === '1' ? (m.tiles.includes('g') ? 'Tall grass' : 'Cave floor') : SPOT_WILD_NAME[kind]}${m.where !== 'Outside' ? ' · ' + m.where : ''}`;
   const row = (e, later) => {
     const sub = [METHOD_LABEL[e.method] || e.method, e.levels && `Lv ${esc(e.levels)}`, e.rate && esc(e.rate), e.notes && esc(e.notes),
-      later && typeof needText === 'function' && esc(needText(e))].filter(Boolean).join(' · ');
+      later && esc(spotEncNeed(e))].filter(Boolean).join(' · ');
     return checkRow(`dex:${e.dex}`, s.caught[e.dex], `#${String(e.dex).padStart(3, '0')} ${esc(e.name)} ${typeof types === 'function' ? types(e.dex) : ''}`,
       sub + (typeof hvSub === 'function' ? hvSub(e.dex) : ''), (typeof hvTag === 'function' ? hvTag(e.dex) : '') + (typeof infoLink === 'function' ? infoLink(e.dex) : '') +
       (typeof catchLink === 'function' ? catchLink(locId, e.dex, e.method) : ''));
@@ -639,7 +709,7 @@ function spotWildHtml(locId, id) {
   const isLater = e => typeof encStage === 'function' && encStage(locId, e) > here;
   const now = list.filter(e => !isLater(e)), later = list.filter(isLater);
   const rows = now.map(e => row(e, false)).join('') + (later.length ? `<details class="later" data-sect><summary><h2>Come back later (${later.length})</h2></summary>
-    <p class="note">${esc([...new Set(later.map(e => typeof needText === 'function' ? needText(e) : ''))].filter(Boolean).join('; '))}</p>${later.map(e => row(e, true)).join('')}</details>` : '');
+    <p class="note">${esc([...new Set(later.map(e => spotEncNeed(e)))].filter(Boolean).join('; '))}</p>${later.map(e => row(e, true)).join('')}</details>` : '');
   const body = rows ? `<div class="card">${now.length ? '' : '<p class="note">Nothing to catch here on your first visit.</p>'}${rows}</div>` : `<p class="note">No wild Pokémon on these tiles here.</p>`;
   return `<div class="spotsheetbg" data-sheetclose></div><div class="spotsheet" role="dialog" aria-modal="true" aria-label="${esc(head)}">
     <div class="sheetbar"><b>${esc(head)}</b><button class="btn sheetclose" data-sheetclose>Close</button></div>
@@ -708,6 +778,8 @@ view.addEventListener('click', e => {
   }
   // a trainer's marker or letter on the map, or their row in the key under it
   const a = e.target.closest?.('[data-sheet], a[href]'), m = a && /^#\/spot\/([^/]+)\/(trainer(?::|%3A).+)$/.exec(a.getAttribute('href') || '');
+  const wp = !m && e.target.closest?.('[data-wildpill]'), wlid = (/^#\/spot\/([^/]+)/.exec(location.hash) || [])[1], wsvg = wp && wp.closest('svg.spotmap');
+  if (wp && wsvg && spotCur?.locId === wlid) { spotSheetOpen(wlid, `wild:${wsvg.dataset.map}:${wp.dataset.wildpill}`); return; }
   if (!m) {
     // a tile with wild Pokémon (grass, cave floor, water) or a rock to smash: what lives there
     const svg = !a && e.target.closest?.('svg.spotmap'), lid = (/^#\/spot\/([^/]+)/.exec(location.hash) || [])[1];
