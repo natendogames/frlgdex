@@ -162,10 +162,37 @@ def loc_id(sec):
 
 def area_name(map_name, sec):
     """Human name for a sub-map, e.g. MtMoon_B1F -> 'B1F', PewterCity_Gym -> 'Gym'."""
+    if '__' in map_name: map_name = map_name.split('__')[0]  # one area of a split route: still "Outside"
     parts = map_name.split('_')
     words = [re.sub(r'(?<=[a-z])(?=[A-Z0-9])|(?<=[0-9])(?=[A-Z][a-z])', ' ', p) for p in parts[1:]] if len(parts) > 1 else []
     s = ' '.join(words).replace('Pokemon', 'Pokémon').replace('1 F', '1F')
     return s or 'Outside'
+
+ORDER = [('Kanto: Badges 1–2', 'pallet-town route-1 viridian-city route-22 route-2 viridian-forest pewter-city route-3 mt-moon route-4 cerulean-city route-24 route-25'),
+         ('Kanto: Badges 3–4', 'route-5 underground-path-north-south route-6 vermilion-city ss-anne route-11 digletts-cave route-9 route-10 rock-tunnel lavender-town route-8 underground-path-east-west route-7 celadon-city rocket-hideout pokemon-tower'),
+         ('Kanto: Badges 5–7', 'route-12 route-13 route-14 route-15 route-16 route-17 route-18 fuchsia-city safari-zone saffron-city silph-co power-plant route-19 route-20 seafoam-islands cinnabar-island pokemon-mansion'),
+         ('Sevii Islands 1–3', 'one-island kindle-road ember-spa treasure-beach mt-ember two-island cape-brink three-island bond-bridge berry-forest three-isle-port'),
+         ('Kanto: Badge 8 & League', 'route-21 route-23 victory-road indigo-plateau pokemon-league'),
+         ('Post-game', 'cerulean-cave roaming three-isle-path four-island icefall-cave five-island five-isle-meadow memorial-pillar water-labyrinth resort-gorgeous rocket-warehouse lost-cave six-island water-path ruin-valley dotted-hole green-path pattern-bush outcast-island altering-cave seven-island trainer-tower canyon-entrance sevault-canyon tanoby-key tanoby-ruins'),
+         ('Event islands', 'navel-rock birth-island')]
+
+# Routes whose areas are only joined through other maps (Route 2's halves meet inside Viridian Forest) are split into one
+# place per area (scripts/parts.py): each gets its own page and drawn map. The part that leads to the earliest place keeps the
+# original id; the others are named for where they sit and slotted into the story order after the place that joins them.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import reach, mapdraw
+import parts as partsplit
+_OBST0 = {'OBJ_EVENT_GFX_CUT_TREE': 'cut', 'OBJ_EVENT_GFX_ROCK_SMASH_ROCK': 'rock-smash', 'OBJ_EVENT_GFX_PUSHABLE_BOULDER': 'strength', 'OBJ_EVENT_GFX_SNORLAX': 'poke-flute'}
+_w0 = reach.World(SRC, 'frlg', maps, lambda n: 0, {}, _OBST0)
+_flat = [i for _, ids in ORDER for i in ids.split()]
+def _rank(mapname):
+    sec = maps[mapname]['region_map_section'] if mapname in maps else None
+    return _flat.index(loc_id(sec)) if sec and sec not in SKIP and loc_id(sec) in _flat else None
+split = partsplit.find(_w0, mapdraw._classes(_w0), _rank)
+_part_sec = {}
+SPLIT = partsplit.apply(_w0, maps, SRC, split, _part_sec, mapsec_name, _rank)
+by_const = {m['id']: m for m in maps.values()}
+ORDER = partsplit.order(ORDER, SPLIT, maps, loc_id, _rank, _w0, 'PalletTown')
 
 locs = {}
 def L(sec):
@@ -178,28 +205,34 @@ def L(sec):
         locs[lid] = {'id': lid, 'name': nm, 'encounters': [], 'items': [], 'gifts': [], '_enc': {}}
     return locs[lid]
 
+for _n in SPLIT.values():
+    for _nm in _n: L(maps[_nm]['region_map_section'])  # every area is a place, even one with nothing to list
+
 # wild encounters
 we = json.load(open(P('src/data/wild_encounters.json')))['wild_encounter_groups'][0]
 rates = {f['type']: f for f in we['fields']}
 ROD = {'old_rod': 'old-rod', 'good_rod': 'good-rod', 'super_rod': 'super-rod'}
 METH = {'land_mons': 'grass', 'water_mons': 'surf', 'rock_smash_mons': 'rock-smash'}
-for e in we['encounters']:
-    ver = 'FR' if e['base_label'].endswith('FireRed') else 'LG'
-    m = by_const.get(e['map'])
-    if not m or m['region_map_section'] in SKIP: continue
-    loc = L(m['region_map_section'])
-    area = area_name(m['name'], m['region_map_section'])
-    for field, data in e.items():
-        if not field.endswith('_mons'): continue
-        slots = data['mons']; r = rates[field]['encounter_rates']
-        for idx, slot in enumerate(slots):
-            method = METH.get(field)
-            if field == 'fishing_mons':
-                method = next(ROD[k] for k, v in rates[field]['groups'].items() if idx in v)
-            sp = slot['species'].replace('SPECIES_', '')
-            key = (area, method, sp, ver)
-            agg = loc['_enc'].setdefault(key, {'rate': 0, 'min': 999, 'max': 0, 'step': data.get('encounter_rate')})
-            agg['rate'] += r[idx]; agg['min'] = min(agg['min'], slot['min_level']); agg['max'] = max(agg['max'], slot['max_level'])
+for e0 in we['encounters']:
+    ver = 'FR' if e0['base_label'].endswith('FireRed') else 'LG'
+    m0 = by_const.get(e0['map'])
+    # a split route: every area has the map's wild Pokémon, where it has the ground they live on
+    for m in ([maps[n] for n in SPLIT[m0['name']]] if m0 and m0['name'] in SPLIT else [m0]):
+        if not m or m['region_map_section'] in SKIP: continue
+        loc = L(m['region_map_section'])
+        area = area_name(m['name'], m['region_map_section'])
+        for field, data in e0.items():
+            if not field.endswith('_mons'): continue
+            if m['name'] in partsplit.PART_NAMES and not partsplit.has_ground(_w0, m['name'], field): continue
+            slots = data['mons']; r = rates[field]['encounter_rates']
+            for idx, slot in enumerate(slots):
+                method = METH.get(field)
+                if field == 'fishing_mons':
+                    method = next(ROD[k] for k, v in rates[field]['groups'].items() if idx in v)
+                sp = slot['species'].replace('SPECIES_', '')
+                key = (area, method, sp, ver)
+                agg = loc['_enc'].setdefault(key, {'rate': 0, 'min': 999, 'max': 0, 'step': data.get('encounter_rate')})
+                agg['rate'] += r[idx]; agg['min'] = min(agg['min'], slot['min_level']); agg['max'] = max(agg['max'], slot['max_level'])
 
 # item balls
 balls = {}
@@ -439,7 +472,7 @@ def trainer_record(tconst):
     return rec
 
 # Scan scripts: label -> lines, and which trainer battles each label starts.
-script_files = [(os.path.basename(os.path.dirname(f)), f) for f in glob.glob(P('data/maps/*/scripts.inc'))] + [(None, P('data/scripts/trainers.inc'))]
+script_files = [(n, os.path.join(mm['_dir'], 'scripts.inc')) for n, mm in sorted(maps.items()) if os.path.exists(os.path.join(mm['_dir'], 'scripts.inc'))] + [(None, P('data/scripts/trainers.inc'))]  # (an area of a split route has its own script file)
 labels, label_map = {}, {}
 map_names_by_len = sorted(maps, key=len, reverse=True)
 for mapname, f in script_files:
@@ -672,13 +705,6 @@ locs['roaming'] = {'id': 'roaming', 'name': 'Roaming Legendary', 'verified': Tru
     'items': [], 'gifts': [], 'trainers': []}
 json.dump(locs['roaming'], open(os.path.join(OUT, 'locations', 'roaming.json'), 'w'), ensure_ascii=False, indent=1)
 
-ORDER = [('Kanto: Badges 1–2', 'pallet-town route-1 viridian-city route-22 route-2 viridian-forest pewter-city route-3 mt-moon route-4 cerulean-city route-24 route-25'),
-         ('Kanto: Badges 3–4', 'route-5 underground-path-north-south route-6 vermilion-city ss-anne route-11 digletts-cave route-9 route-10 rock-tunnel lavender-town route-8 underground-path-east-west route-7 celadon-city rocket-hideout pokemon-tower'),
-         ('Kanto: Badges 5–7', 'route-12 route-13 route-14 route-15 route-16 route-17 route-18 fuchsia-city safari-zone saffron-city silph-co power-plant route-19 route-20 seafoam-islands cinnabar-island pokemon-mansion'),
-         ('Sevii Islands 1–3', 'one-island kindle-road ember-spa treasure-beach mt-ember two-island cape-brink three-island bond-bridge berry-forest three-isle-port'),
-         ('Kanto: Badge 8 & League', 'route-21 route-23 victory-road indigo-plateau pokemon-league'),
-         ('Post-game', 'cerulean-cave roaming three-isle-path four-island icefall-cave five-island five-isle-meadow memorial-pillar water-labyrinth resort-gorgeous rocket-warehouse lost-cave six-island water-path ruin-valley dotted-hole green-path pattern-bush outcast-island altering-cave seven-island trainer-tower canyon-entrance sevault-canyon tanoby-key tanoby-ruins'),
-         ('Event islands', 'navel-rock birth-island')]
 walk = json.load(open(os.path.join(OUT, 'walkthrough.json')))
 index = []
 for region, ids in ORDER:
@@ -689,7 +715,15 @@ missing = set(locs) - {x['id'] for x in index}
 assert not missing, missing
 for i in walk:
     assert i.startswith('_') or i in locs, i
-json.dump({'locations': index}, open(os.path.join(OUT, 'locations.json'), 'w'), ensure_ascii=False, indent=1)
+# ticks saved before a route was split live under the original place: the app moves them to the area the thing is in now
+moved = {}
+for _n, _names in SPLIT.items():
+    _keeper = loc_id(maps[_names[0]]['region_map_section'])
+    for _nm in _names[1:]:
+        _lid = loc_id(maps[_nm]['region_map_section'])
+        for _kind, _lst in (('item', locs[_lid]['items']), ('gift', locs[_lid]['gifts']), ('trainer', locs[_lid].get('trainers') or [])):
+            for _t in _lst: moved[f'{_keeper}:{_kind}:{_t["id"]}'] = f'{_lid}:{_kind}:{_t["id"]}'
+json.dump({'locations': index, **({'moved': moved} if moved else {})}, open(os.path.join(OUT, 'locations.json'), 'w'), ensure_ascii=False, indent=1)
 
 # ---------- when you actually fight each trainer ----------
 # Some trainers sit on early routes but are only reachable (or only meant to be fought) much later, like the
@@ -751,8 +785,30 @@ def map_stage(name):
     if name not in maps or maps[name]['region_map_section'] in SKIP: return None
     if name in MAP_OPEN: return MAP_OPEN[name][0]
     return order_pos.get(loc_id(maps[name]['region_map_section']))
-world = reach.World(SRC, 'frlg', maps, map_stage, ABILITIES, OBSTACLES, [], TRANSPORTS, {})
+# Scripted guards that turn you back (coord events): the Boulder Badge guard at Route 22's gate, the seven badge guards
+# along Route 23, and the Saffron gate guards (until you bring them a drink).
+def _guards(mapname, prefix): return sorted({c['script'] for c in maps[mapname].get('coord_events') or [] if c.get('script', '').startswith(prefix)})
+# Route 22's gate guard checks the Boulder Badge first and the guards along Route 23 check the other seven in turn, so
+# the way through to Victory Road needs all eight: the gate is locked until you have them all.
+GATES = [('Route22_NorthEntrance', 'Route22_NorthEntrance_EventScript_BoulderBadgeGuardTrigger', stage_after('route-21'),
+          'all eight badges (the guard at Route 22\'s gate checks the Boulder Badge first, then guards along Route 23 check the other seven in turn)')]
+GATES += [(m, sc, stage_after(at), f'the {badge} Badge ({who}): the guard turns you back without it')
+         for m, sc, at, badge, who in
+         [('Route23', f'Route23_EventScript_{b}BadgeGuardTrigger', at, b, f'from {who}') for b, at, who in
+            [('Cascade', 'cerulean-city', 'Misty in Cerulean City'), ('Thunder', 'vermilion-city', 'Lt. Surge in Vermilion City'),
+             ('Rainbow', 'celadon-city', 'Erika in Celadon City'), ('Soul', 'fuchsia-city', 'Koga in Fuchsia City'),
+             ('Marsh', 'saffron-city', 'Sabrina in Saffron City'), ('Volcano', 'cinnabar-island', 'Blaine on Cinnabar Island'),
+             ('Earth', 'route-21', 'Giovanni in Viridian City')]]]
+for _m, _p in (('Route5_SouthEntrance', 'Route5_SouthEntrance_EventScript_GuardTrigger'), ('Route6_NorthEntrance', 'Route6_NorthEntrance_EventScript_GuardTrigger'),
+               ('Route7_EastEntrance', 'Route7_EastEntrance_EventScript_GuardTrigger'), ('Route8_WestEntrance', 'Route8_WestEntrance_EventScript_GuardTrigger')):
+    GATES += [(_m, sc, stage_after('celadon-city'), "a cold drink for the Saffron gate guards (Fresh Water, Soda Pop or Lemonade from the Celadon Department Store roof)") for sc in _guards(_m, _p)]
+FREE_GATES = [('CinnabarIsland', 'CinnabarIsland_EventScript_GymDoorLocked', stage_after('pokemon-mansion'), 'the Secret Key (from the Pokémon Mansion): the Gym door stays locked until then')]
+world = reach.World(SRC, 'frlg', maps, map_stage, ABILITIES, OBSTACLES, GATES, TRANSPORTS, {})
 world.solve(('PalletTown', 6, 8))
+# the same walk with every map open from the start (only rooms with a stated reason wait): each tile's stage is then only what
+# the guards, doors and field moves ask for, which is what locks an exit
+free = reach.World(SRC, 'frlg', maps, lambda n: None if map_stage(n) is None else (MAP_OPEN[n][0] if n in MAP_OPEN and MAP_OPEN[n][1] else 0), ABILITIES, OBSTACLES, GATES + FREE_GATES, TRANSPORTS, {})
+free.solve(('PalletTown', 6, 8))
 key_stages = sorted({k[0] for k in keys})
 def first_visit_until(lid):
     """Everything up to the next key battle at or after a place counts as its first visit, so an item is 'later'
@@ -906,7 +962,11 @@ def _zone_need(lid, st, why):
     if txt.startswith('Come in from'):  # a part you can only walk to from another place: say when that opens
         return 'From ' + txt[len('Come in from '):], f"{txt}: you can only walk to this part from there, which the story gets you to later"
     return txt
-print('map zones, route lines', mapdraw.overlays(world, OUT, _place_maps, _zone_need))
+def _lock_need(lid, st, why):
+    if lid not in locs or st <= first_visit_until(lid) or why[0] not in ('gate', 'ability', 'map'): return None
+    if why[0] == 'map' and not (why[1] in MAP_OPEN and MAP_OPEN[why[1]][1]): return None
+    return describe(locs[lid], st, *why)
+print('map zones, route lines', mapdraw.overlays(world, OUT, _place_maps, _zone_need, free, _lock_need))
 # ---------- gifts you can't walk past ----------
 # A gift handed over in a scene the game runs by itself (a coord event you step on, a map script: scripts/scenes.py),
 # or one the story can't go on without, is marked 'forced' so the Before you leave card doesn't call it easy to miss.

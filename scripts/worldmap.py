@@ -31,16 +31,25 @@ def outdoor(world, place_maps, locs):
         keep += hit or ns
     return sorted(keep)
 
+def _base(n): return n.split('__')[0]
+
 def layout(world, names):
-    """Groups of maps joined by connections, each map placed at (x, y). Returns [{name: (x, y)}], biggest first."""
-    names = set(names)
+    """Groups of maps joined by connections, each map placed at (x, y). Returns [{name: (x, y)}], biggest first. A route
+    split into areas (scripts/parts.py) is laid out as the one map it came from: its areas share the map's box."""
+    parts_of = collections.defaultdict(list)
+    for n in sorted(world.maps):
+        if _base(n) in {_base(x) for x in names}: parts_of[_base(n)].append(n)
+    names = {_base(n) for n in names}
+    grid = world.grid_full
     # connections are written on both maps, but not always both ways: join them either way round
     OPP = {'up': 'down', 'down': 'up', 'left': 'right', 'right': 'left'}
     decl = {}  # (map, side) -> (neighbour, offset) as that map declares it
     for n in sorted(names):
-        for c in world.maps[n].get('connections') or []:
-            d, m2 = c.get('direction'), world.by_const.get(c.get('map'))
-            if d in STEP and m2 in names and world.grid(n) and world.grid(m2): decl[n, d] = (m2, int(c.get('offset') or 0))
+        for pn in parts_of[n]:
+            for c in world.maps[pn].get('connections') or []:
+                d, m2 = c.get('direction'), world.by_const.get(c.get('map'))
+                m2 = m2 and _base(m2)
+                if d in STEP and m2 in names and grid(n) and grid(m2): decl[n, d] = (m2, int(c.get('offset') or 0))
     adj = collections.defaultdict(list)
     for (n, d), (m2, off) in decl.items():
         back = decl.get((m2, OPP[d]))
@@ -54,7 +63,7 @@ def layout(world, names):
     # The game's connections around a loop don't always close exactly (a map resized without its neighbours), so the
     # layout depends on which edge of a loop is followed last. Try many orders and keep the one with the least
     # overlap and the fewest edges that miss.
-    size = {n: world.grid(n)[:2] for n in names if world.grid(n)}
+    size = {n: grid(n)[:2] for n in names if grid(n)}
     def place(start, rnd):
         pos, q = {start: (0, 0)}, collections.deque([start])
         while q:
@@ -84,7 +93,7 @@ def layout(world, names):
     import random
     done, groups = set(), []
     for start in sorted(names):
-        if start in done or not world.grid(start): continue
+        if start in done or not grid(start): continue
         pos = place(start, None)
         done |= set(pos)
         if len(pos) > 1:
@@ -158,10 +167,15 @@ def write(world, place_maps, locs, out, region_map=None):
         for pos in groups:
             x0 = min(x for x, y in pos.values()); y0 = min(y for x, y in pos.values())
             maps = []
-            for n, (x, y) in sorted(pos.items(), key=lambda t: (t[1][1], t[1][0])):
-                w, h, cells = world.grid(n)
-                maps.append({'map': n, 'loc': place_maps[n][0], 'open': open_map(n, place_maps[n][0]), 'x': x - x0, 'y': y - y0, 'w': w, 'h': h,
-                             'tiles': ''.join(cls(c[0], c[2]) for c in cells)})
+            for b, (x, y) in sorted(pos.items(), key=lambda t: (t[1][1], t[1][0])):
+                # a split route is one box with an entry per area; each area's tiles are its own and the rest blank
+                for n in sorted(k for k in place_maps if _base(k) == b and k in world.maps and place_maps[k][0] in locs):
+                    w, h, cells = world.grid(n)
+                    mask = world.part_mask(n)
+                    ent = {'map': n, 'loc': place_maps[n][0], 'open': open_map(n, place_maps[n][0]), 'x': x - x0, 'y': y - y0, 'w': w, 'h': h,
+                           'tiles': ''.join(cls(c[0], c[2]) if (mask is None or (i % w, i // w) in mask) else ' ' for i, c in enumerate(cells))}
+                    if mask: ent['own'] = [min(a for a, _ in mask), min(c for _, c in mask), max(a for a, _ in mask) + 1, max(c for _, c in mask) + 1]
+                    maps.append(ent)
             here = {m['loc'] for m in maps}
             votes = collections.Counter(re.sub(r'[\s\d–-]+$', '', r) for r, cells in region_map.items() for c in cells if c[2] in here)
             rname = votes.most_common(1)[0][0] if votes else None

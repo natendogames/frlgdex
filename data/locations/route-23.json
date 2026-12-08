@@ -1,6 +1,6 @@
 {
  "id": "route-23",
- "name": "Route 23",
+ "name": "Route 23 (south)",
  "encounters": [
   {
    "dex": 56,
@@ -261,22 +261,6 @@
    "lbl": "2"
   },
   {
-   "id": "hidden-outside-lum-berry",
-   "name": "Lum Berry",
-   "hidden": true,
-   "where": "Outside",
-   "later": true,
-   "need": "Come in from Victory Road",
-   "after": "victory-road",
-   "stage": 60,
-   "map": true,
-   "mo": [
-    0,
-    6
-   ],
-   "lbl": "7"
-  },
-  {
    "id": "hidden-outside-sitrus-berry",
    "name": "Sitrus Berry",
    "hidden": true,
@@ -311,22 +295,6 @@
     0
    ],
    "lbl": "1"
-  },
-  {
-   "id": "hidden-outside-max-elixir",
-   "name": "Max Elixir",
-   "hidden": true,
-   "where": "Outside",
-   "later": true,
-   "need": "Come in from Victory Road",
-   "after": "victory-road",
-   "stage": 60,
-   "map": true,
-   "mo": [
-    0,
-    7
-   ],
-   "lbl": "8"
   }
  ],
  "gifts": [],

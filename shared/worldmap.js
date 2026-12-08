@@ -16,14 +16,17 @@ function worldShade(lid) {
 }
 // the place's name drawn on the map: towns always, routes when zoomed in
 const worldIsTown = lid => /-(city|town)$/.test(lid) || ['ever-grande-city', 'battle-frontier', 'pallet-town', 'indigo-plateau'].includes(lid) || /^(one|two|three|four|five|six|seven)-island$/.test(lid);
+// the box a map's own tiles fill: all of it, or one area of a split route (the rest of its box is blank)
+const worldBox = m => m.own ? { x: m.x + m.own[0], y: m.y + m.own[1], w: m.own[2] - m.own[0], h: m.own[3] - m.own[1] } : m;
 function worldPlaces(reg) {
   // each place on the map: its maps' box and middle, for labels and the progress tint
   if (reg._places) return reg._places;
   const by = {};
   for (const m of reg.maps) {
     const p = (by[m.loc] ||= { loc: m.loc, maps: [], area: 0, cx: 0, cy: 0 });
-    p.maps.push(m); const a = m.w * m.h;
-    p.cx = (p.cx * p.area + (m.x + m.w / 2) * a) / (p.area + a); p.cy = (p.cy * p.area + (m.y + m.h / 2) * a) / (p.area + a); p.area += a;
+    const b = worldBox(m);
+    p.maps.push(m); const a = b.w * b.h;
+    p.cx = (p.cx * p.area + (b.x + b.w / 2) * a) / (p.area + a); p.cy = (p.cy * p.area + (b.y + b.h / 2) * a) / (p.area + a); p.area += a;
   }
   return (reg._places = Object.values(by));
 }
@@ -32,7 +35,8 @@ function worldHit(reg, x, y, r = 3) {
   let best = null, bd = r * r + 1e-9;
   for (const p of reg.pins || []) { const d = (p.x + .5 - x) ** 2 + (p.y + .5 - y) ** 2; if (d <= bd) { bd = d; best = p; } }
   if (best) return { loc: best.loc, pin: best };
-  const m = reg.maps.find(m => x >= m.x && y >= m.y && x < m.x + m.w && y < m.y + m.h);
+  const at = m => x >= m.x && y >= m.y && x < m.x + m.w && y < m.y + m.h;
+  const m = reg.maps.find(m => at(m) && m.tiles[Math.floor(y - m.y) * m.w + Math.floor(x - m.x)] !== ' ') || reg.maps.find(at);  // (areas of a split route share a box: the one with a tile there)
   return m ? { loc: m.loc, map: m.open } : null;
 }
 // the card under the map for the place you tapped
@@ -57,6 +61,7 @@ function worldBase(reg) {
   for (const k of new Set(Object.values(WORLD_COL))) col[k] = c(k);
   for (const m of reg.maps) {
     for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+      if (m.tiles[y * m.w + x] === ' ') continue;
       const t = WORLD_COL[m.tiles[y * m.w + x]] || 'floor', X = (m.x + x) * P, Y = (m.y + y) * P;
       g.fillStyle = col[t]; g.fillRect(X, Y, P, P);
       if (ink[t] && (x + y) % 2 === 0) { g.fillStyle = ink[t]; t === 'water' ? g.fillRect(X, Y + 1, P / 2, 1) : g.fillRect(X + 1, Y + 1, 1, t === 'grass' ? 2 : 1); }
@@ -121,7 +126,8 @@ function worldDraw(cv, reg) {
     const places = worldPlaces(reg);
     for (const p of places) {
       const sh = worldShade(p.loc);
-      for (const m of p.maps) {
+      for (const m0 of p.maps) {
+        const m = worldBox(m0);
         if (tint[sh.kind]) { g.fillStyle = tint[sh.kind]; g.fillRect(X(m.x), Y(m.y), m.w * v.s, m.h * v.s); }
         g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.strokeRect(X(m.x) + .5, Y(m.y) + .5, m.w * v.s - 1, m.h * v.s - 1);
       }
@@ -129,7 +135,7 @@ function worldDraw(cv, reg) {
     // where you are, and the place you tapped
     for (const [lid, color, lw] of [[here, txt, 3], [sel()?.loc, '#e0218a', 3]]) {
       const p = lid && places.find(p => p.loc === lid);
-      if (p) { g.strokeStyle = color; g.lineWidth = lw; for (const m of p.maps) g.strokeRect(X(m.x), Y(m.y), m.w * v.s, m.h * v.s); }
+      if (p) { g.strokeStyle = color; g.lineWidth = lw; for (const m0 of p.maps) { const m = worldBox(m0); g.strokeRect(X(m.x), Y(m.y), m.w * v.s, m.h * v.s); } }
     }
     // pins: caves and places through a door
     const r = Math.max(4, Math.min(9, v.s * 1.6));

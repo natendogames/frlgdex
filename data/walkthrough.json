@@ -23,8 +23,8 @@
   "The Pokémon League gate at the west end needs all eight badges. After you beat Giovanni, your rival is waiting here again for a tougher battle ({trainer:rival-route22-late})."
  ],
  "route-2": [
-  "Head north into {loc:viridian-forest}. The east side of the route is behind small trees, so come back with Cut (or through {loc:digletts-cave}).",
-  "With Cut: Professor Oak's aide in the east building gives you {gift:item-east-building-hm05} once you have caught 10 kinds of Pokémon. The house has a trade: {gift:trade-house-trade-give-abra-get-mr-mime-mimien}."
+  "Head north into {loc:viridian-forest}: the forest's south gate is right here. The east side of the route is behind small trees, so come back with Cut.",
+  "With Cut: Professor Oak's aide in the east building gives you {gift:item-east-building-hm05} once you have caught 10 kinds of Pokémon."
  ],
  "viridian-forest": [
   "A maze of Bug Catchers. {mon:25} is rare here, so catch one now if you want it early. Exit north to {loc:pewter-city}."
@@ -44,7 +44,7 @@
  ],
  "route-4": [
   "The Pokémon Center by Mt. Moon has a salesman who sells a {gift:mon-pok-mon-center-1f-magikarp-lv-5} for ₽500. It evolves into Gyarados at Lv 20.",
-  "After Mt. Moon, the east half of the route leads down a ledge to {loc:cerulean-city}."
+  "Go through {loc:mt-moon} to get to the east half of the route (Route 4, east)."
  ],
  "cerulean-city": [
   "Your rival stops you on the bridge north of town. Beat {trainer:rival-cerulean} and he gives you the {gift:item-outside-fame-checker}.",
@@ -90,7 +90,7 @@
  ],
  "route-10": [
   "The Pokémon Center by Rock Tunnel has another of Oak's aides: he gives you the {gift:item-pok-mon-center-1f-everstone} once you have caught 20 kinds of Pokémon.",
-  "The {loc:power-plant} is down the river, once you can Surf."
+  "Go through {loc:rock-tunnel} to get to the south half of the route (Route 10, south)."
  ],
  "rock-tunnel": [
   "Pitch dark without Flash (HM05 from the aide on {loc:route-2}). Exit south to {loc:lavender-town}."
@@ -138,7 +138,7 @@
  ],
  "route-16": [
   "Cycling Road starts here; you need the Bicycle. A second Snorlax sleeps by the gate (save first).",
-  "The woman in the house behind a Cut tree gives you {gift:item-house-hm02}. Professor Oak's aide in the north gate gives you the {gift:item-north-entrance-2f-amulet-coin} once you have caught 40 kinds of Pokémon."
+  "Professor Oak's aide in the north gate gives you the {gift:item-north-entrance-2f-amulet-coin} once you have caught 40 kinds of Pokémon."
  ],
  "route-17": [
   "Cycling Road, all downhill to {loc:route-18}."
@@ -229,7 +229,7 @@
   "Surf between {loc:pallet-town} and {loc:cinnabar-island}. {mon:114} lives in the grass."
  ],
  "route-23": [
-  "Guards check each badge on the way to {loc:victory-road}."
+  "Guards check each badge on the way to {loc:victory-road}: the Boulder Badge at the gate on {loc:route-22}, then one more badge at each guard along the road."
  ],
  "victory-road": [
   "Strength boulder puzzles. Watch out for strong {mon:67} and {mon:95}."
@@ -329,12 +329,12 @@
   "pallet-town": "pokefirered event scripts + Bulbapedia walkthrough",
   "viridian-city": "pokefirered event scripts + Bulbapedia walkthrough",
   "route-22": "pokefirered event scripts + Bulbapedia walkthrough",
-  "route-2": "pokefirered event scripts + Bulbapedia walkthrough",
+  "route-2": "Bulbapedia walkthrough",
   "pewter-city": "pokefirered event scripts + Bulbapedia walkthrough",
-  "route-10": "pokefirered event scripts + Bulbapedia walkthrough",
+  "route-10": "Bulbapedia walkthrough",
   "route-11": "pokefirered event scripts + Bulbapedia walkthrough",
   "route-15": "pokefirered event scripts + Bulbapedia walkthrough",
-  "route-16": "pokefirered event scripts + Bulbapedia walkthrough",
+  "route-16": "Bulbapedia walkthrough",
   "route-8": "pokefirered event scripts + Bulbapedia walkthrough",
   "route-12": "pokefirered event scripts + Bulbapedia walkthrough",
   "saffron-city": "pokefirered event scripts + Bulbapedia walkthrough",
@@ -414,6 +414,27 @@
   "canyon-entrance": "Bulbapedia walkthrough",
   "sevault-canyon": "Bulbapedia walkthrough",
   "tanoby-key": "Bulbapedia walkthrough",
-  "tanoby-ruins": "Bulbapedia walkthrough"
- }
+  "tanoby-ruins": "Bulbapedia walkthrough",
+  "route-2-north": "Bulbapedia walkthrough",
+  "route-4-east": "Bulbapedia walkthrough",
+  "route-10-south": "Bulbapedia walkthrough",
+  "route-16-west": "Bulbapedia walkthrough",
+  "route-23-north": "Bulbapedia walkthrough"
+ },
+ "route-2-north": [
+  "You come out of {loc:viridian-forest} onto the north half of Route 2. {loc:pewter-city} is a short walk north.",
+  "The house has a trade: {gift:trade-house-trade-give-abra-get-mr-mime-mimien}. The small trees block the way east to {loc:digletts-cave} until you have Cut."
+ ],
+ "route-4-east": [
+  "You come out of {loc:mt-moon} onto the east half of Route 4. Follow it down a ledge to {loc:cerulean-city}."
+ ],
+ "route-10-south": [
+  "You come out of {loc:rock-tunnel} onto the south half of Route 10. {loc:lavender-town} is a short walk south, and the {loc:power-plant} is down the river, once you can Surf."
+ ],
+ "route-16-west": [
+  "The woman in the house behind a Cut tree gives you {gift:item-house-hm02}. The gates lead on to the east half of the route; the way south is {loc:route-17}."
+ ],
+ "route-23-north": [
+  "You come out of {loc:victory-road} onto the north half of Route 23. {loc:indigo-plateau} is straight ahead."
+ ]
 }

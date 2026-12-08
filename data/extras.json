@@ -961,7 +961,7 @@
    "later": true,
    "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "after": "ss-anne",
-   "stage": 17.5
+   "stage": 19.5
   },
   {
    "id": "tutor-seismic-toss",
@@ -1099,7 +1099,7 @@
    "later": true,
    "need": "Cut (HM01 from the S.S. Anne captain, used with the Cascade Badge)",
    "after": "ss-anne",
-   "stage": 17.5
+   "stage": 19.5
   },
   {
    "id": "tutor-mega-punch",
@@ -1496,7 +1496,7 @@
    "later": true,
    "need": "Surf (HM03 from the Safari Zone Secret House, used with the Soul Badge)",
    "after": "safari-zone",
-   "stage": 38.5
+   "stage": 42.5
   },
   {
    "id": "tutor-counter",

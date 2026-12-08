@@ -12,7 +12,7 @@
    "later": true,
    "need": "After Pokémon Tower",
    "after": "pokemon-tower",
-   "stage": 29,
+   "stage": 32,
    "map": true,
    "mo": [
     0,

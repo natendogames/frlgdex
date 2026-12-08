@@ -47,6 +47,7 @@ function needMet(need, after) {
   if (/^Rock Smash, to break/.test(need)) return abilityOpen('rock-smash');
   let m = /^(?:the )?(\w+) Badge \(the Trick Master/.exec(need) || /^(?:Norman's )?(?:the )?(\w+) Badge/.exec(need);
   if (m) { const b = PROG_BADGES.find(x => x.name.startsWith(m[1])); if (b) return progBadge(b.id); }
+  if (/^all eight badges/.test(need)) return PROG_BADGES.every(b => progBadge(b.id));
   if (/^the other seven badges/.test(need)) return PROG_BADGES.filter(b => b.id !== 'leader-giovanni' && progBadge(b.id)).length >= 7;
   m = /^(\d+) species caught/.exec(need);
   if (m) return Object.keys(cur().caught).length >= +m[1];

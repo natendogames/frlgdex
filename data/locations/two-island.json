@@ -25,7 +25,7 @@
    "later": true,
    "need": "After you rescue Lostelle in Three Island's Berry Forest",
    "after": "berry-forest",
-   "stage": 56.5,
+   "stage": 60.5,
    "map": true,
    "mo": [
     0,

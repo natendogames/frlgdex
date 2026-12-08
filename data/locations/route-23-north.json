@@ -1,0 +1,131 @@
+{
+ "id": "route-23-north",
+ "name": "Route 23 (north)",
+ "encounters": [
+  {
+   "dex": 56,
+   "name": "Mankey",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "32-34",
+   "rate": "30%",
+   "step": 21
+  },
+  {
+   "dex": 22,
+   "name": "Fearow",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "40-44",
+   "rate": "25%",
+   "step": 21
+  },
+  {
+   "dex": 23,
+   "name": "Ekans",
+   "method": "grass",
+   "versions": [
+    "FR"
+   ],
+   "levels": "32-34",
+   "rate": "20%",
+   "step": 21
+  },
+  {
+   "dex": 27,
+   "name": "Sandshrew",
+   "method": "grass",
+   "versions": [
+    "LG"
+   ],
+   "levels": "32-34",
+   "rate": "20%",
+   "step": 21
+  },
+  {
+   "dex": 21,
+   "name": "Spearow",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "32-34",
+   "rate": "15%",
+   "step": 21
+  },
+  {
+   "dex": 24,
+   "name": "Arbok",
+   "method": "grass",
+   "versions": [
+    "FR"
+   ],
+   "levels": "44",
+   "rate": "5%",
+   "step": 21
+  },
+  {
+   "dex": 28,
+   "name": "Sandslash",
+   "method": "grass",
+   "versions": [
+    "LG"
+   ],
+   "levels": "44",
+   "rate": "5%",
+   "step": 21
+  },
+  {
+   "dex": 57,
+   "name": "Primeape",
+   "method": "grass",
+   "versions": [
+    "FR",
+    "LG"
+   ],
+   "levels": "42",
+   "rate": "5%",
+   "step": 21
+  }
+ ],
+ "items": [
+  {
+   "id": "hidden-outside-lum-berry",
+   "name": "Lum Berry",
+   "hidden": true,
+   "where": "Outside",
+   "map": true,
+   "mo": [
+    0,
+    0
+   ],
+   "lbl": "1"
+  },
+  {
+   "id": "hidden-outside-max-elixir",
+   "name": "Max Elixir",
+   "hidden": true,
+   "where": "Outside",
+   "map": true,
+   "mo": [
+    0,
+    1
+   ],
+   "lbl": "2"
+  }
+ ],
+ "gifts": [],
+ "trainers": [],
+ "verified": true,
+ "sources": [
+  "https://github.com/pret/pokefirered"
+ ],
+ "mapCount": 1
+}

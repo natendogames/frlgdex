@@ -284,8 +284,17 @@ function laterSection(title, list, row, done, unit) {
   return html + '</details>';
 }
 const getJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
+// A route that was split into areas: ticks saved under the original place move to the area the thing is in now
+function moveChecks(moved) {
+  let any = false;
+  for (const sv of Object.values(state.progress?.saves || {})) for (const [from, to] of Object.entries(moved)) {
+    if (sv.checks?.[from] !== undefined && sv.checks[to] === undefined) { sv.checks[to] = sv.checks[from]; delete sv.checks[from]; any = true; }
+  }
+  if (any) save();
+}
 async function loadData() {
   const [idx, dex, trainers, types, walk, moves, tms, extras, items] = await Promise.all(['data/locations.json', 'data/pokedex.json', 'data/trainers.json', 'data/types.json', 'data/walkthrough.json', 'data/moves.json', 'data/tms.json', 'data/extras.json', 'data/items.json'].map(getJSON));
+  if (idx.moved) moveChecks(idx.moved);
   Object.assign(state, { index: idx.locations, dex, trainers, types, walk, moves, tms, extras, items });
   await Promise.all(state.index.map(async l => { state.locations[l.id] = await getJSON('data/' + l.file); }));
   state.stage = Object.fromEntries(state.index.map((l, i) => [l.id, i]));

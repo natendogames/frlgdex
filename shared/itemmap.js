@@ -122,7 +122,10 @@ const SPOT_ARROW = { up: '↑', down: '↓', left: '←', right: '→', door: ''
 // (the map you came from goes along, so the new map opens scrolled to the way back)
 // and the tile you step onto (ax,ay), so it opens centred on where you arrive, not on some other door to the same place
 const spotExitHref = (e, from) => e.map ? spotHref(e.loc, 'map:' + e.map + (from ? '~' + from + (e.ax != null ? '~' + e.ax + ',' + e.ay : '') : '')) : e.loc ? `#/loc/${e.loc}` : '';
-const spotExitName = e => (SPOT_ARROW[e.side] ? SPOT_ARROW[e.side] + ' ' : '') + e.to;
+// an exit behind a badge guard, a locked door or a field move stays locked (dashed, not a link) until your game progress meets what
+// it needs: the same check as the hatched areas
+const spotExitLocked = e => !!e.lock && !(typeof needMet === 'function' && needMet(e.lock[1], e.lock[2]));
+const spotExitName = e => (spotExitLocked(e) ? '🔒 ' : '') + (SPOT_ARROW[e.side] ? SPOT_ARROW[e.side] + ' ' : '') + e.to;
 function spotExitBox(e, W, H) {
   const T = 8, full = spotExitName(e), text = full.length > 20 ? full.slice(0, 19) + '…' : full;
   const wd = 6 + text.length * 4.1, hh = 10;
@@ -134,12 +137,15 @@ function spotExitBox(e, W, H) {
 }
 function spotExitLabel(e, W, H, from) {
   const href = spotExitHref(e, from), { full, text, wd, hh, cx, cy } = spotExitBox(e, W, H);
+  if (spotExitLocked(e)) {
+    return `<g class="spotexit locked"><title>${esc(full)}: locked until you have ${esc(e.lock[1])}</title><rect x="${cx - wd / 2}" y="${cy - hh / 2}" width="${wd}" height="${hh}" rx="3" fill="var(--map-badge)" stroke="var(--map-later)" stroke-width=".8" stroke-dasharray="2 1.5"/><text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7.2" font-weight="700" fill="var(--map-later)">${esc(text)}</text></g>`;
+  }
   const g = `<title>${esc(full)}</title><rect x="${cx - wd / 2}" y="${cy - hh / 2}" width="${wd}" height="${hh}" rx="3" fill="var(--map-exit)" opacity=".92"/><text x="${cx}" y="${cy + 2.6}" text-anchor="middle" font-size="7.2" font-weight="700" fill="var(--map-exit-ink)">${esc(text)}</text>`;
   return href ? `<a href="${href}" class="spotexit">${g}</a>` : `<g class="spotexit">${g}</g>`;
 }
 // the same ways out as big buttons under the map, easier to tap on a phone
-function spotExitList(m) {
-  const ex = m.exits || [];
+function spotExitList(m, first) {
+  const ex = (m.exits || []).filter(e => !(first && spotExitLocked(e)));  // (First visit only fogs the way through a locked exit, like the hatched areas)
   if (!ex.length) return '';
   // one button per way out; a room with a dozen trapdoors or stairs to the same floor gets one button for that floor
   const n = {};
@@ -149,9 +155,12 @@ function spotExitList(m) {
     .map(e => {
       const many = e.map && n[e.map] > 3, h = many ? spotHref(e.loc, 'map:' + e.map + '~' + m.map) : spotExitHref(e, m.map);
       const name = many ? e.to.replace(/ \((door \d+|\w+ part)\)$/, '') + ` (${n[e.map]} ways)` : spotExitName(e);
+      if (spotExitLocked(e)) return `<span class="tag exitlink locked" style="opacity:.75;border-style:dashed" title="Locked until you have ${esc(e.lock[1])}">${esc(name)}</span>`;
       return h ? `<a class="tag catchlink exitlink" href="${h}">${esc(name)}</a>` : `<span class="tag exitlink">${esc(name)}</span>`;
     });
-  return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>`;
+  const shut = [...new Map(ex.filter(spotExitLocked).map(e => [e.to + e.lock[1], e])).values()];
+  const why = shut.length ? `<div class="spotzones"><b>Locked for now</b>${shut.map(e => `<div class="note"><span class="zonetag">${esc(e.lock[0])}</span> ${esc(e.to)}: ${esc(e.lock[1])}</div>`).join('')}</div>` : '';
+  return `<div class="spotexits"><b>Ways in and out</b> <span class="note">· tap one to open that map</span><div>${chips.join(' ')}</div></div>${why}`;
 }
 // Layers: chips over the map turn each kind of marker on or off. Saved with your progress and synced.
 const SPOT_LAYERS = [['items', 'Items'], ['hidden', 'Hidden items'], ['trainers', 'Trainers'], ['gifts', 'Gifts'], ['sight', 'Sight lines'],
@@ -360,7 +369,7 @@ function spotSvg(m, loc, target, checks, opts) {
     if (g.label) badges += `<a href="${spotHref(locId, id)}">${spotBadge(cx, cy, W, g.label, 'var(--map-ink)', g.later)}</a>`;
   }
   badges = Z.over + badges;
-  for (const e of m.exits || []) badges += spotExitLabel(e, W, H, m.map);
+  for (const e of m.exits || []) if (!(o.first && spotExitLocked(e))) badges += spotExitLabel(e, W, H, m.map);
   // a puzzle's route (pz:<map>:<n>): the line you follow, with numbered stops where you slide or change direction
   const pz = target?.startsWith('pz:') && target.split(':')[1] === m.map ? (m.puzzles || [])[+target.split(':')[2]] : null;
   if (pz) badges += spotPuzzleRoute(pz, T);
@@ -375,9 +384,9 @@ function spotSvg(m, loc, target, checks, opts) {
       <line x1="0" y1="${cy}" x2="${W}" y2="${cy}" stroke="var(--map-target)" stroke-width=".6" stroke-dasharray="2 3"/>`;
   }
   // at least 7px a tile on a phone, so a wide map scrolls sideways instead of shrinking
-  const minW = Math.min(m.w * 7, 2000);
-  return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" data-map="${esc(m.map)}" viewBox="0 0 ${W} ${H}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
-    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m)}${spotPuzzleList(m, locId, target)}${spotZoneList(m, o.first, o.route)}${spotKey(m, loc, target, checks, o)}`;
+  const V = spotView0(m), minW = Math.min((V[2] - V[0]) * 7, 2000);
+  return `${spotTools(m)}<div class="spotwrap" data-map="${esc(m.map)}"><svg class="spotmap" data-map="${esc(m.map)}" viewBox="${V[0] * T} ${V[1] * T} ${(V[2] - V[0]) * T} ${(V[3] - V[1]) * T}" data-minw="${minW}" style="min-width:${minW}px" role="img" aria-label="Map of ${esc(m.where)}">
+    ${SPOT_DEFS}<rect width="${W}" height="${H}" fill="var(--map-floor)"/>${r}${badges}</svg></div>${spotExitList(m, o.first)}${spotPuzzleList(m, locId, target)}${spotZoneList(m, o.first, o.route)}${spotKey(m, loc, target, checks, o)}`;
 }
 // the key under a map: each number or letter, what it is, and a box to tick it off (tap the name to circle it)
 function spotKey(m, loc, target, checks, opts) {
@@ -606,9 +615,9 @@ async function renderSpot(locId, target) {
   wraps.forEach((w, i) => { const z = spotInitialZoom(had[i], spotFitZoom(w)); if (z != null) { spotZoomApply(w, z); spotSave(w); } });
   const wrap = view.querySelector?.('.spotwrap'), svg = wrap?.querySelector('svg');
   if (wrap && svg && t0 && !restored) {
-    const k = svg.clientWidth / (m0.w * 8);
-    wrap.scrollLeft = (t0.x * 8 + 4) * k - wrap.clientWidth / 2;
-    wrap.scrollTop = (t0.y * 8 + 4) * k - wrap.clientHeight / 2;
+    const V = spotView0(m0), k = svg.clientWidth / ((V[2] - V[0]) * 8);
+    wrap.scrollLeft = ((t0.x - V[0]) * 8 + 4) * k - wrap.clientWidth / 2;
+    wrap.scrollTop = ((t0.y - V[1]) * 8 + 4) * k - wrap.clientHeight / 2;
   }
 }
 // Tap a trainer on the map: their full card (team, levels, moves, battle picks, defeated box) slides up over the map,
@@ -704,7 +713,7 @@ view.addEventListener('click', e => {
     const svg = !a && e.target.closest?.('svg.spotmap'), lid = (/^#\/spot\/([^/]+)/.exec(location.hash) || [])[1];
     const mp = svg && spotCur?.locId === lid && spotCur.maps.find(x => x.map === svg.dataset.map);
     if (!mp || !svg.getBoundingClientRect) return;
-    const b = svg.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * mp.w), y = Math.floor((e.clientY - b.top) / b.height * mp.h);
+    const V = spotView0(mp), b = svg.getBoundingClientRect(), x = V[0] + Math.floor((e.clientX - b.left) / b.width * (V[2] - V[0])), y = V[1] + Math.floor((e.clientY - b.top) / b.height * (V[3] - V[1]));
     const kind = spotTileKind(mp, x, y);
     if (kind && spotWild(state.locations[lid], mp, kind).length) spotSheetOpen(lid, `wild:${mp.map}:${kind}`);
     return;
@@ -735,6 +744,8 @@ const spotViewKey = w => location.hash + '|' + (w.dataset?.map || '');
 function spotTools(m) {
   return `<div class="spottools"><b class="spottitle">${esc(m.where)}</b><span class="spotzoom"><button class="btn" data-mapzoom="out" aria-label="Zoom out">−</button><button class="btn" data-mapzoom="in" aria-label="Zoom in">+</button><button class="btn" data-mapzoom="fit" aria-label="Fit the whole map">Fit</button></span><button class="btn spotfullbtn" data-mapfull aria-label="Full screen">⛶ Full screen</button></div>`;
 }
+// the part of the map drawn, in tiles [x0, y0, x1, y1]: all of it, or the one area of a split route
+const spotView0 = m => m.view || [0, 0, m.w, m.h];
 // the zoom that shows the whole map at once (never bigger than the normal size)
 function spotFitZoom(w) {
   const svg = w.querySelector('svg'), vb = svg.viewBox.baseVal, minW = +svg.dataset.minw || 0;

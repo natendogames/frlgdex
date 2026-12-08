@@ -152,7 +152,7 @@
    "later": true,
    "need": "the other seven badges: the Gym door stays locked until then",
    "after": "route-21",
-   "stage": 58,
+   "stage": 62,
    "map": true,
    "mo": [
     0,
@@ -183,7 +183,7 @@
    "later": true,
    "need": "the other seven badges: the Gym door stays locked until then",
    "after": "route-21",
-   "stage": 58,
+   "stage": 62,
    "map": true,
    "mo": [
     0,

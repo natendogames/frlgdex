@@ -15,6 +15,15 @@ import collections, glob, heapq, json, os, re
 DIRS = {'N': (0, -1), 'S': (0, 1), 'E': (1, 0), 'W': (-1, 0)}
 
 
+PART_MASKS = {}  # a map split into areas (scripts/parts.py): pseudo-map name -> the (x, y) tiles it owns
+SCRIPT_DIR = {}  # ... and the folder holding its own copy of scripts.inc
+
+
+def script_file(world, name):
+    d = SCRIPT_DIR.get(name)
+    return os.path.join(d, 'scripts.inc') if d else world.P('data/maps', name, 'scripts.inc')
+
+
 class World:
     def __init__(self, src, game, maps, stage_of_map, abilities, obstacles, gates=(), transports=(), tile_needs=None):
         """
@@ -40,6 +49,10 @@ class World:
         self.layouts = {l['id']: l for l in json.load(open(P('data/layouts/layouts.json')))['layouts'] if l.get('id')}
         self.tile_needs = {self.mb[k]: v for k, v in (tile_needs or {}).items() if k in self.mb}
         self.grids = {}
+
+    def script_path(self, name): return script_file(self, name)
+
+    def part_mask(self, name): return PART_MASKS.get(name)
 
     # ---------- decomp tables ----------
     def _behaviours(self):
@@ -91,7 +104,7 @@ class World:
     def layout_always(self, name):
         """A layout the map always swaps to on entry (Route 131's Sky Pillar version): a `setmaplayoutindex` in a
         script the map's on-transition script calls unconditionally."""
-        f = self.P('data/maps', name, 'scripts.inc')
+        f = script_file(self, name)
         if not os.path.exists(f): return None
         t = open(f, encoding='utf-8').read()
         m = re.search(r'map_script MAP_SCRIPT_ON_TRANSITION,\s*(\w+)', t)
@@ -102,6 +115,19 @@ class World:
             lm = re.search(r'^\s*setmaplayoutindex\s+(LAYOUT_\w+)', body(l), re.M)
             if lm and not re.search(r'goto_if|call_if', body(l)): return lm.group(1)
         return None
+
+    def grid_full(self, name):
+        """grid() of the whole map, even when it is split into areas (the world map joins the original maps)."""
+        base = name.split('__')[0]
+        g = self.grid(base)
+        if base not in PART_MASKS: return g
+        key = ('full', base)
+        if key not in self.grids:
+            saved = PART_MASKS.pop(base)
+            self.grids.pop(base, None)
+            try: self.grids[key] = self.grid(base)
+            finally: PART_MASKS[base] = saved; self.grids.pop(base, None)
+        return self.grids[key]
 
     def grid(self, name):
         """(width, height, cells) where a cell is (collision, elevation, behaviour)."""
@@ -118,6 +144,9 @@ class World:
             a = prim if mid < self.num_primary else sec
             j = mid if mid < self.num_primary else mid - self.num_primary
             cells.append(((v >> 10) & 3, v >> 12, a[j] if j < len(a) else 0))
+        mask = PART_MASKS.get(name)
+        if mask is not None:  # one area of a split map: the rest is wall
+            cells = [c if (i % w, i // w) in mask else (1, c[1], 0) for i, c in enumerate(cells)]
         g = (w, h, cells)
         self.grids[name] = g
         return g
@@ -140,7 +169,7 @@ class World:
         for g in self.gates:
             mp, what, gs, reason = g[0], g[1], g[-2], g[-1]
             if isinstance(what, str) and what.startswith('lock:'):  # tiles a map script walls off with setmetatile ..., TRUE
-                body = open(self.P('data/maps', mp, 'scripts.inc'), encoding='utf-8').read()
+                body = open(script_file(self, mp), encoding='utf-8').read()
                 m = re.search(r'^' + re.escape(what[5:]) + r'::\n(.*?)(?=^\w+::|\Z)', body, re.S | re.M)
                 if not m: raise SystemExit(f'reach: gate {mp} {what} has no such script')
                 tiles = [(int(x), int(y)) for x, y in re.findall(r'setmetatile\s+(\d+),\s*(\d+),\s*\w+,\s*(?:TRUE|1)\b', m.group(1))]
@@ -157,7 +186,7 @@ class World:
         conns = {n: m.get('connections') or [] for n, m in maps.items()}
         script_warps = collections.defaultdict(list)
         for n in maps:
-            f = self.P('data/maps', n, 'scripts.inc')
+            f = script_file(self, n)
             if not os.path.exists(f): continue
             for cmd, dest, nums in re.findall(r'^\s*(warp\w*|setdivewarp)\s+(MAP_\w+)((?:\s*,\s*\w+)*)', open(f).read(), re.M):
                 dn = self.by_const.get(dest)
@@ -334,7 +363,7 @@ class Scripts:
 
     def bodies(self, mapname):
         if mapname in self._bodies: return self._bodies[mapname]
-        f = self.w.P('data/maps', mapname, 'scripts.inc')
+        f = script_file(self.w, mapname)
         out, cur = {}, None
         if os.path.exists(f):
             for line in open(f, encoding='utf-8'):
