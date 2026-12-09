@@ -42,7 +42,7 @@ let rows = 0, cards = 0, early = 0;
           for (const sg of x.rest || []) { if (!x.stuck && sg.from !== at) fail(`${where}: ${x.m.dex} path jumps ${at} -> ${sg.from}`); at = sg.to; }
           if (x.goal < x.T && x.why !== 'ready' && !x.stuck && at !== x.T && !(x.rest && x.rest.length === 0 && x.why === 'none')) fail(`${where}: ${x.m.dex} path ends at ${at}, target ${x.T}`);
           if (x.why === 'later' && !(x.rest && x.rest.length)) fail(`${where}: ${x.m.dex} told to go elsewhere with no place named`);
-          if (x.goal > x.m.level && x.goal < x.T) early++;
+          if (x.why === 'later' || x.why === 'elsewhere') early++;
           // only forward through the story: later segments are never at an earlier place than the one before
           let prev = x.why === 'elsewhere' ? -1 : stageOf(loc.id);
           for (const sg of x.rest || []) { const st = stageOf(sg.p); if (st < prev) fail(`${where}: ${x.m.dex} walks back to ${sg.p}`); prev = st; }
@@ -77,7 +77,7 @@ let rows = 0, cards = 0, early = 0;
   }
   if (!climbs) fail('the Team plan never gets a level goal');
   if (!cards) fail('no goal cards were drawn at all');
-  if (!early) fail('every goal was "all the way here": goals never share the climb across places');
+  if (!early) fail('every goal was the same place for the whole climb: goals never share the climb across places');
   const secs = (Date.now() - t0) / 1000;
   if (secs > 240) fail(`too slow: ${secs}s`);
   console.log(`plan goals: ${planRows} rows, ${climbs} climbs\ngoals: ${cards} cards, ${rows} rows, ${early} shared climbs, ${secs.toFixed(1)}s`);
