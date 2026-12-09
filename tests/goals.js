@@ -35,14 +35,16 @@ let rows = 0, cards = 0, early = 0;
           rows++;
           if (x.goal < x.m.level) fail(`${where}: ${x.m.dex} goal ${x.goal} below its level ${x.m.level}`);
           if (x.goal > Math.max(x.T, x.m.level)) fail(`${where}: ${x.m.dex} goal ${x.goal} above the target ${x.T}`);
+          if (x.why === 'here' || x.why === 'later') { if (!(x.best || []).some(b => b.p === loc.id)) fail(`${where}: ${x.m.dex} told to train here but this is not on its best route`); }
+          if (x.why === 'elsewhere' && x.best.some(b => b.p === loc.id)) fail(`${where}: ${x.m.dex} told to go elsewhere though here is on its best route`);
           if (x.goal > x.m.level && !(x.secs > 0)) fail(`${where}: ${x.m.dex} climbs with no time`);
           let at = x.goal;
           for (const sg of x.rest || []) { if (!x.stuck && sg.from !== at) fail(`${where}: ${x.m.dex} path jumps ${at} -> ${sg.from}`); at = sg.to; }
           if (x.goal < x.T && x.why !== 'ready' && !x.stuck && at !== x.T && !(x.rest && x.rest.length === 0 && x.why === 'none')) fail(`${where}: ${x.m.dex} path ends at ${at}, target ${x.T}`);
           if (x.why === 'later' && !(x.rest && x.rest.length)) fail(`${where}: ${x.m.dex} told to go elsewhere with no place named`);
-          if (x.goal > x.m.level && x.goal < x.T) early++;
+          if (x.why === 'later' || x.why === 'elsewhere') early++;
           // only forward through the story: later segments are never at an earlier place than the one before
-          let prev = stageOf(loc.id);
+          let prev = x.why === 'elsewhere' ? -1 : stageOf(loc.id);
           for (const sg of x.rest || []) { const st = stageOf(sg.p); if (st < prev) fail(`${where}: ${x.m.dex} walks back to ${sg.p}`); prev = st; }
           for (let i = 1; i < (x.rest || []).length; i++) if (x.rest[i].p === x.rest[i - 1].p) fail(`${where}: ${x.m.dex} repeats ${x.rest[i].p}`);
         }
@@ -75,7 +77,7 @@ let rows = 0, cards = 0, early = 0;
   }
   if (!climbs) fail('the Team plan never gets a level goal');
   if (!cards) fail('no goal cards were drawn at all');
-  if (!early) fail('every goal was "all the way here": goals never share the climb across places');
+  if (!early) fail('every goal was the same place for the whole climb: goals never share the climb across places');
   const secs = (Date.now() - t0) / 1000;
   if (secs > 240) fail(`too slow: ${secs}s`);
   console.log(`plan goals: ${planRows} rows, ${climbs} climbs\ngoals: ${cards} cards, ${rows} rows, ${early} shared climbs, ${secs.toFixed(1)}s`);
