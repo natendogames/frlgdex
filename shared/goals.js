@@ -54,32 +54,31 @@ function goalPath(m, T, places, stage) {
   }
   return segs;
 }
-// One team member at one place: the goal to reach here before moving on
-function goalFor(m, locId, T, stage) {
-  const here = stageOf(locId);
-  const places = state.index.map(l => l.id).filter(id => stageOf(id) >= here && stageOf(id) <= stage && !GRIND_NO_BATTLE.has(id));
-  const out = { m, T, goal: m.level, secs: 0, later: null, why: '' };
+// One team member at one place. The plan is its best EXP-per-hour route over everything between the last big battle and
+// this one (places behind you included, the same plan the Team plan page shows). It is told to level here only where this
+// place is a stop on that route; otherwise it is told where its best route is.
+function goalFor(m, locId, T, stage, prevStage = 0) {
+  const out = { m, T, goal: m.level, secs: 0, why: '', best: [], bestSecs: 0 };
   if (m.level >= T) return { ...out, why: 'ready' };
-  let g = m.level, secs = 0;
-  for (let L = m.level; L < T; L++) {
-    const a = m.level + GOAL_STEP * Math.floor((L - m.level) / GOAL_STEP);
-    const mine = goalRate(m, locId, stage, a);
-    if (!mine) { out.why = g === m.level ? 'none' : 'stop'; break; }
-    let later = 0;
-    for (const p of places) if (p !== locId) later = Math.max(later, goalRate(m, p, stage, a));
-    if (later && mine * GOAL_MARGIN < later) { out.why = 'later'; break; }
-    const need = (gr => expAt(gr, L + 1) - expAt(gr, L))(mon(m.dex).growth);
-    secs += need / mine * 3600; g = L + 1;
-  }
-  out.goal = g; out.secs = secs;
-  if (g >= T) out.why = 'here';
-  else {
-    const segs = goalPath(m.level === g ? m : { ...m, level: g }, T, places.filter(p => p !== locId), stage);
-    out.rest = segs.filter(s => s.p);
-    out.restSecs = segs.reduce((a, s) => a + s.secs, 0);
-    out.stuck = segs.some(s => !s.p);
-  }
+  const all = state.index.map(l => l.id).filter(id => stageOf(id) >= prevStage && stageOf(id) <= stage && !GRIND_NO_BATTLE.has(id));
+  const bp = goalPath(m, T, all, stage);
+  out.best = bp.filter(x => x.p); out.bestSecs = bp.reduce((a, x) => a + x.secs, 0); out.stuck = bp.some(x => !x.p);
+  if (!out.best.length) return { ...out, why: 'none' };
+  const i = out.best.findIndex(x => x.p === locId);
+  if (i < 0) return { ...out, why: 'elsewhere', rest: out.best, restSecs: out.bestSecs };
+  const seg = out.best[i];
+  out.goal = seg.to; out.secs = seg.secs;
+  out.before = out.best.slice(0, i);   // levels it should already have got elsewhere on the way here
+  out.rest = out.best.slice(i + 1); out.restSecs = out.rest.reduce((x, y) => x + y.secs, 0);
+  out.why = out.rest.length || out.stuck ? 'later' : 'here';
   return out;
+}
+// The story point of the big battle before this one (0 for the first)
+function goalPrevStage(t) {
+  const here = battleStage(t, t.location);
+  let p = 0;
+  for (const x of state.trainers || []) if (GRIND_BIG.includes(x.class) && x !== t) { const st = battleStage(x, x.location); if (st < here && st > p) p = st; }
+  return p;
 }
 // All of it for a place: { tg, G, rows } or null when there's no big battle ahead or no team
 function goalsAt(locId) {
@@ -90,21 +89,24 @@ function goalsAt(locId) {
   const G = goalLevel(tg, members.map(m => m.dex));
   if (!G) return null;
   const stage = Math.max(stageOf(locId), battleStage(tg.t, tg.t.location)  /* a plan: counts places you haven't reached yet */);
-  return { tg, G, stage, rows: members.map(m => goalFor(m, locId, G.T, stage)) };
+  return { tg, G, stage, rows: members.map(m => goalFor(m, locId, G.T, stage, goalPrevStage(tg.t))) };
 }
 const goalTime = s => s < 90 ? 'a minute or two' : s < 5400 ? `about ${Math.max(5, Math.round(s / 300) * 5)} minutes` : `about ${(s / 3600).toFixed(1)} hours`;
 const goalName = id => esc(state.locations[id]?.name || id);
 function goalRowHtml(r, locId) {
   const nm = `<a href="#/mon/${r.m.dex}"><b>${esc(mon(r.m.dex).name)}</b></a>`, from = `Lv ${r.m.level}`;
+  const seg = x => `Lv ${x.from}→${x.to} at <a href="#/loc/${x.p}">${goalName(x.p)}</a>${stageOf(x.p) < stageOf(locId) ? ' (behind you)' : ''}`;
   let line;
   if (r.why === 'ready') line = `${from}: already at the goal.`;
-  else if (r.why === 'none') line = `${from}: nothing here is worth training it on yet.`;
-  else if (r.goal <= r.m.level) line = `${from} → leave at Lv ${r.m.level}: a later place levels it faster.`;
-  else line = `${from} → <b>Lv ${r.goal}</b> before you leave (${goalTime(r.secs)}).`;
-  let more = '';
-  if (r.rest && r.rest.length) more = ` Then ${r.rest.map(s => `Lv ${s.from}→${s.to} ${s.to - s.from > 1 ? '' : ''}at <a href="#/loc/${s.p}">${goalName(s.p)}</a>`).join(', ')} (${goalTime(r.restSecs)}).`;
-  else if (r.stuck && r.why !== 'none') more = ' Nothing it beats gets it further before this battle: train it with the Exp. Share or on trainers.';
-  return `<div class="sub">${nm} ${line}${more}</div>`;
+  else if (r.why === 'none') line = `${from}: nothing it can beat gets it further before this battle: train it with the Exp. Share or on trainers.`;
+  else if (r.why === 'elsewhere') line = `${from}: don't train it here, this isn't its best place. Best EXP an hour: ${r.best.map(seg).join(', ')} (${goalTime(r.bestSecs)}).`;
+  else {
+    line = `${from} → <b>Lv ${r.goal}</b> before you leave (${goalTime(r.secs)}), the best EXP an hour for it.`;
+    if (r.before && r.before.length) line = `${from}: first ${r.before.map(seg).join(', ')}, then ` + line.replace(`${from} → `, '');
+    if (r.rest && r.rest.length) line += ` Then ${r.rest.map(seg).join(', ')} (${goalTime(r.restSecs)}).`;
+    else if (r.stuck) line += ' Nothing it beats gets it further after that: train it with the Exp. Share or on trainers.';
+  }
+  return `<div class="sub">${nm} ${line}</div>`;
 }
 function goalCard(locId) {
   let g;
@@ -114,7 +116,7 @@ function goalCard(locId) {
   const todo = rows.filter(r => r.why !== 'ready').length;
   return `<div class="card goalcard" data-toc="Level goals"><b>Level goals before you leave</b>
     <p class="note">For ${esc(t.class === 'Leader' ? 'Gym Leader' : t.class)} ${esc(t.name)} (top Pokémon Lv ${G.ace}), aim for about <b>Lv ${G.T}</b> on your team${G.capped ? " (kept to Seaglass's level cap)" : ''}.
-    ${todo ? 'Each Pokémon trains where it gains levels fastest, and these goals share the climb across the places ahead so you do not over-train early.' : 'Your team is at the goal already.'}</p>
+    ${todo ? 'A place is only recommended for a Pokémon when it is the best EXP-an-hour place for that Pokémon before this battle; otherwise the card says where its best place is.' : 'Your team is at the goal already.'}</p>
     ${rows.map(r => goalRowHtml(r, locId)).join('')}
     <p class="note">A rough plan from wild EXP per hour; trainer battles on the way add more. See <a href="#/tools/train">Training spots</a>.</p></div>`;
 }
