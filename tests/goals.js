@@ -52,11 +52,33 @@ let rows = 0, cards = 0, early = 0;
       if (norm(JSON.stringify(state.progress)) !== norm(before)) fail(`${key} ${leg.battle.id}: drawing goals changed saved progress`);
     }
   }
+  // Team plan: every battle's lineup gets goals that run from its last level to the plan's level, place by place, forward only
+  const planGoals = g('planGoals'), planGoalsHtml = g('planGoalsHtml');
+  let planRows = 0, climbs = 0;
+  for (const [key, plan] of Object.entries(state.teamPlan.plans)) {
+    state.progress.version = key.split(':')[0];
+    plan.legs.forEach((leg, i) => {
+      const where = `${key} plan leg ${i}`;
+      let rows;
+      try { rows = planGoals(plan, i); if (!/Level goals/.test(planGoalsHtml(plan, i))) fail(`${where}: no goals text`); } catch (e) { fail(`${where}: threw ${e.message}`); return; }
+      for (const r of rows) {
+        planRows++;
+        let at = r.from, prev = -1;
+        for (const sg of r.segs) {
+          if (!r.stuck && sg.from !== at) fail(`${where}: ${r.dex} path jumps ${at} -> ${sg.from}`);
+          if (stageOf(sg.p) < prev) fail(`${where}: ${r.dex} walks back to ${sg.p}`);
+          prev = stageOf(sg.p); at = sg.to;
+        }
+        if (r.segs.length) { climbs++; if (!r.stuck && at !== r.to) fail(`${where}: ${r.dex} ends at ${at}, plan says ${r.to}`); }
+      }
+    });
+  }
+  if (!climbs) fail('the Team plan never gets a level goal');
   if (!cards) fail('no goal cards were drawn at all');
   if (!early) fail('every goal was "all the way here": goals never share the climb across places');
   const secs = (Date.now() - t0) / 1000;
   if (secs > 240) fail(`too slow: ${secs}s`);
-  console.log(`goals: ${cards} cards, ${rows} rows, ${early} shared climbs, ${secs.toFixed(1)}s`);
+  console.log(`plan goals: ${planRows} rows, ${climbs} climbs\ngoals: ${cards} cards, ${rows} rows, ${early} shared climbs, ${secs.toFixed(1)}s`);
   if (fails.length) { console.error(fails.join('\n')); process.exit(1); }
   console.log('goals OK');
 })();
