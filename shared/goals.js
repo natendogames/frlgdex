@@ -92,7 +92,7 @@ function goalsAt(locId) {
   const stage = Math.max(stageOf(locId), battleStage(tg.t, tg.t.location)  /* a plan: counts places you haven't reached yet */);
   return { tg, G, stage, rows: members.map(m => goalFor(m, locId, G.T, stage)) };
 }
-const goalTime = s => s < 90 ? 'a minute or two' : s < 5400 ? `about ${Math.round(s / 600) * 10} minutes` : `about ${(s / 3600).toFixed(1)} hours`;
+const goalTime = s => s < 90 ? 'a minute or two' : s < 5400 ? `about ${Math.max(5, Math.round(s / 300) * 5)} minutes` : `about ${(s / 3600).toFixed(1)} hours`;
 const goalName = id => esc(state.locations[id]?.name || id);
 function goalRowHtml(r, locId) {
   const nm = `<a href="#/mon/${r.m.dex}"><b>${esc(mon(r.m.dex).name)}</b></a>`, from = `Lv ${r.m.level}`;
@@ -117,4 +117,30 @@ function goalCard(locId) {
     ${todo ? 'Each Pokémon trains where it gains levels fastest, and these goals share the climb across the places ahead so you do not over-train early.' : 'Your team is at the goal already.'}</p>
     ${rows.map(r => goalRowHtml(r, locId)).join('')}
     <p class="note">A rough plan from wild EXP per hour; trainer battles on the way add more. See <a href="#/tools/train">Training spots</a>.</p></div>`;
+}
+
+// ---------- Team plan: level goals for each lineup member before a battle ----------
+// The Team plan's lineup says what level each Pokémon should be for a battle. Here is how to get there: from the level it
+// had in the last lineup (or a couple of levels under, for a new member) to the plan's level, at the places that give it the
+// most EXP an hour between the last battle and this one (same model as the cards on the place pages).
+function planGoals(plan, i) {
+  const leg = plan.legs[i], b = leg.battle, stage = battleStage(b, b.loc);
+  const prevStage = i ? battleStage(plan.legs[i - 1].battle, plan.legs[i - 1].battle.loc) : 0;
+  const places = state.index.map(l => l.id).filter(id => stageOf(id) >= prevStage && stageOf(id) <= stage && !GRIND_NO_BATTLE.has(id));
+  return leg.team.map(t => {
+    const prev = plan.legs.slice(0, i).reverse().map(l => l.team.find(x => x.dex === t.dex)).find(Boolean);
+    const from = prev ? prev.level : Math.max(2, t.level - 2);
+    const m = { dex: t.dex, level: from, moves: [] };
+    if (from >= t.level) return { dex: t.dex, from, to: t.level, segs: [], secs: 0 };
+    const segs = goalPath(m, t.level, places, stage);
+    return { dex: t.dex, from, to: t.level, segs: segs.filter(s => s.p), secs: segs.reduce((a, s) => a + s.secs, 0), stuck: segs.some(s => !s.p) };
+  });
+}
+function planGoalsHtml(plan, i) {
+  let rows;
+  try { rows = planGoals(plan, i); } catch (e) { return ''; }
+  const todo = rows.filter(r => r.to > r.from);
+  if (!todo.length) return '<p class="note">Level goals: your lineup is already at its levels from the last battle.</p>';
+  return `<div class="note"><b>Level goals before this battle</b> (best EXP per hour for each Pokémon)</div>` + todo.map(r =>
+    `<div class="sub"><b>${esc(mon(r.dex).name)}</b> Lv ${r.from} → <b>Lv ${r.to}</b>${r.segs.length ? `: ${r.segs.map(s => `Lv ${s.from}→${s.to} at <a href="#/loc/${s.p}">${goalName(s.p)}</a>`).join(', ')} (${goalTime(r.secs)})` : ': nothing it beats gets it there on wild Pokémon; use trainers or the Exp. Share'}${r.stuck && r.segs.length ? ' (the rest needs trainer battles)' : ''}.</div>`).join('');
 }

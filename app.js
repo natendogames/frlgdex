@@ -1184,6 +1184,7 @@ function renderPlan() {
     const tk = trainerKey(b.loc, b);
     html += checkRow(tk, !!s.checks[tk], `Beat ${esc(b.name)}`, `${esc(b.where)}${b.loc ? ` · <a href="#/loc/${b.loc}">route page</a>` : ''}`, ' <span class="tag">Battle</span>');
     html += `<table class="mini lineup"><tr><th>Lineup</th><th>Lv</th><th>Moves</th></tr>${leg.team.map(m => `<tr><td>${esc(mon(m.dex).name)}</td><td>${m.level}</td><td>${esc(m.moves.join(', '))}</td></tr>`).join('')}</table>
+      ${typeof planGoalsHtml === 'function' ? planGoalsHtml(plan, i) : ''}
       <p class="note">Lead with: ${leg.leads.map(l => `${esc(mon(l.foe).name)} ${l.level} → ${l.by ? `<b>${esc(mon(l.by).name)}</b>${l.move ? ` (${esc(l.move)})` : ''}${l.clean ? '' : ' <span class="bad">close</span>'}` : 'nobody yet'}`).join(' · ')}</p>
       <p class="note">This lineup wins ${leg.won} of ${leg.total} trainer Pokémon on the way.</p>
       <button class="btn small" data-copyteam="${i}">Use this lineup in the Battle plan</button></details>`;
