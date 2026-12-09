@@ -225,6 +225,7 @@ function grindCard(locId, now, later = []) {
   const picks = grindPicks(now);
   const laterBest = grindPicks(later, 1)[0];
   if (!picks.length && !laterBest) return '';
+  const goals = typeof goalCard === 'function' ? goalCard(locId) : '';
   const tg = grindTarget(locId);
   const cap = tg ? `<p class="note">Next ${tg.t.class === 'Leader' ? 'Gym Leader' : esc(tg.t.class)}: ${esc(tg.t.name)}, top Pokémon Lv ${tg.ace}.${typeof SOFT_LEVEL_CAP !== 'undefined' && SOFT_LEVEL_CAP
     ? ` Seaglass's level cap (on by default) cuts EXP once your Pokémon pass about Lv ${tg.base}, so training past that is slow.` : ` Training to about Lv ${tg.ace} makes that battle much easier.`}</p>` : '';
@@ -235,7 +236,7 @@ function grindCard(locId, now, later = []) {
   if (laterBest && (!picks.length || laterBest.exp > picks[0].exp * 1.25))
     html += `<details class="later"><summary>Better spot here: come back later</summary><p class="note">${esc(laterBest.e.name)} (${esc(METHOD_LABEL[laterBest.e.method] || laterBest.e.method)}, Lv ${laterBest.lo === laterBest.hi ? laterBest.lo : `${laterBest.lo}-${laterBest.hi}`}) gives about ${laterBest.exp} EXP a battle${typeof needText === 'function' && needText(laterBest.e) ? ` (${esc(needText(laterBest.e))})` : ''}.</p></details>`;
   html += `<p class="note"><a href="#/tools/train">Best training spots before your next battle</a></p>`;
-  return html + `<p class="note">EXP is for one Pokémon beating it in a wild battle${typeof SOFT_LEVEL_CAP !== 'undefined' ? '; the Exp. Share (from Scott in Petalburg) gives EXP to the rest of your party too' : ', split between the Pokémon that battled'}. A Lucky Egg gives 1.5×.</p></div>`;
+  return goals + html + `<p class="note">EXP is for one Pokémon beating it in a wild battle${typeof SOFT_LEVEL_CAP !== 'undefined' ? '; the Exp. Share (from Scott in Petalburg) gives EXP to the rest of your party too' : ', split between the Pokémon that battled'}. A Lucky Egg gives 1.5×.</p></div>`;
 }
 
 // ---------- Training spots page (Tools) ----------
