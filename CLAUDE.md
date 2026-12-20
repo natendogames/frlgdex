@@ -33,6 +33,38 @@ These rules apply to all three apps (frlgdex, emeralddex, seaglassdex). Apply th
 ## Process
 - Run the CI checks in `.github/workflows/audit.yml` before merging; when re-running after a failure, re-run only what failed. Nate allows merging PRs once CI passes.
 
+## How to work
+- Nate reports bugs one place at a time. Treat every report as a class: audit all places, sections, pages and all three apps systematically, never one-off patches. Add or extend a CI test that covers the class.
+- Hand-written tables and text (extra gifts, walkthrough steps, CHOICES, trackers) are suspect until checked against the decomp/ROM scripts.
+- Shared code in `shared/*.js` is identical in all three repos: edit, run `node scripts/shared.js write`, pull into the other two on a same-named branch, and merge the three PRs together (rerun the `remote` job if it races).
+- Reviewers judge holistically (does it make sense to a real player), not only whether tests pass.
+
+## Progress, sync and game state
+- Sync is email-keyed only: no passwords or auth stack. Conflicts merge (checks/caught unioned); never overwrite the other device.
+- One shared game state comes from existing checkboxes (badge beaten, HM/key item collected, story ticks). It unlocks "come back later" content and map shading; never make the player tick a separate progress page. Where a trigger has no checkbox, add a Story checkbox on its place page. A new need string must be understood by `needMet()` (`tests/progress.js`).
+- Auto team and auto levels are ON by default and can be turned off on Battle plan / settings. Catching a Pokémon the Team plan still uses adds it to the Battle plan team; ticking a Team plan evolve step swaps the pre-evolution (keeps level/moves, Undo reverts). Trainer cards use the team at that trainer's strongest Pokémon level (min 5); typed levels are ignored while on.
+
+## Trainers, walkthrough and data
+- Every NPC trainer appears with party, levels, moves, weaknesses and rewards from the decomp, with counters from the player's current team or a Pokémon catchable by that story point (including evolutions). First-visit trainers expanded, later ones collapsed; each has a defeated checkbox shared with the Team plan "Beat trainer" box.
+- Suggested catches: safe against the whole team first, risky ones flagged "Watch out for"; shown only when the team would lose or has no quick win.
+- Walkthrough story order comes from decomp event scripts; steps link to real trainers/items/gifts. Keep "Before you leave" missables and come-back-later notes. Cross-check against Bulbapedia (`docs/bulbapedia-check.md`); mismatches stay Draft.
+- Competitive builds are Gen 3 only (Smogon sets via pkmn/smogon data on GitHub; smogon.com is blocked). Do not copy Smogon analysis prose; link to it.
+- Picks: unchosen either/or options are shown as trade-only; the starter pick and the Battle plan team stay in sync both ways; hand-edited team slots are left alone.
+- Item pages show what the item does (description, sell price, berry/stone effects), every shop that sells it in story order, and every find/hidden/gift spot with checkboxes.
+
+## Training and flags
+- Training picks use the Battle plan team as the player has it now (Team plan lineup only if it is empty). Never suggest a foe with a super-effective move or attacking type on that team member. Tied duel picks go to the harder hitter. Safari Zone is excluded.
+- A place may tell a Pokémon to level there only if it is that Pokémon's top EXP-per-hour route between the last big battle and this one (`tests/goals.js`).
+- High-value ★ pills ("Next gym" / "Gym after next") flag each enemy Pokémon's single best catch only; pills are large. On maps the wanted ★ badge is small so it never covers markers.
+
+## Place pages and maps
+- Place pages have "Jump to" chips (`withToc`, `data-jump`) and a floating Back to top. Pages stay one-to-one with maps (a split route gets a split page). Lists follow the map's order and labels.
+- Map art: our own drawn tiles only, never real screenshots. No Pokémon lookalikes (even redrawn), trainers are plain human figures, items are plain balls. Maps open at Fit; locked exits follow tracked progress.
+
+## Environment
+- Never use headless or stealth browsers to get past Bulbapedia's Cloudflare challenge. Fetch Bulbapedia via Remote Control on FosterServer and compare in the cloud. The sandbox blocks api.cloudflare.com and smogon.com.
+- Use Sonnet 5.5 for builder/reviewer subagents (Sonnet 4.6 is retired); reviewer threads may use Opus.
 
 ## FRLG specific
 - Data comes from pret/pokefirered; FireRed and LeafGreen have separate saves. Rival teams depend on the starter pick.
+- Rival teams use the starter pick (no default). Event-ticket island content that is not verified stays Draft.
