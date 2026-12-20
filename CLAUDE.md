@@ -38,6 +38,12 @@ These rules apply to all three apps (frlgdex, emeralddex, seaglassdex). Apply th
 - Hand-written tables and text (extra gifts, walkthrough steps, CHOICES, trackers) are suspect until checked against the decomp/ROM scripts.
 - Shared code in `shared/*.js` is identical in all three repos: edit, run `node scripts/shared.js write`, pull into the other two on a same-named branch, and merge the three PRs together (rerun the `remote` job if it races).
 - Reviewers judge holistically (does it make sense to a real player), not only whether tests pass.
+- Merges need green CI plus reviewer sign-off. Builder threads run on Sonnet 5.5; each gets a separate reviewer thread started on Opus (claude-opus-5-5).
+- Battle math is meant to give a general idea, not exact numbers: do not propose a battle engine v2 or Showdown cross-checks. Do not re-propose ideas Nate passed on (e.g. live emulator link) unless asked.
+- Team plan gives the best team at every point of the game (when to catch, swap, evolve, teach moves/TMs); temporary members that carry one stretch are fine. `node tests/audit_battles.js` must pass before merging planner changes.
+- Merges need green CI plus reviewer sign-off. Builder threads run on Sonnet 5.5; each gets a separate reviewer thread started on Opus (claude-opus-5-5).
+- Battle math is meant to give a general idea, not exact numbers: do not propose a battle engine v2 or Showdown cross-checks. Do not re-propose ideas Nate passed on (e.g. live emulator link) unless asked.
+- Team plan gives the best team at every point of the game (when to catch, swap, evolve, teach moves/TMs); temporary members that carry one stretch are fine. `node tests/audit_battles.js` must pass before merging planner changes.
 
 ## Progress, sync and game state
 - Sync is email-keyed only: no passwords or auth stack. Conflicts merge (checks/caught unioned); never overwrite the other device.
